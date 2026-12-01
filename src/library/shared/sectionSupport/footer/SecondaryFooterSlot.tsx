@@ -99,6 +99,7 @@ const secondaryFooterSlotFields: YextFields<SecondaryFooterSlotProps> = {
   maxWidth: {
     type: "text",
     visible: false,
+    generation: { exclude: true },
   },
 };
 

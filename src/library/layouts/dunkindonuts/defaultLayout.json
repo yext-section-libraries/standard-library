@@ -13,13 +13,13 @@
         "constantValueEnabled": false,
         "constantValue": ""
       }
-    }
+    },
+    "type": "root"
   },
   "content": [
     {
       "type": "Box",
       "props": {
-        "as": "div",
         "content": [
           {
             "type": "Button",
@@ -80,6 +80,7 @@
             }
           }
         ],
+        "as": "div",
         "revealWhenHiddenInEditor": true,
         "position": {
           "position": "absolute",
@@ -93,12 +94,10 @@
     {
       "type": "Box",
       "props": {
-        "as": "header",
         "content": [
           {
             "type": "Flex",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "ImageWrapper",
@@ -137,7 +136,6 @@
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "nav",
                     "content": [
                       {
                         "type": "Button",
@@ -245,7 +243,7 @@
                             "gap": "0.5rem"
                           },
                           "typography": {
-                            "textDecoration": "underline"
+                            "textDecoration": "underline var(--ve-color-primary)"
                           },
                           "states": {
                             "focusVisible": {
@@ -345,6 +343,7 @@
                         }
                       }
                     ],
+                    "as": "nav",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -369,6 +368,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -390,6 +390,7 @@
             }
           }
         ],
+        "as": "header",
         "revealWhenHiddenInEditor": false,
         "surfaceRole": "page",
         "surface": {
@@ -480,7 +481,8 @@
                   }
                 }
               },
-              "id": "dunkindonuts-breadcrumbssection-13"
+              "id": "dunkindonuts-breadcrumbssection-13",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -490,12 +492,10 @@
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -557,13 +557,33 @@
                             {
                               "type": "Columns",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Flex",
                                     "props": {
-                                      "as": "div",
                                       "content": [
+                                        {
+                                          "type": "Icon",
+                                          "props": {
+                                            "icon": "MapPin",
+                                            "decorative": true,
+                                            "layout": {
+                                              "width": "1.5rem",
+                                              "height": "1.5rem",
+                                              "display": "inline-flex"
+                                            },
+                                            "typography": {
+                                              "color": "#EC4899"
+                                            },
+                                            "spacing": {},
+                                            "surface": {},
+                                            "position": {},
+                                            "responsive": {},
+                                            "states": {},
+                                            "attributes": {},
+                                            "id": "generated-34608dca-42eb-4f66-8d63-174155055746"
+                                          }
+                                        },
                                         {
                                           "type": "GetDirections",
                                           "props": {
@@ -572,7 +592,8 @@
                                             "typography": {
                                               "textDecoration": "underline"
                                             },
-                                            "id": "dunkindonuts-getdirections-22"
+                                            "id": "dunkindonuts-getdirections-22",
+                                            "includeCaret": false
                                           }
                                         },
                                         {
@@ -587,10 +608,17 @@
                                               "label": "Call Store:"
                                             },
                                             "styles": {
-                                              "backgroundColor": "muted",
+                                              "backgroundColor": {
+                                                "selectedColor": "white",
+                                                "contrastingColor": "black"
+                                              },
                                               "phoneFormat": "domestic",
                                               "includePhoneHyperlink": true,
-                                              "includeIcon": true
+                                              "includeIcon": true,
+                                              "iconColor": {
+                                                "selectedColor": "palette-primary",
+                                                "contrastingColor": "palette-primary-contrast"
+                                              }
                                             },
                                             "as": "div",
                                             "typography": {
@@ -602,6 +630,7 @@
                                           }
                                         }
                                       ],
+                                      "as": "div",
                                       "revealWhenHiddenInEditor": true,
                                       "layout": {
                                         "display": "flex",
@@ -650,6 +679,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "grid",
@@ -669,6 +699,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -686,7 +717,10 @@
                             "field": "",
                             "constantValueEnabled": true,
                             "constantValue": {
-                              "label": "View Menu",
+                              "label": {
+                                "en": "Order Here",
+                                "hasLocalizedValue": "true"
+                              },
                               "link": "https://www.dunkindonuts.com/menu",
                               "linkType": "URL"
                             }
@@ -716,6 +750,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -756,7 +791,8 @@
               "layout": {
                 "maxWidth": "1232px"
               },
-              "id": "dunkindonuts-herosection-15"
+              "id": "dunkindonuts-herosection-15",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -766,22 +802,18 @@
                 {
                   "type": "Columns",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Card",
                         "props": {
-                          "as": "article",
                           "content": [
                             {
                               "type": "Columns",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Stack",
                                     "props": {
-                                      "as": "div",
                                       "content": [
                                         {
                                           "type": "Heading",
@@ -884,6 +916,7 @@
                                           }
                                         }
                                       ],
+                                      "as": "div",
                                       "revealWhenHiddenInEditor": true,
                                       "layout": {
                                         "display": "flex",
@@ -897,7 +930,6 @@
                                   {
                                     "type": "Stack",
                                     "props": {
-                                      "as": "div",
                                       "content": [
                                         {
                                           "type": "Heading",
@@ -952,6 +984,7 @@
                                           }
                                         }
                                       ],
+                                      "as": "div",
                                       "revealWhenHiddenInEditor": true,
                                       "layout": {
                                         "display": "flex",
@@ -986,6 +1019,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "grid",
@@ -1009,6 +1043,7 @@
                               }
                             }
                           ],
+                          "as": "article",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
@@ -1021,7 +1056,8 @@
                             "paddingBlockStart": "40px",
                             "paddingBlockEnd": "40px",
                             "paddingInlineStart": "40px",
-                            "paddingInlineEnd": "40px"
+                            "paddingInlineEnd": "40px",
+                            "marginInlineEnd": "-60px"
                           },
                           "surface": {
                             "borderRadius": "8px",
@@ -1045,11 +1081,16 @@
                                 "paddingBlockStart": "20px",
                                 "paddingBlockEnd": "24px",
                                 "paddingInlineStart": "20px",
-                                "paddingInlineEnd": "20px"
+                                "paddingInlineEnd": "20px",
+                                "marginInlineEnd": "0"
                               }
                             }
                           },
-                          "id": "dunkindonuts-card-28"
+                          "id": "dunkindonuts-card-28",
+                          "position": {
+                            "position": "relative",
+                            "zIndex": "1"
+                          }
                         }
                       },
                       {
@@ -1098,6 +1139,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "grid",
@@ -1148,7 +1190,8 @@
                   }
                 }
               },
-              "id": "dunkindonuts-coreinfosection-26"
+              "id": "dunkindonuts-coreinfosection-26",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -1158,11 +1201,11 @@
                 {
                   "type": "Box",
                   "props": {
-                    "as": "div",
                     "content": [],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
-                      "width": "60px",
+                      "width": "100px",
                       "height": "10px"
                     },
                     "surface": {
@@ -1232,13 +1275,13 @@
               "layout": {
                 "maxWidth": "1336px"
               },
-              "id": "dunkindonuts-aboutsection-39"
+              "id": "dunkindonuts-aboutsection-39",
+              "mappedContentEmpty": false
             }
           },
           {
             "type": "Box",
             "props": {
-              "as": "section",
               "content": [
                 {
                   "type": "Heading",
@@ -1265,20 +1308,88 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Card",
                         "props": {
-                          "as": "article",
                           "content": [
+                            {
+                              "type": "Image",
+                              "props": {
+                                "data": {
+                                  "image": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/d73b5c16-faae-4429-4c5d-bbf01c3da000/f=auto,w=500,q=80",
+                                      "height": 500,
+                                      "width": 500,
+                                      "alternateText": {
+                                        "defaultValue": "Rewards Exclusive Offer — earn bonus points on a Monday beverage order"
+                                      }
+                                    },
+                                    "constantValueEnabled": true
+                                  },
+                                  "link": {
+                                    "defaultValue": ""
+                                  }
+                                },
+                                "decorative": false,
+                                "loading": "lazy",
+                                "layout": {
+                                  "width": "calc(100% + 48px)",
+                                  "height": "auto",
+                                  "display": "block",
+                                  "overflow": "hidden",
+                                  "maxWidth": "calc(100% + 48px)"
+                                },
+                                "surface": {
+                                  "objectFit": "contain",
+                                  "borderRadius": "0",
+                                  "objectPosition": "center center"
+                                },
+                                "binding": "image",
+                                "altText": {
+                                  "field": "",
+                                  "constantValue": {
+                                    "defaultValue": "Rewards Exclusive Offer — earn bonus points on a Monday beverage order"
+                                  },
+                                  "constantValueEnabled": true
+                                },
+                                "sizes": "(max-width: 700px) 100vw, 33vw",
+                                "spacing": {
+                                  "marginBlockStart": "-24px",
+                                  "marginInlineEnd": "-24px",
+                                  "marginBlockEnd": "8px",
+                                  "marginInlineStart": "-24px"
+                                },
+                                "typography": {},
+                                "position": {},
+                                "responsive": {
+                                  "mobile": {
+                                    "layout": {
+                                      "width": "calc(100% + 48px)"
+                                    },
+                                    "spacing": {
+                                      "marginBlockStart": "-24px",
+                                      "marginInlineEnd": "-24px",
+                                      "marginInlineStart": "-24px"
+                                    }
+                                  }
+                                },
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-150a20e8-3cd5-4d80-aae7-f31bda97145f"
+                              }
+                            },
                             {
                               "type": "Paragraph",
                               "props": {
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "$6 MEAL DEAL",
+                                    "constantValue": {
+                                      "defaultValue": "Rewards Exclusive Offer"
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1298,7 +1409,9 @@
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "FUEL YOUR DAY",
+                                    "constantValue": {
+                                      "defaultValue": "THE BEST WAY TO MONDAY"
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1320,7 +1433,9 @@
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "Whether you're an early bird or a late riser, win the day with a medium Hot or Iced Coffee; Bacon, Egg, and Cheese Breakfast Sandwich; and Hash Browns for just $6.",
+                                    "constantValue": {
+                                      "defaultValue": "Earn 100 bonus points when you order a beverage. Activate and order ahead every Monday through 11/30."
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1331,16 +1446,69 @@
                                   "marginBlockEnd": "0"
                                 },
                                 "typographyRole": "body",
-                                "id": "dunkindonuts-paragraph-49"
+                                "id": "dunkindonuts-paragraph-49",
+                                "layout": {
+                                  "flexGrow": "1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Activate Now"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.dunkindonuts.com/menu/categories/avengers-unite"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": false,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "primary-button",
+                                "openInNewTab": false,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "flex",
+                                  "alignItems": "center",
+                                  "justifyContent": "center",
+                                  "minHeight": "44px",
+                                  "width": "100%",
+                                  "gap": "0.5rem"
+                                },
+                                "binding": "cta",
+                                "iconSize": 16,
+                                "iconPosition": "after",
+                                "spacing": {
+                                  "marginBlockStart": "16px",
+                                  "marginBlockEnd": "-40px"
+                                },
+                                "typography": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-4616db0c-e4c9-4b67-84c1-33742a59d9a8"
                               }
                             }
                           ],
+                          "as": "article",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "var(--space-4, 1rem)"
+                            "gap": "var(--space-4, 1rem)",
+                            "minHeight": "560px"
                           },
                           "spacing": {
                             "paddingBlockStart": "24px",
@@ -1357,21 +1525,97 @@
                           "typography": {
                             "textAlign": "center"
                           },
-                          "id": "dunkindonuts-card-46"
+                          "id": "dunkindonuts-card-46",
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "minHeight": "0"
+                              }
+                            }
+                          }
                         }
                       },
                       {
                         "type": "Card",
                         "props": {
-                          "as": "article",
                           "content": [
+                            {
+                              "type": "Image",
+                              "props": {
+                                "data": {
+                                  "image": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/4494c1bf-cc26-4946-7b54-ab311ef48800/f=auto,w=500,q=80",
+                                      "height": 500,
+                                      "width": 500,
+                                      "alternateText": {
+                                        "defaultValue": "Avengers: Doomsday-inspired menu promotion"
+                                      }
+                                    },
+                                    "constantValueEnabled": true
+                                  },
+                                  "link": {
+                                    "defaultValue": ""
+                                  }
+                                },
+                                "decorative": false,
+                                "loading": "lazy",
+                                "layout": {
+                                  "width": "calc(100% + 48px)",
+                                  "height": "auto",
+                                  "display": "block",
+                                  "overflow": "hidden",
+                                  "maxWidth": "calc(100% + 48px)"
+                                },
+                                "surface": {
+                                  "objectFit": "contain",
+                                  "borderRadius": "0",
+                                  "objectPosition": "center center"
+                                },
+                                "binding": "image",
+                                "altText": {
+                                  "field": "",
+                                  "constantValue": {
+                                    "defaultValue": "Avengers: Doomsday-inspired menu promotion"
+                                  },
+                                  "constantValueEnabled": true
+                                },
+                                "sizes": "(max-width: 700px) 100vw, 33vw",
+                                "spacing": {
+                                  "marginBlockStart": "-24px",
+                                  "marginInlineEnd": "-24px",
+                                  "marginBlockEnd": "8px",
+                                  "marginInlineStart": "-24px"
+                                },
+                                "typography": {},
+                                "position": {},
+                                "responsive": {
+                                  "mobile": {
+                                    "layout": {
+                                      "width": "calc(100% + 48px)"
+                                    },
+                                    "spacing": {
+                                      "marginBlockStart": "-24px",
+                                      "marginInlineEnd": "-24px",
+                                      "marginInlineStart": "-24px"
+                                    }
+                                  }
+                                },
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-056dc02e-49be-4294-801e-d25de6b99c6a"
+                              }
+                            },
                             {
                               "type": "Heading",
                               "props": {
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "DOOMSDAY IS UPON US",
+                                    "constantValue": {
+                                      "defaultValue": "DOOMSDAY IS UPON US"
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1393,7 +1637,9 @@
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "Before time runs out, try the NEW menu inspired by Marvel Studios' Avengers: Doomsday, including the Doom Cloud Latte, Doom's Orders Energy and more.",
+                                    "constantValue": {
+                                      "defaultValue": "Before time runs out, try the NEW menu inspired by Marvel Studios' Avengers: Doomsday, including the Doom Cloud Latte, Doom's Orders Energy and more."
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1404,16 +1650,69 @@
                                   "marginBlockEnd": "0"
                                 },
                                 "typographyRole": "body",
-                                "id": "dunkindonuts-paragraph-52"
+                                "id": "dunkindonuts-paragraph-52",
+                                "layout": {
+                                  "flexGrow": "1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Order Now"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.dunkindonuts.com/menu/categories/avengers-unite"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": false,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "primary-button",
+                                "openInNewTab": false,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "flex",
+                                  "alignItems": "center",
+                                  "justifyContent": "center",
+                                  "minHeight": "44px",
+                                  "width": "100%",
+                                  "gap": "0.5rem"
+                                },
+                                "binding": "cta",
+                                "iconSize": 16,
+                                "iconPosition": "after",
+                                "spacing": {
+                                  "marginBlockStart": "16px",
+                                  "marginBlockEnd": "-40px"
+                                },
+                                "typography": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-ae814100-2e0d-4b3f-ad69-b20258f6113d"
                               }
                             }
                           ],
+                          "as": "article",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "var(--space-4, 1rem)"
+                            "gap": "var(--space-4, 1rem)",
+                            "minHeight": "560px"
                           },
                           "spacing": {
                             "paddingBlockStart": "24px",
@@ -1430,21 +1729,97 @@
                           "typography": {
                             "textAlign": "center"
                           },
-                          "id": "dunkindonuts-card-50"
+                          "id": "dunkindonuts-card-50",
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "minHeight": "0"
+                              }
+                            }
+                          }
                         }
                       },
                       {
                         "type": "Card",
                         "props": {
-                          "as": "article",
                           "content": [
+                            {
+                              "type": "Image",
+                              "props": {
+                                "data": {
+                                  "image": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/5ea8d1f3-2d07-4863-16eb-3bda3f33e700/f=auto,w=500,q=80",
+                                      "height": 500,
+                                      "width": 500,
+                                      "alternateText": {
+                                        "defaultValue": "$6 Meal Deal promotion"
+                                      }
+                                    },
+                                    "constantValueEnabled": true
+                                  },
+                                  "link": {
+                                    "defaultValue": ""
+                                  }
+                                },
+                                "decorative": false,
+                                "loading": "lazy",
+                                "layout": {
+                                  "width": "calc(100% + 48px)",
+                                  "height": "auto",
+                                  "display": "block",
+                                  "overflow": "hidden",
+                                  "maxWidth": "calc(100% + 48px)"
+                                },
+                                "surface": {
+                                  "objectFit": "contain",
+                                  "borderRadius": "0",
+                                  "objectPosition": "center center"
+                                },
+                                "binding": "image",
+                                "altText": {
+                                  "field": "",
+                                  "constantValue": {
+                                    "defaultValue": "$6 Meal Deal promotion"
+                                  },
+                                  "constantValueEnabled": true
+                                },
+                                "sizes": "(max-width: 700px) 100vw, 33vw",
+                                "spacing": {
+                                  "marginBlockStart": "-24px",
+                                  "marginInlineEnd": "-24px",
+                                  "marginBlockEnd": "8px",
+                                  "marginInlineStart": "-24px"
+                                },
+                                "typography": {},
+                                "position": {},
+                                "responsive": {
+                                  "mobile": {
+                                    "layout": {
+                                      "width": "calc(100% + 48px)"
+                                    },
+                                    "spacing": {
+                                      "marginBlockStart": "-24px",
+                                      "marginInlineEnd": "-24px",
+                                      "marginInlineStart": "-24px"
+                                    }
+                                  }
+                                },
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-cb8c7185-c6fe-482c-8c94-db522df54b31"
+                              }
+                            },
                             {
                               "type": "Paragraph",
                               "props": {
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "'TIS THE SEASON",
+                                    "constantValue": {
+                                      "defaultValue": "$6 MEAL DEAL"
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1464,7 +1839,9 @@
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "HOLIDAY CHEER HAS ARRIVED",
+                                    "constantValue": {
+                                      "defaultValue": "FUEL YOUR DAY"
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1486,7 +1863,9 @@
                                 "data": {
                                   "text": {
                                     "field": "",
-                                    "constantValue": "Celebrate the season with the merry return of your holiday favorites, including the Cookie Butter Cloud Latte and Toasted White Chocolate Signature Latte.",
+                                    "constantValue": {
+                                      "defaultValue": "Whether you're an early bird or a late riser, win the day with a medium Hot or Iced Coffee; Bacon, Egg, and Cheese Breakfast Sandwich; and Hash Browns for just $6."
+                                    },
                                     "constantValueEnabled": true
                                   }
                                 },
@@ -1497,16 +1876,69 @@
                                   "marginBlockEnd": "0"
                                 },
                                 "typographyRole": "body",
-                                "id": "dunkindonuts-paragraph-56"
+                                "id": "dunkindonuts-paragraph-56",
+                                "layout": {
+                                  "flexGrow": "1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Order Now"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.dunkindonuts.com/menu/categories/avengers-unite"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": false,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "primary-button",
+                                "openInNewTab": false,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "flex",
+                                  "alignItems": "center",
+                                  "justifyContent": "center",
+                                  "minHeight": "44px",
+                                  "width": "100%",
+                                  "gap": "0.5rem"
+                                },
+                                "binding": "cta",
+                                "iconSize": 16,
+                                "iconPosition": "after",
+                                "spacing": {
+                                  "marginBlockStart": "16px",
+                                  "marginBlockEnd": "-40px"
+                                },
+                                "typography": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-be68e5e2-daf4-4f67-9af6-458eb9750081"
                               }
                             }
                           ],
+                          "as": "article",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "var(--space-4, 1rem)"
+                            "gap": "var(--space-4, 1rem)",
+                            "minHeight": "560px"
                           },
                           "spacing": {
                             "paddingBlockStart": "24px",
@@ -1523,24 +1955,47 @@
                           "typography": {
                             "textAlign": "center"
                           },
-                          "id": "dunkindonuts-card-53"
+                          "id": "dunkindonuts-card-53",
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "minHeight": "0"
+                              }
+                            }
+                          }
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
-                      "display": "flex",
+                      "display": "grid",
                       "flexDirection": "column",
-                      "gap": "24px"
+                      "gap": "24px",
+                      "gridTemplateColumns": "repeat(3, minmax(0, 1fr))"
                     },
-                    "id": "dunkindonuts-stack-45"
+                    "id": "dunkindonuts-stack-45",
+                    "responsive": {
+                      "tablet": {
+                        "layout": {
+                          "gridTemplateColumns": "repeat(2, minmax(0, 1fr))"
+                        }
+                      },
+                      "mobile": {
+                        "layout": {
+                          "gridTemplateColumns": "1fr",
+                          "gap": "20px"
+                        }
+                      }
+                    }
                   }
                 }
               ],
-              "revealWhenHiddenInEditor": false,
+              "as": "section",
+              "revealWhenHiddenInEditor": true,
               "surfaceRole": "page",
               "layout": {
-                "display": "none"
+                "display": "block"
               },
               "responsive": {
                 "mobile": {
@@ -1549,25 +2004,29 @@
                   },
                   "spacing": {
                     "paddingBlockStart": "12px",
-                    "paddingBlockEnd": "36px",
+                    "paddingBlockEnd": "48px",
                     "paddingInlineStart": "20px",
                     "paddingInlineEnd": "20px"
                   }
                 }
               },
-              "id": "dunkindonuts-box-43"
+              "id": "dunkindonuts-box-43",
+              "spacing": {
+                "paddingInlineStart": "20px",
+                "paddingInlineEnd": "20px",
+                "paddingBlockEnd": "48px"
+              }
             }
           },
           {
             "type": "Box",
             "props": {
-              "as": "section",
               "content": [
                 {
                   "type": "Box",
                   "props": {
-                    "as": "div",
                     "content": [],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "width": "60px",
@@ -1619,6 +2078,7 @@
                   }
                 }
               ],
+              "as": "section",
               "revealWhenHiddenInEditor": false,
               "layout": {
                 "display": "none"
@@ -1642,12 +2102,10 @@
           {
             "type": "Box",
             "props": {
-              "as": "section",
               "content": [
                 {
                   "type": "Card",
                   "props": {
-                    "as": "article",
                     "content": [
                       {
                         "type": "Heading",
@@ -1700,6 +2158,7 @@
                         }
                       }
                     ],
+                    "as": "article",
                     "revealWhenHiddenInEditor": true,
                     "surfaceRole": "page",
                     "layout": {
@@ -1726,6 +2185,7 @@
                   }
                 }
               ],
+              "as": "section",
               "revealWhenHiddenInEditor": false,
               "layout": {
                 "display": "none"
@@ -1746,18 +2206,334 @@
             }
           },
           {
+            "type": "Box",
+            "props": {
+              "content": [
+                {
+                  "type": "Columns",
+                  "props": {
+                    "content": [
+                      {
+                        "type": "Image",
+                        "props": {
+                          "data": {
+                            "image": {
+                              "field": "",
+                              "constantValue": {
+                                "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/3d59a6b7-a795-4412-c2ab-ffc9eb45f300/f=auto,w=500,q=80",
+                                "height": 500,
+                                "width": 500,
+                                "alternateText": {
+                                  "hasLocalizedValue": "true",
+                                  "defaultValue": "Dunkin’ careers"
+                                }
+                              },
+                              "constantValueEnabled": true
+                            },
+                            "link": {
+                              "defaultValue": "",
+                              "hasLocalizedValue": "true"
+                            }
+                          },
+                          "decorative": false,
+                          "loading": "lazy",
+                          "layout": {
+                            "width": "100%",
+                            "height": "auto",
+                            "display": "block",
+                            "flexBasis": "30%",
+                            "maxWidth": "280px"
+                          },
+                          "surface": {
+                            "objectFit": "cover",
+                            "borderRadius": "var(--ve-image-border-radius)"
+                          },
+                          "binding": "image",
+                          "altText": {
+                            "field": "",
+                            "constantValue": {
+                              "defaultValue": "Dunkin’ careers"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "sizes": "(max-width: 700px) 100vw, 30vw",
+                          "spacing": {},
+                          "typography": {},
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {
+                            "htmlId": "",
+                            "ariaLabel": "",
+                            "title": "",
+                            "language": "en",
+                            "direction": "ltr"
+                          },
+                          "id": "generated-5556ae78-c0f6-472d-8110-d8c93b14fddc"
+                        }
+                      },
+                      {
+                        "type": "Stack",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Heading",
+                              "props": {
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "Fuel your career",
+                                      "hasLocalizedValue": "true"
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "h2",
+                                "typography": {
+                                  "textWrap": "balance",
+                                  "fontSize": "2rem",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.15"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "binding": "value",
+                                "typographyRole": "section-title",
+                                "layout": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {
+                                  "htmlId": "",
+                                  "ariaLabel": "",
+                                  "title": "",
+                                  "language": "en",
+                                  "direction": "ltr"
+                                },
+                                "id": "generated-955066fb-0ac0-4315-8aad-897d8efcb3ab"
+                              }
+                            },
+                            {
+                              "type": "Paragraph",
+                              "props": {
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "Join the Dunkin' team and be part of a crew that runs on positivity, teamwork and great coffee! Learn, earn, and grow in a fast-paced environment surrounded by great vibes.",
+                                      "hasLocalizedValue": "true"
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "p",
+                                "typography": {
+                                  "fontSize": "1rem",
+                                  "lineHeight": "1.5"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "layout": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {
+                                  "htmlId": "",
+                                  "ariaLabel": "",
+                                  "title": "",
+                                  "language": "en",
+                                  "direction": "ltr"
+                                },
+                                "binding": "value",
+                                "typographyRole": "body",
+                                "id": "generated-d1e11726-b64d-4ccc-9d36-ce484fa13481"
+                              }
+                            }
+                          ],
+                          "as": "div",
+                          "revealWhenHiddenInEditor": true,
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "gap": "16px",
+                            "justifyContent": "center",
+                            "flexGrow": "1",
+                            "flexBasis": "0"
+                          },
+                          "surfaceRole": "",
+                          "backgroundContrast": "auto",
+                          "spacing": {},
+                          "typography": {},
+                          "surface": {},
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {
+                            "htmlId": "",
+                            "ariaLabel": "Careers introduction",
+                            "title": "",
+                            "language": "en",
+                            "direction": "ltr"
+                          },
+                          "id": "generated-88484d69-37df-4d3a-bcf5-7f96df203452"
+                        }
+                      },
+                      {
+                        "type": "Button",
+                        "props": {
+                          "cta": {
+                            "field": "",
+                            "constantValueEnabled": true,
+                            "constantValue": {
+                              "label": {
+                                "defaultValue": "Join Us",
+                                "hasLocalizedValue": "true"
+                              },
+                              "link": {
+                                "hasLocalizedValue": "true",
+                                "defaultValue": "https://careers.dunkindonuts.com/"
+                              },
+                              "linkType": "URL",
+                              "normalizeLink": false,
+                              "openInNewTab": false,
+                              "ctaType": "textAndLink"
+                            },
+                            "selectedType": "textAndLink"
+                          },
+                          "action": "link",
+                          "interactionRole": "primary-button",
+                          "openInNewTab": false,
+                          "eventName": "cta",
+                          "layout": {
+                            "display": "inline-flex",
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "minHeight": "44px",
+                            "width": "fit-content",
+                            "gap": "0.5rem",
+                            "flexShrink": "0"
+                          },
+                          "binding": "cta",
+                          "icon": "",
+                          "spacing": {},
+                          "typography": {},
+                          "surface": {},
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {
+                            "htmlId": "",
+                            "ariaLabel": "Join Us",
+                            "title": "",
+                            "language": "en",
+                            "direction": "ltr"
+                          },
+                          "id": "generated-d2d4e08c-e058-47c9-ad7d-f9189667d0ac"
+                        }
+                      }
+                    ],
+                    "as": "div",
+                    "revealWhenHiddenInEditor": true,
+                    "layout": {
+                      "display": "flex",
+                      "gridTemplateColumns": "repeat(2, minmax(0, 1fr))",
+                      "gap": "32px",
+                      "flexDirection": "row",
+                      "alignItems": "center",
+                      "width": "100%"
+                    },
+                    "responsive": {
+                      "mobile": {
+                        "layout": {
+                          "gridTemplateColumns": "minmax(0, 1fr)",
+                          "display": "flex",
+                          "flexDirection": "column",
+                          "alignItems": "stretch",
+                          "gap": "24px"
+                        }
+                      }
+                    },
+                    "surfaceRole": "",
+                    "backgroundContrast": "auto",
+                    "spacing": {},
+                    "typography": {},
+                    "surface": {},
+                    "position": {},
+                    "states": {},
+                    "attributes": {
+                      "htmlId": "",
+                      "ariaLabel": "Careers image, introduction, and call to action",
+                      "title": "",
+                      "language": "en",
+                      "direction": "ltr"
+                    },
+                    "id": "generated-2101e42c-4e88-4181-9a7a-5ffec83d7dcb"
+                  }
+                }
+              ],
+              "as": "section",
+              "revealWhenHiddenInEditor": true,
+              "surfaceRole": "",
+              "backgroundContrast": "auto",
+              "layout": {
+                "width": "auto"
+              },
+              "spacing": {
+                "paddingBlockStart": "32px",
+                "paddingInlineEnd": "20px",
+                "paddingBlockEnd": "32px",
+                "paddingInlineStart": "20px",
+                "marginBlockStart": "24px",
+                "marginInlineStart": "20px",
+                "marginInlineEnd": "20px"
+              },
+              "typography": {},
+              "surface": {
+                "borderColor": "#D9D9D9",
+                "borderWidth": "1px",
+                "borderStyle": "solid",
+                "borderRadius": "8px"
+              },
+              "position": {},
+              "responsive": {
+                "mobile": {
+                  "spacing": {
+                    "paddingBlockStart": "24px",
+                    "paddingInlineEnd": "20px",
+                    "paddingBlockEnd": "24px",
+                    "paddingInlineStart": "20px"
+                  }
+                }
+              },
+              "states": {},
+              "attributes": {
+                "htmlId": "careers-section",
+                "ariaLabel": "Careers at Dunkin'",
+                "title": "",
+                "language": "en",
+                "direction": "ltr"
+              },
+              "id": "generated-c9b891be-a25d-44ab-ad40-939535ef4b01"
+            }
+          },
+          {
             "type": "PromoSection",
             "props": {
               "content": [
                 {
                   "type": "Columns",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Card",
                         "props": {
-                          "as": "article",
                           "content": [
                             {
                               "type": "Heading",
@@ -1804,7 +2580,6 @@
                             {
                               "type": "Flex",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Button",
@@ -1840,6 +2615,36 @@
                                         }
                                       },
                                       "id": "dunkindonuts-button-70"
+                                    }
+                                  },
+                                  {
+                                    "type": "Icon",
+                                    "props": {
+                                      "icon": "Phone",
+                                      "decorative": true,
+                                      "layout": {
+                                        "width": "24px",
+                                        "height": "24px",
+                                        "display": "inline-flex"
+                                      },
+                                      "typography": {
+                                        "color": "var(--ve-color-primary)"
+                                      },
+                                      "spacing": {
+                                        "paddingBlockStart": "4px",
+                                        "paddingInlineEnd": "4px",
+                                        "paddingBlockEnd": "4px",
+                                        "paddingInlineStart": "4px"
+                                      },
+                                      "surface": {
+                                        "backgroundColor": "#FFFFFF",
+                                        "borderRadius": "50%"
+                                      },
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {},
+                                      "attributes": {},
+                                      "id": "generated-2c20d992-fa4d-4672-b3ce-2224cd5124b9"
                                     }
                                   },
                                   {
@@ -1888,6 +2693,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -1914,6 +2720,7 @@
                               }
                             }
                           ],
+                          "as": "article",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
@@ -1926,7 +2733,8 @@
                             "paddingBlockStart": "40px",
                             "paddingBlockEnd": "40px",
                             "paddingInlineStart": "40px",
-                            "paddingInlineEnd": "40px"
+                            "paddingInlineEnd": "40px",
+                            "marginInlineEnd": "-60px"
                           },
                           "surface": {
                             "borderRadius": "8px",
@@ -1944,11 +2752,16 @@
                                 "paddingInlineStart": "29px",
                                 "paddingInlineEnd": "29px",
                                 "paddingBlockStart": "24px",
-                                "paddingBlockEnd": "30px"
+                                "paddingBlockEnd": "30px",
+                                "marginInlineEnd": "0"
                               }
                             }
                           },
-                          "id": "dunkindonuts-card-66"
+                          "id": "dunkindonuts-card-66",
+                          "position": {
+                            "position": "relative",
+                            "zIndex": "1"
+                          }
                         }
                       },
                       {
@@ -1991,6 +2804,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "grid",
@@ -2035,7 +2849,8 @@
                   }
                 }
               },
-              "id": "dunkindonuts-promosection-64"
+              "id": "dunkindonuts-promosection-64",
+              "mappedContentEmpty": false
             }
           }
         ],
@@ -2045,22 +2860,18 @@
     {
       "type": "Box",
       "props": {
-        "as": "footer",
         "content": [
           {
             "type": "Stack",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Columns",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -2108,13 +2919,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-78"
+                                "id": "dunkindonuts-button-78",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2138,11 +2951,13 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
-                                "id": "dunkindonuts-button-79"
+                                "id": "dunkindonuts-button-79",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2166,11 +2981,13 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
-                                "id": "dunkindonuts-button-80"
+                                "id": "dunkindonuts-button-80",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2194,13 +3011,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-81"
+                                "id": "dunkindonuts-button-81",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2224,13 +3043,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-82"
+                                "id": "dunkindonuts-button-82",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2254,13 +3075,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-83"
+                                "id": "dunkindonuts-button-83",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2284,11 +3107,13 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
-                                "id": "dunkindonuts-button-84"
+                                "id": "dunkindonuts-button-84",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2312,11 +3137,13 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
-                                "id": "dunkindonuts-button-85"
+                                "id": "dunkindonuts-button-85",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2340,19 +3167,22 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
-                                "id": "dunkindonuts-button-86"
+                                "id": "dunkindonuts-button-86",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "6px",
+                            "gap": "0",
                             "minWidth": "0",
                             "alignItems": "flex-start"
                           },
@@ -2374,7 +3204,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -2422,13 +3251,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-89"
+                                "id": "dunkindonuts-button-89",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2452,13 +3283,15 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-90"
+                                "id": "dunkindonuts-button-90",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             },
                             {
@@ -2482,21 +3315,24 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "icon": "ArrowUpRight",
                                 "iconPosition": "after",
-                                "id": "dunkindonuts-button-91"
+                                "id": "dunkindonuts-button-91",
+                                "typography": {
+                                  "lineHeight": "normal"
+                                }
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "6px",
+                            "gap": "0",
                             "minWidth": "0",
                             "alignItems": "flex-start"
                           },
@@ -2518,7 +3354,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -2566,22 +3401,23 @@
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "44px",
                                   "width": "fit-content",
                                   "gap": "0.5rem"
                                 },
                                 "typography": {
-                                  "overflowWrap": "anywhere"
+                                  "overflowWrap": "anywhere",
+                                  "lineHeight": "normal"
                                 },
                                 "id": "dunkindonuts-button-94"
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
                             "flexDirection": "column",
-                            "gap": "14px",
+                            "gap": "0",
                             "minWidth": "0",
                             "alignItems": "flex-start"
                           },
@@ -2603,7 +3439,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -2633,7 +3468,6 @@
                             {
                               "type": "Flex",
                               "props": {
-                                "as": "nav",
                                 "content": [
                                   {
                                     "type": "ImageWrapper",
@@ -2806,6 +3640,7 @@
                                     }
                                   }
                                 ],
+                                "as": "nav",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2822,6 +3657,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -2833,6 +3669,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "grid",
@@ -2864,12 +3701,10 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Columns",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Divider",
@@ -2933,6 +3768,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "grid",
@@ -2953,7 +3789,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "ImageWrapper",
@@ -3018,7 +3853,6 @@
                             {
                               "type": "Flex",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "ImageWrapper",
@@ -3027,74 +3861,17 @@
                                         "image": {
                                           "field": "",
                                           "constantValue": {
-                                            "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/543a3b71-a0bb-482d-6ba0-b0cd89517e00/f=avif,w=80,q=80",
+                                            "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/9a0313bd-111b-4d27-1a70-cc50d30e0300/f=avif,w=80,q=80",
                                             "height": 60,
                                             "width": 80,
-                                            "alternateText": "Chicago Bears"
+                                            "alternateText": "American Express"
                                           },
                                           "constantValueEnabled": true
                                         },
-                                        "link": "https://www.chicagobears.com/"
-                                      },
-                                      "styles": {
-                                        "aspectRatio": 1.33,
-                                        "imageFillType": "fit",
-                                        "width": 80,
-                                        "imageConstrain": "fixed"
-                                      },
-                                      "allowWidthProp": true,
-                                      "as": "div",
-                                      "surface": {
-                                        "objectFit": "contain"
-                                      },
-                                      "id": "dunkindonuts-imagewrapper-112"
-                                    }
-                                  },
-                                  {
-                                    "type": "ImageWrapper",
-                                    "props": {
-                                      "data": {
-                                        "image": {
-                                          "field": "",
-                                          "constantValue": {
-                                            "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/cbbcd825-ecb6-4b8c-675b-ce490cf65000/f=avif,w=80,q=80",
-                                            "height": 60,
-                                            "width": 80,
-                                            "alternateText": "Chicago Bulls"
-                                          },
-                                          "constantValueEnabled": true
-                                        },
-                                        "link": "https://www.nba.com/bulls/"
-                                      },
-                                      "styles": {
-                                        "aspectRatio": 1.33,
-                                        "imageFillType": "fit",
-                                        "width": 80,
-                                        "imageConstrain": "fixed"
-                                      },
-                                      "allowWidthProp": true,
-                                      "as": "div",
-                                      "surface": {
-                                        "objectFit": "contain"
-                                      },
-                                      "id": "dunkindonuts-imagewrapper-113"
-                                    }
-                                  },
-                                  {
-                                    "type": "ImageWrapper",
-                                    "props": {
-                                      "data": {
-                                        "image": {
-                                          "field": "",
-                                          "constantValue": {
-                                            "url": "https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/633ad1d9-a04f-476c-77e9-69a9069fc600/f=avif,w=80,q=80",
-                                            "height": 60,
-                                            "width": 80,
-                                            "alternateText": "Grubhub"
-                                          },
-                                          "constantValueEnabled": true
-                                        },
-                                        "link": "https://www.grubhub.com/"
+                                        "link": {
+                                          "hasLocalizedValue": "true",
+                                          "defaultValue": "https://www.americanexpress.com/"
+                                        }
                                       },
                                       "styles": {
                                         "aspectRatio": 1.33,
@@ -3111,6 +3888,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": false,
                                 "layout": {
                                   "display": "flex",
@@ -3133,7 +3911,6 @@
                             {
                               "type": "Box",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "ImageWrapper",
@@ -3166,6 +3943,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": false,
                                 "layout": {
                                   "display": "none"
@@ -3181,6 +3959,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3195,6 +3974,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -3211,7 +3991,6 @@
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Paragraph",
@@ -3236,7 +4015,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "nav",
                           "content": [
                             {
                               "type": "Button",
@@ -3513,6 +4291,7 @@
                               }
                             }
                           ],
+                          "as": "nav",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3538,6 +4317,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -3568,6 +4348,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -3586,6 +4367,7 @@
             }
           }
         ],
+        "as": "footer",
         "revealWhenHiddenInEditor": true,
         "surfaceRole": "page",
         "surface": {
@@ -3594,5 +4376,6 @@
         "id": "dunkindonuts-box-73"
       }
     }
-  ]
+  ],
+  "zones": {}
 }

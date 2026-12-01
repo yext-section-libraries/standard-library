@@ -66,21 +66,21 @@ const locatorDocument = {
 };
 
 const layouts = import.meta.glob<Data>(
-  "../library/layouts/*/defaultLayout.json",
+  "../library/layouts/standard-library{,-directory,-locator}/defaultLayout.json",
   {
     eager: true,
     import: "default",
   }
 );
 const layoutMetadata = import.meta.glob<{ id: string }>(
-  "../library/layouts/*/metadata.json",
+  "../library/layouts/standard-library{,-directory,-locator}/metadata.json",
   {
     eager: true,
     import: "default",
   }
 );
 const layoutConfigs = import.meta.glob<Config>(
-  "../library/.generated/libraryConfig-*.tsx",
+  "../library/.generated/libraryConfig-yext-standard-library{,-directory,-locator}.tsx",
   {
     eager: true,
     import: "sectionLibraryConfig",

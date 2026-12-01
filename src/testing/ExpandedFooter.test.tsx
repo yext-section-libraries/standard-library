@@ -2463,6 +2463,126 @@ describe("ExpandedFooter", async () => {
     },
   };
 
+  it.each([0, 32])(
+    "uses %i pixels of left and right padding in the full-width primary footer",
+    async (horizontalPadding) => {
+      await page.viewport(1200, 800);
+      const defaults = ExpandedFooter.defaultProps!;
+      const { container } = reactRender(
+        <VisualEditorProvider templateProps={{ document: {} }}>
+          <Render
+            config={puckConfig}
+            data={{
+              root: { props: {} },
+              content: [
+                {
+                  type: "ExpandedFooter",
+                  props: {
+                    ...defaults,
+                    id: "footer",
+                    data: {
+                      ...defaults.data,
+                      primaryFooter: {
+                        ...defaults.data.primaryFooter,
+                        showLogo: false,
+                        showSocialLinks: false,
+                        showUtilityImages: false,
+                      },
+                    },
+                    styles: {
+                      ...defaults.styles,
+                      maxWidth: "fullWidth",
+                      primaryFooter: {
+                        ...defaults.styles.primaryFooter,
+                        horizontalPadding,
+                      },
+                    },
+                  },
+                },
+              ],
+            }}
+          />
+        </VisualEditorProvider>
+      );
+
+      const primaryFooter = container.querySelector("footer > div")!;
+      const row = primaryFooter.querySelector("section")!;
+      const padding = getComputedStyle(primaryFooter);
+      expect(padding.paddingLeft).toBe(`${horizontalPadding}px`);
+      expect(padding.paddingRight).toBe(`${horizontalPadding}px`);
+      expect(
+        row.getBoundingClientRect().left -
+          primaryFooter.getBoundingClientRect().left
+      ).toBeCloseTo(horizontalPadding);
+    }
+  );
+
+  it.each([
+    { width: 1200, showGroups: true },
+    { width: 390, showGroups: true },
+    { width: 1200, showGroups: false },
+  ])(
+    "respects group visibility for localized headings at width $width with groups shown: $showGroups",
+    async ({ width, showGroups }) => {
+      await page.viewport(width, 800);
+      const defaults = ExpandedFooter.defaultProps!;
+      const { findByRole, queryByRole } = reactRender(
+        <VisualEditorProvider templateProps={{ document: { locale: "fr" } }}>
+          <Render
+            config={puckConfig}
+            data={{
+              root: { props: {} },
+              content: [
+                {
+                  type: "ExpandedFooter",
+                  props: {
+                    ...defaults,
+                    id: "footer",
+                    slots: {
+                      LogoSlot: [],
+                      SocialLinksSlot: [],
+                      UtilityImagesSlot: [],
+                      PrimaryLinksWrapperSlot: [],
+                      ExpandedLinksWrapperSlot: [],
+                      SecondaryFooterSlot: [],
+                    },
+                    data: {
+                      ...defaults.data,
+                      primaryFooter: {
+                        ...defaults.data.primaryFooter,
+                        showLogo: false,
+                        showUtilityImages: showGroups,
+                        showSocialLinks: showGroups,
+                        appDownloadHeading: {
+                          defaultValue: "Download Our App",
+                          hasLocalizedValue: "true",
+                          fr: "Téléchargez notre application",
+                        },
+                        socialLinksHeading: {
+                          defaultValue: "Connect with Us",
+                          hasLocalizedValue: "true",
+                          fr: "Suivez-nous",
+                        },
+                      },
+                    },
+                  },
+                },
+              ],
+            }}
+          />
+        </VisualEditorProvider>
+      );
+
+      for (const name of ["Téléchargez notre application", "Suivez-nous"]) {
+        if (showGroups) {
+          expect(await findByRole("heading", { name })).toBeDefined();
+        } else {
+          expect(queryByRole("heading", { name })).toBeNull();
+        }
+      }
+    }
+  );
+
   it.each(transformTests(tests))(
     "$viewport.name $name",
     async ({

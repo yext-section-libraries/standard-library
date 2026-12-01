@@ -211,7 +211,15 @@ if (!args[3].endsWith("/missing-guide")) {
   await t.test(
     "captures both breakpoints and exports exactly three files",
     async () => {
-      replies = [completed(validDraft)];
+      const draft = structuredClone(validDraft);
+      draft.nodes.push({
+        key: "video-section",
+        type: "VideoSection",
+        parentKey: null,
+        slot: null,
+        propsJson: "{}",
+      });
+      replies = [completed(draft)];
       const target = await run("nested/success", "/loading");
       assert(target);
       const request = requests.at(-1)!;
@@ -356,6 +364,13 @@ if (!args[3].endsWith("/missing-guide")) {
       assert.equal(box.props.content[1].props.data.text.field, "address.city");
       assert.notEqual(box.props.id, box.props.content[0].props.id);
       assert.equal(layout.content[1].type, "FAQSection");
+      const videoSection = layout.content[2];
+      assert.equal(videoSection.type, "VideoSection");
+      const video = videoSection.props.content[0].props.content.find(
+        ({ type }: { type: string }) => type === "Video"
+      );
+      assert(video);
+      assert.equal(Object.hasOwn(video.props.data, "assetVideo"), false);
       const metadata = JSON.parse(
         await readFile(join(target, "metadata.json"), "utf8")
       );
@@ -412,7 +427,7 @@ if (!args[3].endsWith("/missing-guide")) {
   );
 
   await t.test(
-    "captures a hydrated custom header and maps product items",
+    "captures a hydrated custom header and saves linked and manual product cards",
     async () => {
       const draft = structuredClone(validDraft);
       draft.nodes.push(
@@ -440,6 +455,13 @@ if (!args[3].endsWith("/missing-guide")) {
               },
             },
           }),
+        },
+        {
+          key: "manual-cards",
+          type: "ProductCardsWrapper",
+          parentKey: "products",
+          slot: "content",
+          propsJson: "{}",
         }
       );
       replies = [completed(draft)];
@@ -459,10 +481,26 @@ if (!args[3].endsWith("/missing-guide")) {
       const section = content.find(
         ({ type }: { type: string }) => type === "ProductSection"
       );
-      const { mappings } = section.props.content[0].props.data;
+      const wrapper = section.props.content[0].props;
+      assert.deepEqual(wrapper.data.constantValue, []);
+      assert.deepEqual(wrapper.manualSlots.CardSlot, []);
+      const { mappings } = wrapper.data;
       assert.equal(mappings.name.field, "name");
       assert.equal(mappings.image.field, "image");
       assert.equal(mappings.description.field, "description");
+
+      const manual = section.props.content[1].props;
+      const cards: { props: { id: string; index: number } }[] =
+        manual.slots.CardSlot;
+      const cardIds = cards.map(({ props }) => props.id);
+      assert.equal(cards.length, 3);
+      assert.equal(new Set(cardIds).size, 3);
+      assert.deepEqual(cards.map(({ props }) => props.index), [0, 1, 2]);
+      assert.deepEqual(
+        manual.data.constantValue,
+        cardIds.map((id) => ({ id }))
+      );
+      assert.deepEqual(manual.manualSlots.CardSlot, cards);
     }
   );
 

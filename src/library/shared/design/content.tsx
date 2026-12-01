@@ -52,7 +52,7 @@ import {
   typographyStyleOptions,
   type TypographyStyle,
 } from "./theme.ts";
-import { designIcons } from "./icons.ts";
+import { designIconOptions, designIcons } from "./icons.ts";
 
 export const constantText = (
   text: string
@@ -163,7 +163,7 @@ export const paragraphConfig: YextComponentConfig<TextContentProps> = {
   label: "Paragraph",
   fields: {
     ...designFields,
-    binding: itemBindingField(["title", "eyebrow", "value"]),
+    binding: itemBindingField(["title", "body", "eyebrow", "value"]),
     data: textDataField(),
     typographyRole: typographyStyleField,
     as: {
@@ -214,6 +214,10 @@ export const paragraphConfig: YextComponentConfig<TextContentProps> = {
 export const richTextConfig: YextComponentConfig<Omit<TextContentProps, "as">> =
   {
     label: "Rich text",
+    layoutGenerationMetadata: {
+      instructions:
+        "Use for formatted prose, including links within prose. For a navigation menu whose content is a group of links, use a List with ListItem and Button link children. When editing an existing link-only RichText menu, plan a structural replacement with those native components instead of updating its HTML.",
+    },
     fields: {
       binding: itemBindingField(["body", "title"]),
       data: textDataField(true),
@@ -493,6 +497,7 @@ export type ButtonProps = DesignProps & {
   presetImage?: PresetImageType;
   eventName?: string;
   icon?: keyof typeof designIcons | "";
+  iconSize?: number;
   iconPosition?: "before" | "after";
 };
 
@@ -542,13 +547,13 @@ export const buttonConfig: YextComponentConfig<ButtonProps> = {
     icon: {
       type: "select",
       label: "Optional icon",
-      options: [
-        { label: "None", value: "" },
-        ...Object.keys(designIcons).map((value) => ({
-          label: value.replace(/([a-z])([A-Z])/g, "$1 $2"),
-          value,
-        })),
-      ],
+      options: [{ label: "None", value: "" }, ...designIconOptions],
+    },
+    iconSize: {
+      type: "number",
+      label: "Icon size (px)",
+      min: 1,
+      generation: { required: false },
     },
     iconPosition: {
       type: "radio",
@@ -662,6 +667,7 @@ export const buttonConfig: YextComponentConfig<ButtonProps> = {
     presetImage = "app-store",
     eventName = "cta",
     icon,
+    iconSize,
     iconPosition = "after",
     interactionRole = "primary-button",
     typographyRole,
@@ -763,11 +769,11 @@ export const buttonConfig: YextComponentConfig<ButtonProps> = {
     const Icon = icon ? designIcons[icon] : undefined;
     const glyph = Icon ? (
       <Icon
-        width="1em"
-        height="1em"
+        width={iconSize || "1em"}
+        height={iconSize || "1em"}
         aria-hidden="true"
         focusable="false"
-        style={{ flexShrink: 0 }}
+        style={{ flexShrink: 0, width: iconSize, height: iconSize }}
       />
     ) : null;
     return (

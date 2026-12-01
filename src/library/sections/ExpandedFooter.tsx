@@ -2,15 +2,20 @@ import { type SurfaceValue } from "@yext/visual-editor/section-library-support";
 import { AnalyticsScopeProvider } from "@yext/pages-components";
 import { Slot, PuckComponent, setDeep } from "@puckeditor/core";
 import { cva } from "class-variance-authority";
+import { useTranslation } from "react-i18next";
 import {
   ThemeOptions,
   msg,
+  resolveComponentData,
   themeManagerCn,
+  type TranslatableString,
+  useDocument,
   YextComponentConfig,
   YextFields,
   SectionConfig,
 } from "@yext/visual-editor";
 import { Background } from "../shared/sectionSupport/atoms/background.tsx";
+import { Heading } from "../shared/sectionSupport/atoms/heading.tsx";
 import {
   PageSection,
   PageSectionProps,
@@ -88,6 +93,10 @@ export interface ExpandedFooterData {
     showSocialLinks: boolean;
     /** Whether to show utility images in the primary footer. */
     showUtilityImages: boolean;
+    /** Optional heading above the utility images. */
+    appDownloadHeading?: TranslatableString;
+    /** Optional heading above the social icons. */
+    socialLinksHeading?: TranslatableString;
   };
 
   /** Content for the secondary footer bar. */
@@ -101,6 +110,8 @@ export interface ExpandedFooterStyles {
   /** Styling for the primary footer bar. */
   primaryFooter: {
     backgroundColor?: SurfaceValue;
+    /** Left and right padding in pixels. Omit to use the default gutters. */
+    horizontalPadding?: number;
     linksPosition: "left" | "right";
     desktopContentAlignment: "left" | "center" | "right";
     mobileContentAlignment: "left" | "center" | "right";
@@ -155,7 +166,7 @@ const expandedFooterSectionFields: YextFields<ExpandedFooterProps> = {
           expandedFooter: {
             generation: {
               instructions:
-                "Use columns of categorized links instead of a single row of links.",
+                "When true, only ExpandedLinksWrapperSlot is rendered. To show two link columns, put both groups in that slot, copying existing link entries from PrimaryLinksWrapperSlot when needed. When false, only PrimaryLinksWrapperSlot is rendered.",
             },
             label: msg("fields.expandFooter", "Expand Footer"),
             type: "radio",
@@ -178,6 +189,26 @@ const expandedFooterSectionFields: YextFields<ExpandedFooterProps> = {
             label: msg("fields.showUtilityImages", "Show Utility Images"),
             type: "radio",
             options: ThemeOptions.SHOW_HIDE,
+          },
+          appDownloadHeading: {
+            type: "translatableString",
+            label: msg("fields.appDownloadHeading", "App Download Heading"),
+            filter: { types: ["type.string"] },
+            generation: {
+              required: false,
+              instructions:
+                "Optional visible heading above the app badges when utility images are shown. Leave empty unless requested or provided.",
+            },
+          },
+          socialLinksHeading: {
+            type: "translatableString",
+            label: msg("fields.socialLinksHeading", "Social Links Heading"),
+            filter: { types: ["type.string"] },
+            generation: {
+              required: false,
+              instructions:
+                "Optional visible heading above the social icons when social links are shown. Leave empty unless requested or provided.",
+            },
           },
         },
       },
@@ -210,6 +241,16 @@ const expandedFooterSectionFields: YextFields<ExpandedFooterProps> = {
             type: "surface",
             label: msg("fields.backgroundColor", "Background Color"),
             allowInherit: false,
+          },
+          horizontalPadding: {
+            type: "number",
+            label: msg("fields.horizontalPadding", "Left/Right Padding"),
+            min: 0,
+            generation: {
+              required: false,
+              instructions:
+                "Left and right padding in pixels for the primary footer. Omit to keep the responsive default gutters. For left alignment near the page edge, also use fullWidth if a centered Max Width is pushing the links inward.",
+            },
           },
           linksPosition: {
             label: msg("fields.desktopLinkPosition", "Desktop Link Position"),
@@ -249,7 +290,12 @@ const expandedFooterSectionFields: YextFields<ExpandedFooterProps> = {
         },
       },
       maxWidth: {
-        generation: { required: false, nullable: true },
+        generation: {
+          required: false,
+          nullable: true,
+          instructions:
+            "Controls the width of the centered footer content area. Use fullWidth when the footer should start at the page gutter with whitespace to the right. Keep Desktop Link Position and desktop content alignment left when the links belong on the left.",
+        },
         type: "basicSelector",
         label: msg("fields.maxWidth", "Max Width"),
         disableSearch: true,
@@ -335,6 +381,8 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
         showLogo = true,
         showSocialLinks = true,
         showUtilityImages = true,
+        appDownloadHeading,
+        socialLinksHeading,
       },
       secondaryFooter: { show: secondaryFooterVisibleOnLivePage },
     },
@@ -342,6 +390,7 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
       primaryFooter: {
         linksPosition: primaryLinksAlignment,
         backgroundColor,
+        horizontalPadding,
         desktopContentAlignment = "left",
         mobileContentAlignment = "left",
       },
@@ -350,6 +399,14 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
     slots,
     puck,
   } = props;
+
+  const { i18n } = useTranslation();
+  const streamDocument = useDocument();
+  const resolveHeading = (heading?: TranslatableString) =>
+    heading &&
+    resolveComponentData(heading, i18n.language, streamDocument)?.trim();
+  const resolvedAppHeading = resolveHeading(appDownloadHeading);
+  const resolvedSocialHeading = resolveHeading(socialLinksHeading);
 
   const shouldRenderSideContent =
     showLogo || showSocialLinks || showUtilityImages;
@@ -363,6 +420,62 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
     mobileContentAlignment,
   });
 
+  const renderSideGroups = (desktop: boolean) => {
+    const className = desktop
+      ? "mt-6 first:mt-0 empty:mt-0"
+      : "mt-6 empty:mt-0";
+    const alignment = desktop
+      ? desktopContentAlignment
+      : mobileContentAlignment;
+    const headingAlignment = {
+      left: "text-left",
+      center: "text-center",
+      right: "text-right",
+    }[alignment];
+
+    const renderGroup = (
+      Slot: typeof slots.SocialLinksSlot,
+      heading?: string
+    ) => {
+      const content = (
+        <Slot
+          className={heading ? undefined : className}
+          style={{ height: "auto", maxWidth: "max-content" }}
+          allow={[]}
+        />
+      );
+      return heading ? (
+        <div
+          className={themeManagerCn(
+            "flex min-w-0 flex-col gap-2",
+            contentAlignmentClasses,
+            className
+          )}
+        >
+          <Heading
+            level={2}
+            typographyRole="card-title"
+            className={headingAlignment}
+          >
+            {heading}
+          </Heading>
+          {content}
+        </div>
+      ) : (
+        content
+      );
+    };
+
+    return (
+      <>
+        {showSocialLinks &&
+          renderGroup(slots.SocialLinksSlot, resolvedSocialHeading)}
+        {showUtilityImages &&
+          renderGroup(slots.UtilityImagesSlot, resolvedAppHeading)}
+      </>
+    );
+  };
+
   return (
     <Background className="mt-auto" ref={puck.dragRef} as="footer">
       {/* Primary footer section. */}
@@ -370,6 +483,11 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
         verticalPadding="footer"
         background={backgroundColor}
         maxWidth={maxWidth}
+        outerStyle={
+          horizontalPadding == null
+            ? undefined
+            : { paddingInline: horizontalPadding }
+        }
         className="flex flex-col lg:flex-row lg:justify-start w-full lg:items-start gap-6 md:gap-8"
       >
         {showLogo && (
@@ -399,26 +517,7 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
                 allow={[]}
               />
             )}
-            {showSocialLinks && (
-              <slots.SocialLinksSlot
-                className="mt-6 first:mt-0 empty:mt-0"
-                style={{
-                  height: "auto",
-                  maxWidth: "max-content",
-                }}
-                allow={[]}
-              />
-            )}
-            {showUtilityImages && (
-              <slots.UtilityImagesSlot
-                className="mt-6 first:mt-0 empty:mt-0"
-                style={{
-                  height: "auto",
-                  maxWidth: "max-content",
-                }}
-                allow={[]}
-              />
-            )}
+            {renderSideGroups(true)}
           </div>
         )}
         <div
@@ -443,20 +542,7 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
               contentAlignmentClasses
             )}
           >
-            {showSocialLinks && (
-              <slots.SocialLinksSlot
-                className="mt-6 empty:mt-0"
-                style={{ height: "auto", maxWidth: "max-content" }}
-                allow={[]}
-              />
-            )}
-            {showUtilityImages && (
-              <slots.UtilityImagesSlot
-                className="mt-6 empty:mt-0"
-                style={{ height: "auto", maxWidth: "max-content" }}
-                allow={[]}
-              />
-            )}
+            {renderSideGroups(false)}
           </div>
         )}
       </PageSection>
@@ -478,6 +564,10 @@ const ExpandedFooterWrapper: PuckComponent<ExpandedFooterProps> = (props) => {
  */
 export const ExpandedFooter: YextComponentConfig<ExpandedFooterProps> = {
   label: msg("components.expandedFooter", "Expanded Footer"),
+  layoutGenerationMetadata: {
+    instructions:
+      "The app badges and social icons sit in fixed side slots, separate from the navigation. Their heading fields only set text. The footer cannot nest the badges or icons beneath individual navigation links, or move them into the expanded navigation columns.",
+  },
   fields: expandedFooterSectionFields,
   defaultProps: {
     data: {
@@ -486,6 +576,8 @@ export const ExpandedFooter: YextComponentConfig<ExpandedFooterProps> = {
         showLogo: true,
         showSocialLinks: true,
         showUtilityImages: true,
+        appDownloadHeading: { defaultValue: "" },
+        socialLinksHeading: { defaultValue: "" },
       },
       secondaryFooter: {
         show: true,
@@ -657,10 +749,16 @@ export const ExpandedFooter: YextComponentConfig<ExpandedFooterProps> = {
       hiddenProps.push("slots.LogoSlot");
     }
     if (data.props.data.primaryFooter.showSocialLinks === false) {
-      hiddenProps.push("slots.SocialLinksSlot");
+      hiddenProps.push(
+        "slots.SocialLinksSlot",
+        "data.primaryFooter.socialLinksHeading"
+      );
     }
     if (data.props.data.primaryFooter.showUtilityImages === false) {
-      hiddenProps.push("slots.UtilityImagesSlot");
+      hiddenProps.push(
+        "slots.UtilityImagesSlot",
+        "data.primaryFooter.appDownloadHeading"
+      );
     }
 
     // Check if secondary footer is hidden

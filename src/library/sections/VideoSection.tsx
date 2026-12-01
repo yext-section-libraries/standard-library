@@ -118,7 +118,7 @@ export const VideoSectionBody: YextComponentConfig<VideoSectionProps> = {
           type: "VideoSlot",
           props: {
             data: {
-              assetVideo: {},
+              assetVideo: undefined,
             },
           },
         },

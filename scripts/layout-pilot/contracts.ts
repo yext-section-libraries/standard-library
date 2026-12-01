@@ -66,6 +66,9 @@ const defaultFieldTypes: Record<string, string> = {
   c_featuredProducts: "type.products_section",
 };
 
+const directoryParentField =
+  /^dm_directoryParents_\d+_\d+_\w+\.(dm_addressCountryDisplayName|dm_addressRegionDisplayName|id|name|slug|meta\.entityType\.id)$/;
+
 const productItemFields: Record<string, string[]> = {
   image: ["type.image"],
   name: ["type.string"],
@@ -165,7 +168,10 @@ function generationFields(id: string) {
 }
 
 function componentSlots(id: string) {
-  const slots = slotsFor(registered[id].fields as Fields);
+  const component = registered[id];
+  const slots = slotsFor(component.fields as Fields);
+  const cardType = component.generation?.slottedItemSource?.cardType;
+  if (cardType) slots["slots.CardSlot"] = { allow: [cardType] };
   if (id === "MainContent") slots.content = { allow: pageAreaComponentIds };
   return slots;
 }
@@ -185,9 +191,11 @@ export async function loadContracts(entitySchemaPath?: string) {
         .fields
     : Object.fromEntries(
         streamConfig.pageSetTypes.ENTITY.stream.fields.map((field) => {
-          if (!defaultFieldTypes[field])
-            throw new Error(`Missing type for stream field ${field}`);
-          return [field, defaultFieldTypes[field]];
+          const type =
+            defaultFieldTypes[field] ??
+            (directoryParentField.test(field) ? "type.string" : undefined);
+          if (!type) throw new Error(`Missing type for stream field ${field}`);
+          return [field, type];
         })
       );
   const entityFields = {
@@ -1116,6 +1124,7 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
       props.data.mappings = mappings;
     }
     const id = `${brand}-${type.toLowerCase()}-${++nextId}`;
+    const cardSource = component.generation?.slottedItemSource;
 
     for (const slot of authoredChildren?.keys() ?? []) {
       if (!slot || !Object.hasOwn(slots, slot))
@@ -1143,13 +1152,14 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
           throw new Error(`${path}.${slot} does not allow ${childType}`);
         }
       };
+      let children: Component[];
       if (authoredNodes) {
-        container[leaf] = authoredNodes.flatMap((node) => {
+        children = authoredNodes.flatMap((node) => {
           const child = compileNode(node);
           return child ? [child] : [];
         });
       } else {
-        container[leaf] = existing.map((child, index) => {
+        children = existing.map((child, index) => {
           if (
             !isRecord(child) ||
             typeof child.type !== "string" ||
@@ -1167,6 +1177,43 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
           );
         });
       }
+      if (cardSource && slot === "slots.CardSlot" && isRecord(props.data)) {
+        const linked =
+          Boolean(props.data.field) && !props.data.constantValueEnabled;
+        const explicitCards =
+          authoredNodes !== undefined ||
+          (isRecord(authored.slots) && Array.isArray(authored.slots.CardSlot));
+        const placeholders = props.data.constantValue;
+        if (
+          !linked &&
+          !explicitCards &&
+          !children.length &&
+          Array.isArray(placeholders)
+        ) {
+          const { cardType, defaultItemProps } = cardSource;
+          children = placeholders.map((_, index) =>
+            compile(
+              cardType,
+              {},
+              `${path}.${slot}[${index}]`,
+              undefined,
+              typeof defaultItemProps === "function"
+                ? defaultItemProps()
+                : defaultItemProps
+            )
+          );
+        }
+        // For linked sources, visible cards are templates for resolved items.
+        const manualCards = linked ? [] : children;
+        manualCards.forEach((card, index) => {
+          card.props.index = index;
+        });
+        props.data.constantValue = manualCards.map((card) => ({
+          id: card.props.id,
+        }));
+        props.manualSlots = { CardSlot: structuredClone(manualCards) };
+      }
+      container[leaf] = children;
     }
     const fields = generationFields(type);
     const reportProp = (propPath: string[], message: string) => {

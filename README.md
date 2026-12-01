@@ -37,7 +37,7 @@ Set `VISUAL_EDITOR_SOURCE` to another package directory, or set `VISUAL_EDITOR_S
 
 Run `npm run dev`, then open `/design-system.html` for an interactive example or `/design-system.html?preview` for the page alone. The example runs locally and does not publish anything. It includes sample entity data and field metadata for trying Yext mappings. The platform supplies metadata from the selected entity.
 
-Run `npm run test:design`, `npm run typecheck`, and `npm run validate` for the composable system. Run `npm run design:css` after changing the shared style schema. `npm run layouts:redesign` converts old bundled layout files and can be run again safely. TypeScript excludes plugin-generated templates and configs; Pages verifies those during its build.
+Run `npm run test:design-css`, `npm run typecheck`, and `npm run validate` to check composable sections and styles. Run `npm run regenerate-design-css` after changing the shared style schema.
 
 The "components" from the `@yext/visual-editor` library (page sections and content blocks) are now considered
 "sections" and have `SectionConfig`s in `src/library/sections`. Slot-only components are in `src/library/shared/sectionSupport`
@@ -46,13 +46,16 @@ and registered in `src/library/shared/componentRegistry.ts`.
 ## Development commands
 
 - `npm run dev`: Runs a local development server using example data from the account. See the Local Editor details below.
-- `npm run build`: Generates the same files that will be built in-platform. Outputs to `dist`.
+- `SECTION_LIBRARY_REVISION_ID=local npm run build` builds the Pages artifact locally in `dist`.
 - `npm run i18n:prepare`: Extracts keys and reports missing platform translations. See Internationalization below.
 - `npm run i18n:finalize`: Validates and propagates completed translations, then lints them. See Internationalization below.
 - `npm run validate`: Verifies the section library repo structure is valid. Must pass for upload to succeed.
 - `npm run deploy`: Uploads the latest commit to the platform.
 - `npm run add-directory-locator`: Adds the necessary files for a directory and locator to the repo.
 - `npm run convert-template`: Converts a legacy template to section library format.
+- `npm run generate-brand-layout -- <url>` generates a starter layout, theme, and metadata from a source page.
+- `npm run test:generate-brand` runs the brand layout generator tests.
+- `npm run export-layout-contract -- --out <file>` exports the layout generation contract as JSON.
 
 ## Section Library structure
 

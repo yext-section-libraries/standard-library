@@ -6,7 +6,10 @@ import {
   ThemeColor,
   ThemeOptions,
   msg,
+  resolveComponentData,
   resolveDataFromParent,
+  useDocument,
+  TranslatableString,
   YextComponentConfig,
   YextFields,
   SectionConfig,
@@ -19,17 +22,34 @@ import {
 import { useTranslation } from "react-i18next";
 
 export type GetDirectionsProps = {
+  label?: TranslatableString;
   variant: CTAVariant;
+  includeCaret?: boolean;
   color?: ThemeColor;
   /** The text and icon color for the primary variant. */
   textColor?: ThemeColor;
 };
 
 const getDirectionsFields: YextFields<GetDirectionsProps> = {
+  label: {
+    type: "translatableString",
+    label: msg("fields.label", "Label"),
+    filter: { types: ["type.string"] },
+    generation: { required: false },
+  },
   variant: {
     label: msg("fields.variant", "Variant"),
     type: "radio",
     options: ThemeOptions.CTA_VARIANT,
+  },
+  includeCaret: {
+    label: msg("theme.includeCaret", "Include Caret"),
+    type: "radio",
+    options: [
+      { label: msg("fields.options.yes", "Yes"), value: true },
+      { label: msg("fields.options.no", "No"), value: false },
+    ],
+    generation: { required: false },
   },
   color: {
     type: "basicSelector",
@@ -44,22 +64,32 @@ const getDirectionsFields: YextFields<GetDirectionsProps> = {
 };
 
 const GetDirectionsComponent = ({
+  label,
   variant,
+  includeCaret,
   color,
   textColor,
 }: GetDirectionsProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const document = useDocument();
+  const customLabel = resolveComponentData(
+    label ?? "",
+    i18n.language,
+    document
+  )?.trim();
 
   return (
     <CTA
       setPadding={true}
       ctaType="getDirections"
       eventName={`getDirections`}
-      label={t("getDirections", "Get Directions")}
+      label={customLabel || t("getDirections", "Get Directions")}
+      ariaLabel={customLabel || undefined}
       linkType={"DRIVING_DIRECTIONS"}
       normalizeLink={false}
       target="_blank"
       variant={variant}
+      alwaysHideCaret={includeCaret === false}
       color={color}
       textColor={textColor}
     />
@@ -71,13 +101,20 @@ const GetDirectionsBase: YextComponentConfig<GetDirectionsProps> = {
   label: msg("components.getDirections", "Get Directions"),
   fields: getDirectionsFields,
   defaultProps: {
+    label: { defaultValue: "" },
     variant: "primary",
+    includeCaret: true,
   },
   resolveFields: (data) => {
     let updatedFields = resolveDataFromParent(getDirectionsFields, data);
     const ctaVariant = data.props.variant;
     const showColor = isCtaVariantWithColor(ctaVariant);
     updatedFields = setDeep(updatedFields, "color.visible", showColor);
+    updatedFields = setDeep(
+      updatedFields,
+      "includeCaret.visible",
+      ctaVariant === "link"
+    );
     updatedFields = setDeep(
       updatedFields,
       "textColor.visible",

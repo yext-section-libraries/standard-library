@@ -30,7 +30,7 @@ import {
 
 describe("component-owned generation contracts", () => {
   it.each([defaultLayout, directoryLayout, locatorLayout])(
-    "accepts migrated components in saved default layout %#",
+    "accepts components in saved default layout %#",
     (layout) => {
       const visit = (value: any) => {
         if (!value || typeof value !== "object") return;
@@ -50,6 +50,27 @@ describe("component-owned generation contracts", () => {
     }
   );
 
+  it.each(["", "invalid", null, undefined])(
+    "repairs saved nested Stack and Flex tags %s for follow-up edits",
+    async (as) => {
+      const layout = makeLayout("Box");
+      const invalidStack = makeLayout("Stack").content[0];
+      invalidStack.props.as = as;
+      const nav = {
+        ...invalidStack,
+        props: { ...invalidStack.props, id: "nav-stack", as: "nav" },
+      };
+      const invalidFlex = makeLayout("Flex").content[0];
+      invalidFlex.props.as = as;
+      layout.content[0].props.content = [invalidStack, nav, invalidFlex];
+      const resolved = await resolve(layout);
+      expect(() => authored(resolved)).not.toThrow();
+      expect(resolved.content[0].props.content[0].props.as).toBe("div");
+      expect(resolved.content[0].props.content[1].props.as).toBe("nav");
+      expect(resolved.content[0].props.content[2].props.as).toBe("div");
+    }
+  );
+
   it.each(sectionNames)(
     "preserves authored extraction through repeated resolution for %s",
     async (name) => {
@@ -64,6 +85,22 @@ describe("component-owned generation contracts", () => {
       );
     }
   );
+
+  it("preserves authored footer state when the secondary footer inherits a new width", async () => {
+    const layout = makeLayout("ExpandedFooter");
+    const props = layout.content[0].props;
+    props.styles.maxWidth = "960px";
+    props.slots.SecondaryFooterSlot[0].props.maxWidth = "theme";
+    const baseline = authored(layout);
+
+    const resolved = await resolve(layout, { locale: "en" });
+    const resolvedProps = resolved.content[0].props;
+    expect(resolvedProps.styles.maxWidth).toBe("960px");
+    expect(resolvedProps.slots.SecondaryFooterSlot[0].props.maxWidth).toBe(
+      "960px"
+    );
+    expect(authored(resolved)).toEqual(baseline);
+  });
 
   it("preserves localized text, rich text, image alt text, and entity bindings", async () => {
     const layout = makeLayout("PromoSection");

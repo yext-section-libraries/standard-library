@@ -13,39 +13,25 @@
         "constantValueEnabled": false,
         "constantValue": ""
       }
-    }
+    },
+    "type": "root"
   },
   "content": [
     {
       "type": "Box",
       "props": {
-        "as": "header",
         "content": [
           {
             "type": "Flex",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Disclosure",
                   "props": {
-                    "summary": {
-                      "field": "",
-                      "constantValue": {
-                        "defaultValue": "Open mobile menu",
-                        "hasLocalizedValue": "true",
-                        "en": "Open mobile menu"
-                      },
-                      "constantValueEnabled": true
-                    },
-                    "initiallyOpen": false,
-                    "trigger": "hamburger",
-                    "revealWhenHiddenInEditor": false,
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "nav",
                           "content": [
                             {
                               "type": "Button",
@@ -193,6 +179,7 @@
                               }
                             }
                           ],
+                          "as": "nav",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -225,6 +212,19 @@
                         }
                       }
                     ],
+                    "hideMarker": true,
+                    "summary": {
+                      "field": "",
+                      "constantValue": {
+                        "defaultValue": "Open mobile menu",
+                        "hasLocalizedValue": "true",
+                        "en": "Open mobile menu"
+                      },
+                      "constantValueEnabled": true
+                    },
+                    "initiallyOpen": false,
+                    "trigger": "hamburger",
+                    "revealWhenHiddenInEditor": false,
                     "spacing": {
                       "paddingBlockStart": "1rem",
                       "paddingBlockEnd": "1rem"
@@ -295,7 +295,6 @@
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "nav",
                     "content": [
                       {
                         "type": "Button",
@@ -493,6 +492,7 @@
                         }
                       }
                     ],
+                    "as": "nav",
                     "revealWhenHiddenInEditor": false,
                     "layout": {
                       "display": "flex",
@@ -596,6 +596,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -632,6 +633,7 @@
             }
           }
         ],
+        "as": "header",
         "revealWhenHiddenInEditor": true,
         "surfaceRole": "page",
         "position": {
@@ -710,7 +712,8 @@
                 "backgroundColor": "#3E271D"
               },
               "backgroundContrast": "dark",
-              "id": "chipotle-breadcrumbssection-19"
+              "id": "chipotle-breadcrumbssection-19",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -720,7 +723,6 @@
                 {
                   "type": "Columns",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Image",
@@ -769,7 +771,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Paragraph",
@@ -818,9 +819,57 @@
                               }
                             },
                             {
+                              "type": "HoursStatus",
+                              "props": {
+                                "data": {
+                                  "hours": {
+                                    "field": "hours",
+                                    "constantValue": {
+                                      "monday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "tuesday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "wednesday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "thursday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "friday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "saturday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "sunday": {
+                                        "isClosed": true,
+                                        "openIntervals": []
+                                      },
+                                      "holidayHours": [],
+                                      "reopenDate": ""
+                                    },
+                                    "constantValueEnabled": false
+                                  }
+                                },
+                                "styles": {
+                                  "showCurrentStatus": true,
+                                  "className": ""
+                                },
+                                "as": "div",
+                                "id": "generated-ce2515b5-61be-4ad9-bb6f-49079ec56b72"
+                              }
+                            },
+                            {
                               "type": "Flex",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "GetDirections",
@@ -834,7 +883,8 @@
                                         "lineHeight": "18px",
                                         "textDecoration": "underline"
                                       },
-                                      "id": "chipotle-getdirections-28"
+                                      "id": "chipotle-getdirections-28",
+                                      "includeCaret": false
                                     }
                                   },
                                   {
@@ -866,6 +916,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -875,7 +926,7 @@
                                   "gap": "32px"
                                 },
                                 "spacing": {
-                                  "marginBlockStart": "32px"
+                                  "marginBlockStart": "8px"
                                 },
                                 "id": "chipotle-flex-27"
                               }
@@ -883,7 +934,6 @@
                             {
                               "type": "Flex",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Button",
@@ -951,8 +1001,62 @@
                                       },
                                       "id": "chipotle-button-32"
                                     }
+                                  },
+                                  {
+                                    "type": "Button",
+                                    "props": {
+                                      "cta": {
+                                        "field": "",
+                                        "constantValueEnabled": true,
+                                        "constantValue": {
+                                          "label": {
+                                            "defaultValue": "Delivery Details"
+                                          },
+                                          "link": {
+                                            "defaultValue": "https://locations.chipotle.com/va/charlottesville/953-emmet-st-n/order-delivery"
+                                          },
+                                          "linkType": "URL",
+                                          "normalizeLink": false,
+                                          "openInNewTab": false,
+                                          "ctaType": "textAndLink"
+                                        },
+                                        "selectedType": "textAndLink"
+                                      },
+                                      "action": "link",
+                                      "interactionRole": "secondary-button",
+                                      "openInNewTab": false,
+                                      "eventName": "cta",
+                                      "layout": {
+                                        "display": "inline-flex",
+                                        "alignItems": "center",
+                                        "justifyContent": "center",
+                                        "minHeight": "40px",
+                                        "width": "fit-content",
+                                        "gap": "0.5rem"
+                                      },
+                                      "binding": "cta",
+                                      "icon": "",
+                                      "iconSize": 16,
+                                      "iconPosition": "after",
+                                      "spacing": {
+                                        "paddingBlockStart": "8px",
+                                        "paddingBlockEnd": "8px"
+                                      },
+                                      "typography": {},
+                                      "surface": {
+                                        "backgroundColor": "transparent",
+                                        "borderColor": "var(--ve-color-secondary)",
+                                        "borderWidth": "1px",
+                                        "borderStyle": "solid"
+                                      },
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {},
+                                      "id": "generated-4d3e9aae-4e55-4fa1-ab1a-af6357cc509b"
+                                    }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -979,7 +1083,6 @@
                                   {
                                     "type": "Stack",
                                     "props": {
-                                      "as": "div",
                                       "content": [
                                         {
                                           "type": "Divider",
@@ -1049,6 +1152,7 @@
                                           }
                                         }
                                       ],
+                                      "as": "div",
                                       "revealWhenHiddenInEditor": true,
                                       "layout": {
                                         "display": "flex",
@@ -1064,7 +1168,6 @@
                                   {
                                     "type": "Stack",
                                     "props": {
-                                      "as": "div",
                                       "content": [
                                         {
                                           "type": "Divider",
@@ -1130,6 +1233,7 @@
                                           }
                                         }
                                       ],
+                                      "as": "div",
                                       "revealWhenHiddenInEditor": true,
                                       "layout": {
                                         "display": "flex",
@@ -1148,11 +1252,11 @@
                                 },
                                 "surfaceRole": "page",
                                 "spacing": {
-                                  "paddingBlockStart": "var(--ve-page-section-vertical-spacing)",
+                                  "paddingBlockStart": "8px",
                                   "paddingBlockEnd": "var(--ve-page-section-vertical-spacing)",
-                                  "paddingInlineStart": "var(--space-6, 1.5rem)",
+                                  "paddingInlineStart": "0",
                                   "paddingInlineEnd": "var(--space-6, 1.5rem)",
-                                  "marginBlockStart": "20px"
+                                  "marginBlockStart": "0"
                                 },
                                 "layout": {
                                   "display": "grid",
@@ -1166,10 +1270,12 @@
                                     }
                                   }
                                 },
-                                "id": "chipotle-coreinfosection-33"
+                                "id": "chipotle-coreinfosection-33",
+                                "mappedContentEmpty": false
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -1181,6 +1287,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "grid",
@@ -1218,18 +1325,20 @@
               "surfaceRole": "page",
               "spacing": {
                 "paddingBlockStart": "64px",
-                "paddingBlockEnd": "32px",
+                "paddingBlockEnd": "64px",
                 "paddingInlineStart": "16px",
                 "paddingInlineEnd": "16px"
               },
               "responsive": {
                 "mobile": {
                   "spacing": {
-                    "paddingBlockStart": "32px"
+                    "paddingBlockStart": "32px",
+                    "paddingBlockEnd": "64px"
                   }
                 }
               },
-              "id": "chipotle-herosection-21"
+              "id": "chipotle-herosection-21",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -1239,7 +1348,6 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Heading",
@@ -1297,12 +1405,10 @@
                       {
                         "type": "List",
                         "props": {
-                          "as": "ul",
                           "content": [
                             {
                               "type": "ListItem",
                               "props": {
-                                "as": "li",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -1409,6 +1515,7 @@
                                     }
                                   }
                                 ],
+                                "as": "li",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -1423,7 +1530,6 @@
                             {
                               "type": "ListItem",
                               "props": {
-                                "as": "li",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -1530,6 +1636,7 @@
                                     }
                                   }
                                 ],
+                                "as": "li",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -1544,7 +1651,6 @@
                             {
                               "type": "ListItem",
                               "props": {
-                                "as": "li",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -1678,6 +1784,7 @@
                                     }
                                   }
                                 ],
+                                "as": "li",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -1690,6 +1797,7 @@
                               }
                             }
                           ],
+                          "as": "ul",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "grid",
@@ -1720,6 +1828,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -1745,7 +1854,7 @@
               "surfaceRole": "page",
               "spacing": {
                 "paddingBlockStart": "64px",
-                "paddingBlockEnd": "16px",
+                "paddingBlockEnd": "64px",
                 "paddingInlineStart": "16px",
                 "paddingInlineEnd": "16px"
               },
@@ -1757,7 +1866,8 @@
                   }
                 }
               },
-              "id": "chipotle-productsection-42"
+              "id": "chipotle-productsection-42",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -1767,12 +1877,10 @@
                 {
                   "type": "Card",
                   "props": {
-                    "as": "article",
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -1829,6 +1937,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -1850,9 +1959,43 @@
                         }
                       },
                       {
+                        "type": "MapboxStaticMap",
+                        "props": {
+                          "coordinate": {
+                            "field": "yextDisplayCoordinate",
+                            "constantValue": {
+                              "latitude": 0,
+                              "longitude": 0
+                            },
+                            "constantValueEnabled": false
+                          },
+                          "mapStyle": "streets-v12",
+                          "as": "div",
+                          "layout": {
+                            "gridColumn": "1",
+                            "width": "100%",
+                            "minHeight": "360px"
+                          },
+                          "spacing": {},
+                          "typography": {},
+                          "surface": {},
+                          "position": {},
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "gridColumn": "1",
+                                "width": "100%",
+                                "minHeight": "280px"
+                              }
+                            }
+                          },
+                          "states": {},
+                          "id": "generated-830905c7-7158-4764-93be-6302cc9b8149"
+                        }
+                      },
+                      {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Paragraph",
@@ -1882,7 +2025,6 @@
                             {
                               "type": "Flex",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Button",
@@ -1944,6 +2086,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -1964,6 +2107,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -1989,6 +2133,7 @@
                         }
                       }
                     ],
+                    "as": "article",
                     "revealWhenHiddenInEditor": true,
                     "surfaceRole": "page",
                     "layout": {
@@ -2048,7 +2193,8 @@
                   }
                 }
               },
-              "id": "chipotle-aboutsection-60"
+              "id": "chipotle-aboutsection-60",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -2058,7 +2204,6 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Heading",
@@ -2087,14 +2232,6 @@
                       {
                         "type": "Disclosure",
                         "props": {
-                          "summary": {
-                            "field": "",
-                            "constantValue": "How do I apply for a job at Chipotle?",
-                            "constantValueEnabled": true
-                          },
-                          "initiallyOpen": false,
-                          "trigger": "summary",
-                          "revealWhenHiddenInEditor": true,
                           "content": [
                             {
                               "type": "Paragraph",
@@ -2148,6 +2285,19 @@
                               }
                             }
                           ],
+                          "hideMarker": true,
+                          "indicator": "plus-minus",
+                          "indicatorPosition": "end",
+                          "indicatorSize": 24,
+                          "indicatorColor": "var(--ve-color-primary)",
+                          "summary": {
+                            "field": "",
+                            "constantValue": "How do I apply for a job at Chipotle?",
+                            "constantValueEnabled": true
+                          },
+                          "initiallyOpen": false,
+                          "trigger": "summary",
+                          "revealWhenHiddenInEditor": true,
                           "spacing": {
                             "paddingBlockStart": "20px",
                             "paddingBlockEnd": "20px",
@@ -2170,14 +2320,6 @@
                       {
                         "type": "Disclosure",
                         "props": {
-                          "summary": {
-                            "field": "",
-                            "constantValue": "Why am I receiving an error message when I try to join Chipotle Rewards?",
-                            "constantValueEnabled": true
-                          },
-                          "initiallyOpen": false,
-                          "trigger": "summary",
-                          "revealWhenHiddenInEditor": true,
                           "content": [
                             {
                               "type": "Paragraph",
@@ -2231,6 +2373,19 @@
                               }
                             }
                           ],
+                          "hideMarker": true,
+                          "indicator": "plus-minus",
+                          "indicatorPosition": "end",
+                          "indicatorSize": 24,
+                          "indicatorColor": "var(--ve-color-primary)",
+                          "summary": {
+                            "field": "",
+                            "constantValue": "Why am I receiving an error message when I try to join Chipotle Rewards?",
+                            "constantValueEnabled": true
+                          },
+                          "initiallyOpen": false,
+                          "trigger": "summary",
+                          "revealWhenHiddenInEditor": true,
                           "spacing": {
                             "paddingBlockStart": "20px",
                             "paddingBlockEnd": "20px",
@@ -2253,14 +2408,6 @@
                       {
                         "type": "Disclosure",
                         "props": {
-                          "summary": {
-                            "field": "",
-                            "constantValue": "Where can I find information regarding Chipotle's food and diet not mentioned on the Allergen Page?",
-                            "constantValueEnabled": true
-                          },
-                          "initiallyOpen": false,
-                          "trigger": "summary",
-                          "revealWhenHiddenInEditor": true,
                           "content": [
                             {
                               "type": "Paragraph",
@@ -2314,6 +2461,19 @@
                               }
                             }
                           ],
+                          "hideMarker": true,
+                          "indicator": "plus-minus",
+                          "indicatorPosition": "end",
+                          "indicatorSize": 24,
+                          "indicatorColor": "var(--ve-color-primary)",
+                          "summary": {
+                            "field": "",
+                            "constantValue": "Where can I find information regarding Chipotle's food and diet not mentioned on the Allergen Page?",
+                            "constantValueEnabled": true
+                          },
+                          "initiallyOpen": false,
+                          "trigger": "summary",
+                          "revealWhenHiddenInEditor": true,
                           "spacing": {
                             "paddingBlockStart": "20px",
                             "paddingBlockEnd": "20px",
@@ -2334,6 +2494,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -2370,7 +2531,8 @@
                   }
                 }
               },
-              "id": "chipotle-faqsection-70"
+              "id": "chipotle-faqsection-70",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -2380,7 +2542,6 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Image",
@@ -2469,7 +2630,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Button",
@@ -2535,6 +2695,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -2556,6 +2717,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -2587,7 +2749,6 @@
                 {
                   "type": "Box",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Image",
@@ -2624,6 +2785,121 @@
                             "insetInlineStart": "0"
                           },
                           "id": "chipotle-image-91"
+                        }
+                      },
+                      {
+                        "type": "Box",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Heading",
+                              "props": {
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "High Protein Menu"
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "h2",
+                                "typography": {
+                                  "textWrap": "balance",
+                                  "fontSize": "36px",
+                                  "fontWeight": "700",
+                                  "textAlign": "center",
+                                  "color": "#FFFFFF"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "binding": "value",
+                                "typographyRole": "section-title",
+                                "layout": {
+                                  "maxWidth": "90%"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {},
+                                "id": "generated-0368b32a-24b1-4909-bd1b-631ed82999be"
+                              }
+                            },
+                            {
+                              "type": "Paragraph",
+                              "props": {
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "From the New High Protein Cup to the Double High Protein Bowl, Real protein never tasted so good."
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "p",
+                                "typography": {
+                                  "fontSize": "18px",
+                                  "lineHeight": "1.5",
+                                  "textAlign": "center",
+                                  "color": "#FFFFFF"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "layout": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {},
+                                "attributes": {},
+                                "binding": "value",
+                                "typographyRole": "body-large",
+                                "id": "generated-b5a6341e-e137-4165-9293-cdcdd05ae6d2"
+                              }
+                            }
+                          ],
+                          "as": "div",
+                          "revealWhenHiddenInEditor": true,
+                          "surfaceRole": "",
+                          "backgroundContrast": "dark",
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "gap": "16px",
+                            "width": "100%",
+                            "height": "100%"
+                          },
+                          "spacing": {
+                            "paddingBlockStart": "32px",
+                            "paddingInlineEnd": "32px",
+                            "paddingBlockEnd": "32px",
+                            "paddingInlineStart": "32px"
+                          },
+                          "typography": {},
+                          "surface": {
+                            "backgroundColor": "rgba(0, 0, 0, 0.55)"
+                          },
+                          "position": {
+                            "position": "absolute",
+                            "insetBlockStart": "0",
+                            "insetInlineEnd": "0",
+                            "insetBlockEnd": "0",
+                            "insetInlineStart": "0"
+                          },
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {
+                            "htmlId": "high-protein-overlay",
+                            "ariaLabel": "High Protein Menu overlay"
+                          },
+                          "id": "generated-ca601255-f59f-4b70-acaa-73f3ccae733f"
                         }
                       },
                       {
@@ -2676,6 +2952,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "minHeight": "556px"
@@ -2718,7 +2995,8 @@
                   }
                 }
               },
-              "id": "chipotle-promosection-82"
+              "id": "chipotle-promosection-82",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -2752,58 +3030,10 @@
                 {
                   "type": "Collection",
                   "props": {
-                    "items": {
-                      "field": "c_featuredProducts",
-                      "constantValueEnabled": false,
-                      "constantValue": [],
-                      "mappings": {
-                        "title": {
-                          "field": "name",
-                          "constantValueEnabled": false
-                        },
-                        "body": {
-                          "field": "description",
-                          "constantValueEnabled": false
-                        },
-                        "image": {
-                          "field": "image",
-                          "constantValueEnabled": false
-                        },
-                        "cta": {
-                          "field": "cta",
-                          "constantValueEnabled": false
-                        },
-                        "eyebrow": {
-                          "field": "brow",
-                          "constantValueEnabled": false
-                        },
-                        "value": {
-                          "field": "",
-                          "constantValueEnabled": false
-                        }
-                      }
-                    },
-                    "previewIndex": 1,
-                    "as": "ul",
-                    "layout": {
-                      "display": "grid",
-                      "gridTemplateColumns": "repeat(3, minmax(0, 1fr))",
-                      "gap": "16px",
-                      "maxWidth": "842px",
-                      "minWidth": "0"
-                    },
-                    "spacing": {
-                      "paddingInlineStart": "0",
-                      "marginBlockStart": "0",
-                      "marginBlockEnd": "0",
-                      "marginInlineStart": "auto",
-                      "marginInlineEnd": "auto"
-                    },
                     "template": [
                       {
                         "type": "Card",
                         "props": {
-                          "as": "li",
                           "content": [
                             {
                               "type": "Image",
@@ -2832,7 +3062,7 @@
                                 },
                                 "surface": {
                                   "objectFit": "contain",
-                                  "borderRadius": "var(--ve-image-border-radius)"
+                                  "borderRadius": "0"
                                 },
                                 "binding": "image",
                                 "responsive": {
@@ -2848,35 +3078,7 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
-                                  {
-                                    "type": "Paragraph",
-                                    "props": {
-                                      "data": {
-                                        "text": {
-                                          "field": "",
-                                          "constantValue": {
-                                            "defaultValue": "Add your text here."
-                                          },
-                                          "constantValueEnabled": false
-                                        }
-                                      },
-                                      "as": "p",
-                                      "typography": {
-                                        "textTransform": "uppercase",
-                                        "fontWeight": "700",
-                                        "color": "var(--ve-color-primary)"
-                                      },
-                                      "spacing": {
-                                        "marginBlockStart": "0",
-                                        "marginBlockEnd": "0"
-                                      },
-                                      "binding": "eyebrow",
-                                      "typographyRole": "body-small",
-                                      "id": "chipotle-paragraph-99"
-                                    }
-                                  },
                                   {
                                     "type": "Heading",
                                     "props": {
@@ -2957,6 +3159,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2974,6 +3177,7 @@
                               }
                             }
                           ],
+                          "as": "li",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "page",
                           "layout": {
@@ -2985,10 +3189,10 @@
                             "overflow": "hidden"
                           },
                           "spacing": {
-                            "paddingBlockStart": "var(--space-6, 1.5rem)",
-                            "paddingBlockEnd": "var(--space-6, 1.5rem)",
-                            "paddingInlineStart": "var(--space-6, 1.5rem)",
-                            "paddingInlineEnd": "var(--space-6, 1.5rem)"
+                            "paddingBlockStart": "0",
+                            "paddingBlockEnd": "0",
+                            "paddingInlineStart": "0",
+                            "paddingInlineEnd": "0"
                           },
                           "surface": {
                             "borderRadius": "0",
@@ -3005,10 +3209,192 @@
                               }
                             }
                           },
-                          "id": "chipotle-card-96"
+                          "id": "chipotle-card-96",
+                          "position": {
+                            "position": "relative"
+                          }
                         }
                       }
                     ],
+                    "items": {
+                      "field": "",
+                      "constantValueEnabled": true,
+                      "constantValue": [
+                        {
+                          "title": {
+                            "field": "",
+                            "constantValue": "SMOKED BRISKET BURRITO BOWL",
+                            "constantValueEnabled": true
+                          },
+                          "body": {
+                            "field": "",
+                            "constantValue": "Smoked Brisket, White Rice, Black Beans, Fajita Veggies, and Cheese",
+                            "constantValueEnabled": true
+                          },
+                          "image": {
+                            "field": "",
+                            "constantValue": {
+                              "url": "https://dyn.mktgcdn.com/p/qO53fU26WRjDlB89Qoe3gkdbdJPVQ1YUxYNiTgGCFPQ/width=1920,height=1280",
+                              "width": 1920,
+                              "height": 1280,
+                              "alternateText": "Smoked Brisket Burrito Bowl"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "cta": {
+                            "field": "",
+                            "constantValue": {
+                              "label": "Learn More",
+                              "link": "https://www.chipotle.com/order/build/burrito-bowl?restaurant=798",
+                              "linkType": "URL",
+                              "normalizeLink": false,
+                              "openInNewTab": false,
+                              "ctaType": "textAndLink"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "eyebrow": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": true
+                          },
+                          "value": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": false
+                          }
+                        },
+                        {
+                          "title": {
+                            "field": "",
+                            "constantValue": "SMOKED BRISKET BURRITO",
+                            "constantValueEnabled": true
+                          },
+                          "body": {
+                            "field": "",
+                            "constantValue": "Smoked Brisket, White Rice, Fresh Tomato Salsa, Roasted Chili Corn Salsa, Cheese, and Sour Cream",
+                            "constantValueEnabled": true
+                          },
+                          "image": {
+                            "field": "",
+                            "constantValue": {
+                              "url": "https://dyn.mktgcdn.com/p/GB7KCf4rHuQXgzBGEB6yqvSRPVpszLEpQVYmKm7W_0I/width=1920,height=1280",
+                              "width": 1920,
+                              "height": 1280,
+                              "alternateText": "Smoked Brisket Burrito"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "cta": {
+                            "field": "",
+                            "constantValue": {
+                              "label": "Learn More",
+                              "link": "https://www.chipotle.com/order/build/burrito?restaurant=798",
+                              "linkType": "URL",
+                              "normalizeLink": false,
+                              "openInNewTab": false,
+                              "ctaType": "textAndLink"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "eyebrow": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": true
+                          },
+                          "value": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": false
+                          }
+                        },
+                        {
+                          "title": {
+                            "field": "",
+                            "constantValue": "SMOKED BRISKET FAJITA QUESADILLA",
+                            "constantValueEnabled": true
+                          },
+                          "body": {
+                            "field": "",
+                            "constantValue": "Smoked Brisket Fajita Quesadilla with a side of Tomatillo-Green Chili Salsa. Roasted Chili-Corn Salsa, and Tomatillo Red-Chili Salsa",
+                            "constantValueEnabled": true
+                          },
+                          "image": {
+                            "field": "",
+                            "constantValue": {
+                              "url": "https://dyn.mktgcdn.com/p/F6KJpaoF-Q7-vhSMCfWoUvx7Q_7XlHX2uiSOFmUTWgU/width=1920,height=1280",
+                              "width": 1920,
+                              "height": 1280,
+                              "alternateText": "Smoked Brisket Fajita Quesadilla"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "cta": {
+                            "field": "",
+                            "constantValue": {
+                              "label": "Learn More",
+                              "link": "https://www.chipotle.com/order/build/quesadilla?restaurant=798",
+                              "linkType": "URL",
+                              "normalizeLink": false,
+                              "openInNewTab": false,
+                              "ctaType": "textAndLink"
+                            },
+                            "constantValueEnabled": true
+                          },
+                          "eyebrow": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": true
+                          },
+                          "value": {
+                            "field": "",
+                            "constantValue": "",
+                            "constantValueEnabled": false
+                          }
+                        }
+                      ],
+                      "mappings": {
+                        "title": {
+                          "field": "name",
+                          "constantValueEnabled": false
+                        },
+                        "body": {
+                          "field": "description",
+                          "constantValueEnabled": false
+                        },
+                        "image": {
+                          "field": "image",
+                          "constantValueEnabled": false
+                        },
+                        "cta": {
+                          "field": "cta",
+                          "constantValueEnabled": false
+                        },
+                        "eyebrow": {
+                          "field": "brow",
+                          "constantValueEnabled": false
+                        },
+                        "value": {
+                          "field": "",
+                          "constantValueEnabled": false
+                        }
+                      }
+                    },
+                    "as": "ul",
+                    "layout": {
+                      "display": "grid",
+                      "gridTemplateColumns": "repeat(3, minmax(0, 1fr))",
+                      "gap": "16px",
+                      "maxWidth": "842px",
+                      "minWidth": "0"
+                    },
+                    "spacing": {
+                      "paddingInlineStart": "0",
+                      "marginBlockStart": "0",
+                      "marginBlockEnd": "0",
+                      "marginInlineStart": "auto",
+                      "marginInlineEnd": "auto"
+                    },
                     "responsive": {
                       "mobile": {
                         "layout": {
@@ -3044,7 +3430,8 @@
                   }
                 }
               },
-              "id": "chipotle-productsection-93"
+              "id": "chipotle-productsection-93",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -3054,8 +3441,49 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
+                      {
+                        "type": "Paragraph",
+                        "props": {
+                          "data": {
+                            "text": {
+                              "field": "",
+                              "constantValue": {
+                                "defaultValue": "LIMITED TIME ONLY",
+                                "hasLocalizedValue": "true"
+                              },
+                              "constantValueEnabled": true
+                            }
+                          },
+                          "as": "p",
+                          "typography": {
+                            "fontSize": "12px",
+                            "fontWeight": "700",
+                            "textTransform": "uppercase",
+                            "color": "#FFFFFF"
+                          },
+                          "spacing": {
+                            "marginBlockStart": "0",
+                            "marginBlockEnd": "0",
+                            "paddingBlockStart": "6px",
+                            "paddingInlineEnd": "12px",
+                            "paddingBlockEnd": "6px",
+                            "paddingInlineStart": "12px"
+                          },
+                          "layout": {
+                            "display": "inline-block"
+                          },
+                          "surface": {
+                            "backgroundColor": "#C41230"
+                          },
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {},
+                          "typographyRole": "eyebrow",
+                          "id": "generated-31de026b-580b-4c8d-a6f3-e882ec9830fb"
+                        }
+                      },
                       {
                         "type": "Heading",
                         "props": {
@@ -3074,7 +3502,7 @@
                           },
                           "spacing": {
                             "marginBlockStart": "0",
-                            "marginBlockEnd": "0"
+                            "marginBlockEnd": "-12px"
                           },
                           "typographyRole": "section-title",
                           "responsive": {
@@ -3086,6 +3514,66 @@
                             }
                           },
                           "id": "chipotle-heading-105"
+                        }
+                      },
+                      {
+                        "type": "Paragraph",
+                        "props": {
+                          "data": {
+                            "text": {
+                              "field": "",
+                              "constantValue": {
+                                "defaultValue": "Now at Chipotle [[address.line1]]",
+                                "hasLocalizedValue": "true"
+                              },
+                              "constantValueEnabled": true
+                            }
+                          },
+                          "as": "p",
+                          "typography": {},
+                          "spacing": {
+                            "marginBlockStart": "0",
+                            "marginBlockEnd": "0"
+                          },
+                          "layout": {},
+                          "surface": {},
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {},
+                          "typographyRole": "body-large",
+                          "id": "generated-b190e830-1478-4f5a-866f-5eb1a4f5472d"
+                        }
+                      },
+                      {
+                        "type": "Paragraph",
+                        "props": {
+                          "data": {
+                            "text": {
+                              "field": "",
+                              "constantValue": {
+                                "defaultValue": "Mesquite-smoked with garlic, cumin, and Mexican peppers. Responsibly Raised® beef brisket chopped fresh daily.",
+                                "hasLocalizedValue": "true"
+                              },
+                              "constantValueEnabled": true
+                            }
+                          },
+                          "as": "p",
+                          "typography": {},
+                          "spacing": {
+                            "marginBlockStart": "0",
+                            "marginBlockEnd": "0",
+                            "paddingInlineStart": "16px",
+                            "paddingInlineEnd": "16px"
+                          },
+                          "layout": {},
+                          "surface": {},
+                          "position": {},
+                          "responsive": {},
+                          "states": {},
+                          "attributes": {},
+                          "typographyRole": "body",
+                          "id": "generated-9e8d701d-0508-4631-b38e-0071895bdf45"
                         }
                       },
                       {
@@ -3129,6 +3617,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -3153,7 +3642,7 @@
                           "alignItems": "stretch"
                         },
                         "spacing": {
-                          "paddingBlockStart": "64px",
+                          "paddingBlockStart": "32px",
                           "paddingBlockEnd": "44px"
                         }
                       }
@@ -3232,7 +3721,8 @@
                   }
                 }
               },
-              "id": "chipotle-promosection-103"
+              "id": "chipotle-promosection-103",
+              "mappedContentEmpty": false
             }
           },
           {
@@ -3242,7 +3732,6 @@
                 {
                   "type": "Stack",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Heading",
@@ -3295,7 +3784,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Image",
@@ -3358,6 +3846,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3372,6 +3861,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -3467,7 +3957,8 @@
                   }
                 }
               },
-              "id": "chipotle-promosection-108"
+              "id": "chipotle-promosection-108",
+              "mappedContentEmpty": false
             }
           }
         ],
@@ -3477,16 +3968,1227 @@
     {
       "type": "Box",
       "props": {
-        "as": "footer",
         "content": [
+          {
+            "type": "Columns",
+            "props": {
+              "content": [
+                {
+                  "type": "Stack",
+                  "props": {
+                    "content": [
+                      {
+                        "type": "Stack",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-212f6211-f1e8-46f9-94d3-eaeba663aa1d",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Contact Support"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://chipotle.com/contact-us"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-914c5405-b718-4039-bea4-3001c196b312",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Careers"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://careers.chipotle.com/?_ga=2.120688270.722827216.1545051084-817755580.1545051084"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-e7d16525-206d-4df3-970c-56b43cbc79b9",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Chipotle Goods"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://chipotlegoods.com/"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-acc5ceda-19f9-4093-bac1-105ff4c29cd4",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Gift Cards"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/gift-cards"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-f9eeeef9-db4b-4ec0-b07c-75aba7b0b1cf",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Fundraising"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://community.chipotle.com/?utm_source=yext&utm_medium=footer&utm_campaign=community_home"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-f762dd30-7541-4d0e-a73c-9933b5351e5c",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Rewards"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/rewards"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "34px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "27px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "uppercase",
+                                  "letterSpacing": "0.02em"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            }
+                          ],
+                          "id": "Stack-c9ce14f6-9d7c-46f3-933e-ce25abae7f5e",
+                          "as": "nav",
+                          "attributes": {
+                            "ariaLabel": "Chipotle links"
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "alignItems": "start",
+                            "gap": "16px",
+                            "minHeight": "342px",
+                            "minWidth": "0"
+                          },
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "minHeight": "0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "Stack",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Heading",
+                              "props": {
+                                "id": "Heading-10107bcc-0cc8-4d9c-9674-b7afada4ac72",
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "Download Our App",
+                                      "hasLocalizedValue": "true"
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "h2",
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.25",
+                                  "color": "var(--ve-color-primary)",
+                                  "textTransform": "uppercase"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "binding": "value",
+                                "typographyRole": "body",
+                                "layout": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Flex",
+                              "props": {
+                                "content": [
+                                  {
+                                    "type": "Image",
+                                    "props": {
+                                      "id": "Image-d4b9ecf7-7e88-45c4-bb18-8f83a77482f9",
+                                      "data": {
+                                        "image": {
+                                          "field": "",
+                                          "constantValue": {
+                                            "url": "https://dyn.mktgcdn.com/p/Kqs64aa5-OSxcE1tOeXFA9hrsPpvfTib3UzYqxFlhk8/width=140,height=41",
+                                            "height": 41,
+                                            "width": 140,
+                                            "alternateText": {
+                                              "hasLocalizedValue": "true",
+                                              "defaultValue": "Download on the App Store"
+                                            }
+                                          },
+                                          "constantValueEnabled": true
+                                        },
+                                        "link": {
+                                          "defaultValue": "https://itunes.apple.com/us/app/chipotle/id327228455?mt=8"
+                                        }
+                                      },
+                                      "decorative": false,
+                                      "loading": "lazy",
+                                      "layout": {
+                                        "width": "140px",
+                                        "height": "41px",
+                                        "display": "block"
+                                      },
+                                      "surface": {
+                                        "objectFit": "cover",
+                                        "borderRadius": "var(--ve-image-border-radius)"
+                                      },
+                                      "binding": "image",
+                                      "altText": {
+                                        "field": "",
+                                        "constantValue": {
+                                          "hasLocalizedValue": "true",
+                                          "defaultValue": "Download on the App Store"
+                                        },
+                                        "constantValueEnabled": true
+                                      },
+                                      "spacing": {},
+                                      "typography": {},
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {}
+                                    }
+                                  },
+                                  {
+                                    "type": "Image",
+                                    "props": {
+                                      "id": "Image-d8c961e8-ad7a-43f1-b0c0-5ae1659433b6",
+                                      "data": {
+                                        "image": {
+                                          "field": "",
+                                          "constantValue": {
+                                            "url": "https://dyn.mktgcdn.com/p/khG8NtCZl9joI8VLXkMFO_M0UYl9b4AycGtaniDRxM8/width=140,height=41",
+                                            "height": 41,
+                                            "width": 140,
+                                            "alternateText": {
+                                              "hasLocalizedValue": "true",
+                                              "defaultValue": "Get it on Google Play"
+                                            }
+                                          },
+                                          "constantValueEnabled": true
+                                        },
+                                        "link": {
+                                          "defaultValue": "https://play.google.com/store/apps/details?id=com.chipotle.ordering"
+                                        }
+                                      },
+                                      "decorative": false,
+                                      "loading": "lazy",
+                                      "layout": {
+                                        "width": "140px",
+                                        "height": "41px",
+                                        "display": "block"
+                                      },
+                                      "surface": {
+                                        "objectFit": "cover",
+                                        "borderRadius": "var(--ve-image-border-radius)"
+                                      },
+                                      "binding": "image",
+                                      "altText": {
+                                        "field": "",
+                                        "constantValue": {
+                                          "hasLocalizedValue": "true",
+                                          "defaultValue": "Get it on Google Play"
+                                        },
+                                        "constantValueEnabled": true
+                                      },
+                                      "spacing": {},
+                                      "typography": {},
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {}
+                                    }
+                                  }
+                                ],
+                                "id": "Flex-b62fb205-017b-4e79-9fc2-e57c2c106c39",
+                                "as": "div",
+                                "layout": {
+                                  "display": "flex",
+                                  "flexDirection": "row",
+                                  "gap": "8px",
+                                  "alignItems": "center",
+                                  "flexWrap": "wrap"
+                                }
+                              }
+                            }
+                          ],
+                          "id": "Stack-0edf475c-a4c6-419a-b40f-47d0824d1016",
+                          "as": "div",
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "alignItems": "start",
+                            "gap": "24px"
+                          }
+                        }
+                      }
+                    ],
+                    "id": "Stack-9d1b8cb2-5f61-43e6-a2f2-5a2198980d9d",
+                    "as": "div",
+                    "layout": {
+                      "display": "flex",
+                      "flexDirection": "column",
+                      "gap": "12px",
+                      "minWidth": "0"
+                    },
+                    "responsive": {
+                      "mobile": {
+                        "layout": {
+                          "gap": "28px"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Stack",
+                  "props": {
+                    "content": [
+                      {
+                        "type": "Stack",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-e6b5916e-f6d9-4422-be92-fd6481fd0e65",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Our Values"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/values"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-3e197015-99cd-494f-8fd8-72bf4b461d74",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "News and Events"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://newsroom.chipotle.com/welcome"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-510b7e5b-161e-4d8e-a122-849b8ebb3642",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Investors"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://ir.chipotle.com/"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-e35117ba-bbce-4e7f-90da-b684fbb5967e",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Health & Safety"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/food-safety"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-78b4aefb-a53d-4c84-99b3-a505e1a13b3c",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Cultivate Foundation"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/cultivate-foundation"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-0b6ab2a0-bb3e-4e13-bbf8-b1c2737c8531",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "All Locations"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://locations.chipotle.com/index.html"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "props": {
+                                "id": "Button-b3bc8f03-34a4-439f-8f11-3d4ec3a883b1",
+                                "cta": {
+                                  "field": "",
+                                  "constantValueEnabled": true,
+                                  "constantValue": {
+                                    "label": {
+                                      "defaultValue": "Sustainability"
+                                    },
+                                    "link": {
+                                      "defaultValue": "https://www.chipotle.com/sustainability"
+                                    },
+                                    "linkType": "URL",
+                                    "normalizeLink": false,
+                                    "openInNewTab": true,
+                                    "ctaType": "textAndLink"
+                                  },
+                                  "selectedType": "textAndLink"
+                                },
+                                "action": "link",
+                                "interactionRole": "link",
+                                "openInNewTab": true,
+                                "eventName": "cta",
+                                "layout": {
+                                  "display": "inline-flex",
+                                  "alignItems": "center",
+                                  "minHeight": "25px",
+                                  "width": "fit-content",
+                                  "maxWidth": "100%"
+                                },
+                                "binding": "cta",
+                                "icon": "",
+                                "spacing": {},
+                                "typography": {
+                                  "fontFamily": "Nunito Sans",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.2",
+                                  "color": "var(--ve-color-primary)",
+                                  "overflowWrap": "anywhere",
+                                  "textTransform": "none"
+                                },
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            }
+                          ],
+                          "id": "Stack-5836c33f-bf5b-4af5-8f07-2396fb8ca06d",
+                          "as": "nav",
+                          "attributes": {
+                            "ariaLabel": "About Chipotle"
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "alignItems": "start",
+                            "gap": "0px",
+                            "minHeight": "342px",
+                            "minWidth": "0"
+                          },
+                          "responsive": {
+                            "mobile": {
+                              "layout": {
+                                "minHeight": "0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "Stack",
+                        "props": {
+                          "content": [
+                            {
+                              "type": "Heading",
+                              "props": {
+                                "id": "Heading-84d9bd07-6f13-4d61-aca2-f3f24464be26",
+                                "data": {
+                                  "text": {
+                                    "field": "",
+                                    "constantValue": {
+                                      "defaultValue": "Connect with Us",
+                                      "hasLocalizedValue": "true"
+                                    },
+                                    "constantValueEnabled": true
+                                  }
+                                },
+                                "as": "h2",
+                                "typography": {
+                                  "fontFamily": "Oswald",
+                                  "fontSize": "16px",
+                                  "fontWeight": "700",
+                                  "lineHeight": "1.25",
+                                  "color": "var(--ve-color-primary)",
+                                  "textTransform": "uppercase"
+                                },
+                                "spacing": {
+                                  "marginBlockStart": "0",
+                                  "marginBlockEnd": "0"
+                                },
+                                "binding": "value",
+                                "typographyRole": "body",
+                                "layout": {},
+                                "surface": {},
+                                "position": {},
+                                "responsive": {},
+                                "states": {}
+                              }
+                            },
+                            {
+                              "type": "Flex",
+                              "props": {
+                                "content": [
+                                  {
+                                    "type": "Button",
+                                    "props": {
+                                      "id": "Button-dd0e94a0-a049-4416-a5f9-ecf19b269a7e",
+                                      "cta": {
+                                        "field": "",
+                                        "constantValueEnabled": true,
+                                        "constantValue": {
+                                          "label": {
+                                            "defaultValue": "Instagram"
+                                          },
+                                          "link": {
+                                            "defaultValue": "https://instagram.com/chipotle"
+                                          },
+                                          "linkType": "URL",
+                                          "normalizeLink": false,
+                                          "openInNewTab": true,
+                                          "ctaType": "textAndLink"
+                                        },
+                                        "selectedType": "textAndLink"
+                                      },
+                                      "action": "link",
+                                      "interactionRole": "link",
+                                      "openInNewTab": true,
+                                      "eventName": "cta",
+                                      "layout": {
+                                        "display": "inline-flex",
+                                        "width": "32px",
+                                        "height": "32px",
+                                        "alignItems": "center",
+                                        "justifyContent": "center"
+                                      },
+                                      "binding": "cta",
+                                      "icon": "Instagram",
+                                      "spacing": {},
+                                      "typography": {
+                                        "fontSize": "0px",
+                                        "lineHeight": "1",
+                                        "color": "var(--ve-color-primary-foreground)"
+                                      },
+                                      "surface": {
+                                        "backgroundColor": "var(--ve-color-primary)",
+                                        "borderRadius": "100%"
+                                      },
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {},
+                                      "iconSize": 16,
+                                      "iconPosition": "before",
+                                      "attributes": {
+                                        "ariaLabel": "Follow Chipotle on Instagram"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Button",
+                                    "props": {
+                                      "id": "Button-70e3b7e9-d351-4f5f-85d1-4ecd7f736814",
+                                      "cta": {
+                                        "field": "",
+                                        "constantValueEnabled": true,
+                                        "constantValue": {
+                                          "label": {
+                                            "defaultValue": "X"
+                                          },
+                                          "link": {
+                                            "defaultValue": "https://twitter.com/chipotletweets"
+                                          },
+                                          "linkType": "URL",
+                                          "normalizeLink": false,
+                                          "openInNewTab": true,
+                                          "ctaType": "textAndLink"
+                                        },
+                                        "selectedType": "textAndLink"
+                                      },
+                                      "action": "link",
+                                      "interactionRole": "link",
+                                      "openInNewTab": true,
+                                      "eventName": "cta",
+                                      "layout": {
+                                        "display": "inline-flex",
+                                        "width": "32px",
+                                        "height": "32px",
+                                        "alignItems": "center",
+                                        "justifyContent": "center"
+                                      },
+                                      "binding": "cta",
+                                      "icon": "XTwitter",
+                                      "spacing": {},
+                                      "typography": {
+                                        "fontSize": "0px",
+                                        "lineHeight": "1",
+                                        "color": "var(--ve-color-primary-foreground)"
+                                      },
+                                      "surface": {
+                                        "backgroundColor": "var(--ve-color-primary)",
+                                        "borderRadius": "100%"
+                                      },
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {},
+                                      "iconSize": 16,
+                                      "iconPosition": "before",
+                                      "attributes": {
+                                        "ariaLabel": "Follow Chipotle on X"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Button",
+                                    "props": {
+                                      "id": "Button-671564a4-e9e1-446c-b3dd-a6108ccd1c58",
+                                      "cta": {
+                                        "field": "",
+                                        "constantValueEnabled": true,
+                                        "constantValue": {
+                                          "label": {
+                                            "defaultValue": "Facebook"
+                                          },
+                                          "link": {
+                                            "defaultValue": "https://facebook.com/chipotle"
+                                          },
+                                          "linkType": "URL",
+                                          "normalizeLink": false,
+                                          "openInNewTab": true,
+                                          "ctaType": "textAndLink"
+                                        },
+                                        "selectedType": "textAndLink"
+                                      },
+                                      "action": "link",
+                                      "interactionRole": "link",
+                                      "openInNewTab": true,
+                                      "eventName": "cta",
+                                      "layout": {
+                                        "display": "inline-flex",
+                                        "width": "32px",
+                                        "height": "32px",
+                                        "alignItems": "center",
+                                        "justifyContent": "center"
+                                      },
+                                      "binding": "cta",
+                                      "icon": "Facebook",
+                                      "spacing": {},
+                                      "typography": {
+                                        "fontSize": "0px",
+                                        "lineHeight": "1",
+                                        "color": "var(--ve-color-primary-foreground)"
+                                      },
+                                      "surface": {
+                                        "backgroundColor": "var(--ve-color-primary)",
+                                        "borderRadius": "100%"
+                                      },
+                                      "position": {},
+                                      "responsive": {},
+                                      "states": {},
+                                      "iconSize": 16,
+                                      "iconPosition": "before",
+                                      "attributes": {
+                                        "ariaLabel": "Follow Chipotle on Facebook"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "id": "Flex-66d7c468-572c-430c-88b1-34e7c6c3d8bf",
+                                "as": "div",
+                                "layout": {
+                                  "display": "flex",
+                                  "flexDirection": "row",
+                                  "gap": "8px",
+                                  "alignItems": "center",
+                                  "flexWrap": "wrap"
+                                }
+                              }
+                            }
+                          ],
+                          "id": "Stack-9f77f18d-2952-46c4-965a-a371b8e8b559",
+                          "as": "div",
+                          "layout": {
+                            "display": "flex",
+                            "flexDirection": "column",
+                            "alignItems": "start",
+                            "gap": "24px"
+                          }
+                        }
+                      }
+                    ],
+                    "id": "Stack-46b91799-a5fc-4655-be63-5f79e61d3928",
+                    "as": "div",
+                    "layout": {
+                      "display": "flex",
+                      "flexDirection": "column",
+                      "gap": "36px",
+                      "minWidth": "0"
+                    },
+                    "responsive": {
+                      "mobile": {
+                        "layout": {
+                          "gap": "28px"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "id": "Columns-d114227d-7787-4693-901f-e5a408bb1b6f",
+              "as": "div",
+              "layout": {
+                "display": "grid",
+                "gridTemplateColumns": "minmax(0, 290px) minmax(0, 200px)",
+                "gap": "32px",
+                "alignItems": "start",
+                "justifyContent": "start"
+              },
+              "responsive": {
+                "mobile": {
+                  "layout": {
+                    "gridTemplateColumns": "minmax(0, 1fr)",
+                    "gap": "36px"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "Paragraph",
+            "props": {
+              "id": "Paragraph-1cf83e55-76d2-49e8-85af-f4d05ae7f7e0",
+              "data": {
+                "text": {
+                  "field": "",
+                  "constantValue": {
+                    "defaultValue": "© 2026 Chipotle Mexican Grill",
+                    "hasLocalizedValue": "true"
+                  },
+                  "constantValueEnabled": true
+                }
+              },
+              "as": "p",
+              "typography": {
+                "fontFamily": "Nunito Sans",
+                "fontSize": "11px",
+                "fontWeight": "700",
+                "lineHeight": "1.4",
+                "color": "var(--ve-color-primary)"
+              },
+              "spacing": {
+                "marginBlockStart": "60px",
+                "marginBlockEnd": "0"
+              },
+              "surface": {},
+              "position": {},
+              "responsive": {
+                "mobile": {
+                  "spacing": {
+                    "marginBlockStart": "36px"
+                  }
+                }
+              },
+              "states": {},
+              "binding": "value",
+              "typographyRole": "body-small"
+            }
+          },
           {
             "type": "Flex",
             "props": {
-              "as": "nav",
               "content": [
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-bd291d8a-4e97-407a-881c-ecd08c56d4c6",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3518,13 +5220,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-118"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-5ef30721-edf7-4956-92ff-3d3e00a97ee3",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3556,13 +5258,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-119"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-9e1ecb41-f05a-4e37-b849-3b4d9c9ecb9f",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3594,13 +5296,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-120"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-b95a9836-79cd-4a72-b231-ad23e574d070",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3632,13 +5334,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-121"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-b53be252-9007-48cf-9f84-b39dc26e1730",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3670,13 +5372,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-122"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-29ce1a30-2835-461a-9e1d-175732957388",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3708,13 +5410,13 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-123"
+                    }
                   }
                 },
                 {
                   "type": "Button",
                   "props": {
+                    "id": "Button-a4ac0b80-d3db-4df2-9544-a24477425e51",
                     "cta": {
                       "field": "",
                       "constantValueEnabled": true,
@@ -3746,11 +5448,12 @@
                       "fontWeight": "700",
                       "color": "var(--ve-color-muted-foreground)",
                       "overflowWrap": "anywhere"
-                    },
-                    "id": "chipotle-button-124"
+                    }
                   }
                 }
               ],
+              "id": "Flex-804a8d21-1296-49bb-9685-7ab120aeadbd",
+              "as": "nav",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -3758,51 +5461,63 @@
                 "flexWrap": "wrap",
                 "alignItems": "center",
                 "gap": "var(--space-4, 1rem)",
-                "maxWidth": "1110px",
                 "minWidth": "0",
                 "justifyContent": "center",
                 "columnGap": "36px",
-                "rowGap": "19px"
+                "rowGap": "19px",
+                "width": "calc(100% + 70px)"
               },
               "attributes": {
                 "ariaLabel": "Legal and privacy"
               },
               "spacing": {
-                "marginInlineStart": "auto",
-                "marginInlineEnd": "auto"
+                "marginInlineStart": "-35px",
+                "marginInlineEnd": "-35px",
+                "marginBlockStart": "20px",
+                "paddingBlockEnd": "24px"
               },
               "responsive": {
                 "mobile": {
                   "layout": {
                     "flexDirection": "column",
                     "alignItems": "flex-start",
-                    "gap": "13px"
+                    "gap": "13px",
+                    "width": "calc(100% + 40px)"
+                  },
+                  "spacing": {
+                    "marginInlineStart": "-20px",
+                    "marginInlineEnd": "-20px"
                   }
                 }
               },
-              "id": "chipotle-flex-117"
+              "surface": {
+                "backgroundColor": "#E5E5E5"
+              }
             }
           }
         ],
+        "as": "footer",
         "revealWhenHiddenInEditor": true,
         "surfaceRole": "page",
         "spacing": {
-          "paddingBlockStart": "24px",
-          "paddingBlockEnd": "24px",
-          "paddingInlineStart": "24px",
-          "paddingInlineEnd": "24px"
+          "paddingBlockStart": "36px",
+          "paddingBlockEnd": "0",
+          "paddingInlineStart": "35px",
+          "paddingInlineEnd": "35px"
         },
         "responsive": {
           "mobile": {
             "spacing": {
               "paddingBlockStart": "36px",
-              "paddingInlineStart": "40px",
-              "paddingInlineEnd": "40px"
+              "paddingInlineStart": "20px",
+              "paddingInlineEnd": "20px"
             }
           }
         },
-        "id": "chipotle-box-116"
+        "id": "Box-fd0f06cd-3d16-4d83-b71d-030625999845",
+        "surface": {}
       }
     }
-  ]
+  ],
+  "zones": {}
 }

@@ -28,7 +28,7 @@ const repository = fileURLToPath(new URL("../../", import.meta.url));
 const { get: registrableDomain } = createRequire(import.meta.url)("psl") as {
   get(hostname: string): string | null;
 };
-const usage = `Usage: npm run layouts:pilot -- <url> [--brand <slug>] [--entity-schema <file>] [--out <directory>] [--log-file <path>]
+const usage = `Usage: npm run generate-brand -- <url> [--brand <slug>] [--entity-schema <file>] [--out <directory>] [--log-file <path>]
 
 Entity schema format: {"fields":{"name":"type.string","address":"type.address"}}
 Model override: LAYOUT_PILOT_MODEL. Optional gateway bearer key: LAYOUT_PILOT_API_KEY.

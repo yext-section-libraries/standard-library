@@ -1,5 +1,6 @@
 import { withDesign } from "../shared/design/withDesign.tsx";
 import { gridAtomPermissions } from "../shared/gridAtomPermissions.ts";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Coordinate } from "@yext/pages-components";
 import {
@@ -64,13 +65,20 @@ const mapboxFields: YextFields<MapboxStaticProps> = {
     type: "entityField",
     label: msg("fields.coordinates", "Coordinates"),
     filter: { types: ["type.coordinate"] },
+    generation: {
+      instructions:
+        'For a map of the current entity, set field to "yextDisplayCoordinate" and constantValueEnabled to false. Use another field only if the page stream lists it as type.coordinate. The entity type "location" and address fields are invalid coordinate bindings. Use constantValueEnabled: true only for an explicitly requested fixed map with known latitude and longitude.',
+    },
   },
   mapStyle: mapStyleField,
 };
 
-export const MapboxStaticMapComponent: PuckComponent<MapboxStaticProps> = ({
+export const MapboxStaticMapComponent: PuckComponent<
+  MapboxStaticProps & { fillContainer?: boolean }
+> = ({
   coordinate: coordinateField,
   height = "300px",
+  fillContainer = false,
   zoom = 14,
   mapStyle = "light-v11",
   puck,
@@ -103,14 +111,21 @@ export const MapboxStaticMapComponent: PuckComponent<MapboxStaticProps> = ({
     mapboxApiKey = streamDocument._env.YEXT_EDIT_LAYOUT_MODE_MAPBOX_API_KEY;
   }
 
+  // A composed map fills its authored box. Size containment supplies the
+  // fallback for auto-height boxes without letting the image size the box.
+  const frameStyle: CSSProperties = fillContainer
+    ? { height: "100%", contain: "size", containIntrinsicHeight: height }
+    : { height };
+
   // Show empty state in editor mode when API key is missing
   if (!mapboxApiKey) {
     if (puck?.isEditing) {
       return (
         <div
           className={themeManagerCn(
-            "relative h-[300px] w-full bg-gray-100 rounded-lg border border-gray-200 flex flex-col items-center justify-center py-8 gap-2.5"
+            "relative w-full overflow-hidden bg-gray-100 rounded-lg border border-gray-200 flex flex-col items-center justify-center py-8 gap-2.5"
           )}
+          style={frameStyle}
         >
           <Map className="w-12 h-12 text-gray-400" />
           <div className="flex flex-col items-center gap-0">
@@ -159,17 +174,16 @@ export const MapboxStaticMapComponent: PuckComponent<MapboxStaticProps> = ({
       fieldId={coordinateField.field}
       constantValueEnabled={coordinateField.constantValueEnabled}
       className="w-full"
+      fullHeight={fillContainer}
     >
-      <div className="relative w-full overflow-hidden" style={{ height }}>
-        <picture>
+      <div className="relative w-full overflow-hidden" style={frameStyle}>
+        <picture className="absolute inset-0 block">
           <source
             media="(max-width: 412px)"
-            className="components h-full w-full object-cover"
             srcSet={getMapboxStaticImageUrl("small")}
           />
           <source
             media="(max-width: 960px)"
-            className="components h-full w-full object-cover"
             srcSet={getMapboxStaticImageUrl("medium")}
           />
           <img
@@ -215,13 +229,18 @@ const MapboxStaticMapBase: YextComponentConfig<MapboxStaticProps> = {
     },
     mapStyle: "streets-v12",
   },
-  render: (props) => <MapboxStaticMapComponent {...props} />,
+  layoutGenerationMetadata: {
+    instructions:
+      'Size the map with layout.aspectRatio. For a square, set layout.aspectRatio to "1 / 1" and clear any fixed layout.height or set it to "auto". Apply the same rule to any responsive override where the map should stay square.',
+  },
+  render: (props) => <MapboxStaticMapComponent {...props} fillContainer />,
 };
 
 export const config: SectionConfig = {
   id: "MapboxStaticMap",
   displayName: "Mapbox Static Map",
-  description: "Renders a mapbox static map.",
+  description:
+    "Displays a static Mapbox image centered on the entity's yextDisplayCoordinate or another coordinate field in the page stream.",
   pageSetTypes: ["ENTITY"],
   category: "Yext data",
 };

@@ -1,6 +1,7 @@
 import * as React from "react";
-import { designIcons as icons } from "./icons.ts";
+import { designIconOptions, designIcons as icons } from "./icons.ts";
 import { registerOverlayPortal, type Slot } from "@puckeditor/core";
+import { ChevronDown, Minus } from "lucide-react";
 import {
   resolveComponentData,
   useDocument,
@@ -12,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { designFields, renderDesignFields } from "./fields.tsx";
 import { DesignElement } from "./DesignElement.tsx";
 import type { DesignProps } from "./styleSchema.ts";
+import { safeCssValue } from "./styles.ts";
 import {
   itemBindingField,
   useItemValue,
@@ -77,10 +79,7 @@ export const iconConfig: YextComponentConfig<IconProps> = {
     icon: {
       type: "select",
       label: "Icon",
-      options: Object.keys(icons).map((value) => ({
-        label: value.replace(/([a-z])([A-Z])/g, "$1 $2"),
-        value,
-      })),
+      options: designIconOptions,
     },
     decorative: {
       type: "radio",
@@ -125,8 +124,14 @@ export type DisclosureProps = DesignProps & {
   binding?: ItemBinding;
   summary: YextEntityField<TranslatableString>;
   content: Slot;
+  contentPlacement?: "inline" | "floating-start" | "floating-end";
   initiallyOpen: boolean;
   trigger?: "summary" | "hamburger";
+  hideMarker?: boolean;
+  indicator?: "none" | "plus-minus" | "chevron";
+  indicatorPosition?: "after-label" | "end";
+  indicatorSize?: number;
+  indicatorColor?: string;
   revealWhenHiddenInEditor?: boolean;
 };
 
@@ -134,6 +139,14 @@ const disclosurePlaceholder = "Your question";
 
 export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
   label: "Disclosure / accordion item",
+  layoutGenerationMetadata: {
+    instructions: [
+      "For a navigation menu in a Disclosure, use a List (as ul) in its content slot. Give each destination its own ListItem containing a Button with action link and interactionRole navigation-link. Preserve link order, labels, destinations, and new-tab behavior. Use this structure even when the supplied links are written as HTML.",
+      "When asked to populate or rewrite a menu stored as a link-only RichText, plan one existing-section task. Insert a List into the Disclosure's /content collection before the RichText, then remove that RichText in the same task. The List insertion must declare ListItem and Button as descendantTypes. Keep the existing Disclosure and unrelated children, and edit existing native link items in place when they already exist.",
+      "Style the List with the menu panel's width, spacing, border, and matching theme surface. For a light page-colored panel inside a dark header, set the List surfaceRole to page so navigation links use the light-surface colors.",
+      "When a menu should overlay the page without expanding the header, target the Disclosure and set contentPlacement to floating-start or floating-end to match the trigger alignment. Let the Disclosure position the panel. Leave the List in normal flow inside the panel, omitting any absolute positioning and offsets from the old RichText.",
+    ].join(" "),
+  },
   fields: {
     binding: itemBindingField(["title"]),
     summary: {
@@ -142,6 +155,20 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
       filter: { types: ["type.string"] },
     },
     content: { type: "slot", visible: false, disallow: structuralComponents },
+    contentPlacement: {
+      type: "select",
+      label: "Content placement",
+      generation: {
+        required: false,
+        instructions:
+          "Use floating-start or floating-end when the expanded content should overlay the page without increasing the container height. Use inline for an accordion that expands in the page flow.",
+      },
+      options: [
+        { label: "Inline", value: "inline" },
+        { label: "Floating (align start)", value: "floating-start" },
+        { label: "Floating (align end)", value: "floating-end" },
+      ],
+    },
     trigger: {
       type: "select",
       label: "Trigger",
@@ -150,6 +177,45 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
         { label: "Summary text", value: "summary" },
         { label: "Hamburger menu", value: "hamburger" },
       ],
+    },
+    hideMarker: {
+      type: "radio",
+      label: "Hide default triangle",
+      generation: { required: false },
+      options: [
+        { label: "No", value: false },
+        { label: "Yes", value: true },
+      ],
+    },
+    indicator: {
+      type: "select",
+      label: "Custom indicator",
+      generation: { required: false },
+      options: [
+        { label: "None", value: "none" },
+        { label: "Plus / minus", value: "plus-minus" },
+        { label: "Chevron", value: "chevron" },
+      ],
+    },
+    indicatorPosition: {
+      type: "radio",
+      label: "Custom indicator position",
+      generation: { required: false },
+      options: [
+        { label: "After label", value: "after-label" },
+        { label: "At far edge", value: "end" },
+      ],
+    },
+    indicatorSize: {
+      type: "number",
+      label: "Custom indicator size (px)",
+      min: 1,
+      generation: { required: false },
+    },
+    indicatorColor: {
+      type: "text",
+      label: "Custom indicator color (CSS color or theme variable)",
+      generation: { required: false },
     },
     initiallyOpen: {
       type: "radio",
@@ -161,7 +227,7 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
     },
     revealWhenHiddenInEditor: {
       type: "radio",
-      label: "Reveal hidden content in editor",
+      label: "Show in editor when hidden by display settings",
       generation: { required: false },
       options: [
         { label: "Yes", value: true },
@@ -174,8 +240,12 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
   inline: true,
   defaultProps: {
     summary: constantText(disclosurePlaceholder),
+    contentPlacement: "inline",
     initiallyOpen: false,
     trigger: "summary",
+    hideMarker: false,
+    indicator: "none",
+    indicatorPosition: "after-label",
     revealWhenHiddenInEditor: true,
     content: [],
     spacing: { paddingBlockStart: "1rem", paddingBlockEnd: "1rem" },
@@ -189,8 +259,14 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
     summary,
     binding,
     content: Content,
+    contentPlacement,
     initiallyOpen,
     trigger,
+    hideMarker,
+    indicator,
+    indicatorPosition,
+    indicatorSize,
+    indicatorColor,
     revealWhenHiddenInEditor = true,
     puck,
     ...design
@@ -207,13 +283,26 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
     );
     const summaryRef = React.useRef<HTMLElement>(null);
     const hamburger = trigger === "hamburger";
+    const floating =
+      contentPlacement === "floating-start" ||
+      contentPlacement === "floating-end";
+    const showIndicator =
+      !hamburger && (indicator === "chevron" || indicator === "plus-minus");
+    const textAlign = safeCssValue(design.typography?.textAlign);
+    const centeredScreens = [
+      textAlign === "center" && "desktop",
+      (safeCssValue(design.responsive?.tablet?.typography?.textAlign) ??
+        textAlign) === "center" && "tablet",
+      (safeCssValue(design.responsive?.mobile?.typography?.textAlign) ??
+        textAlign) === "center" && "mobile",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const label = text || disclosurePlaceholder;
     const menuLabel = text === disclosurePlaceholder ? undefined : text;
     const [editorOpen, setEditorOpen] = React.useState<boolean>();
     const revealInEditor = puck.isEditing && revealWhenHiddenInEditor;
-    const editorInitiallyOpen = revealWhenHiddenInEditor || initiallyOpen;
-    const open = puck.isEditing
-      ? (editorOpen ?? editorInitiallyOpen)
-      : initiallyOpen;
+    const open = (puck.isEditing ? editorOpen : undefined) ?? initiallyOpen;
 
     React.useEffect(() => {
       if (puck.isEditing) {
@@ -227,9 +316,15 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
         as="details"
         design={design}
         isEditing={revealInEditor}
-        className={hamburger ? "sl-navigation-disclosure" : undefined}
+        className={[
+          hamburger && "sl-navigation-disclosure",
+          floating && "sl-disclosure-floating",
+          contentPlacement === "floating-end" && "sl-disclosure-align-end",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onKeyDown={
-          hamburger
+          hamburger || floating
             ? (event: React.KeyboardEvent<HTMLDetailsElement>) => {
                 if (event.key !== "Escape" || !event.currentTarget.open) return;
                 event.preventDefault();
@@ -244,6 +339,11 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
       >
         <summary
           ref={summaryRef}
+          className={
+            hamburger || hideMarker || showIndicator
+              ? "sl-disclosure-summary--no-marker"
+              : undefined
+          }
           aria-label={
             hamburger ? menuLabel || i18n.t("menu", "Menu") : undefined
           }
@@ -251,12 +351,13 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
             puck.isEditing
               ? (event) => {
                   event.preventDefault();
-                  setEditorOpen((wasOpen) => !(wasOpen ?? editorInitiallyOpen));
+                  setEditorOpen((wasOpen) => !(wasOpen ?? initiallyOpen));
                 }
               : undefined
           }
           style={{
             cursor: "pointer",
+            ...(showIndicator && { display: "grid", alignItems: "center" }),
             fontWeight: 600,
             minHeight: 44,
             paddingBlock: "0.5rem",
@@ -264,12 +365,57 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
         >
           {hamburger ? (
             <icons.Menu width="1.5rem" height="1.5rem" aria-hidden="true" />
+          ) : showIndicator ? (
+            <span
+              className="sl-disclosure-summary-row"
+              data-sl-disclosure-center={centeredScreens || undefined}
+              data-position={indicatorPosition}
+              style={
+                indicatorSize === undefined
+                  ? undefined
+                  : ({
+                      "--sl-disclosure-indicator-size": `${indicatorSize}px`,
+                    } as React.CSSProperties)
+              }
+            >
+              <span className="sl-disclosure-label">{label}</span>
+              <span
+                className="sl-disclosure-indicator"
+                aria-hidden="true"
+                style={{
+                  color: safeCssValue(indicatorColor),
+                }}
+              >
+                {indicator === "chevron" ? (
+                  <ChevronDown
+                    className="sl-disclosure-chevron"
+                    size="1em"
+                    focusable="false"
+                  />
+                ) : (
+                  <>
+                    <icons.Plus
+                      className="sl-disclosure-plus"
+                      size="1em"
+                      focusable="false"
+                    />
+                    <Minus
+                      className="sl-disclosure-minus"
+                      size="1em"
+                      focusable="false"
+                    />
+                  </>
+                )}
+              </span>
+            </span>
           ) : (
-            text || disclosurePlaceholder
+            label
           )}
         </summary>
         {Content({
-          style: hamburger ? undefined : { paddingBlockStart: "1rem" },
+          className: floating ? "sl-disclosure-panel" : undefined,
+          style:
+            hamburger || floating ? undefined : { paddingBlockStart: "1rem" },
           disallow: structuralComponents,
         })}
       </DesignElement>

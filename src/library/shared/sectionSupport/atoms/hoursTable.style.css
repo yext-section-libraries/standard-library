@@ -1,0 +1,20 @@
+.sl-hours-table {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sl-hours-table > div,
+.sl-hours-table .HoursTable-row {
+  max-width: 100%;
+}
+
+.sl-hours-table .HoursTable-row {
+  column-gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.sl-hours-table .HoursTable-row > .HoursTable-day,
+.sl-hours-table .HoursTable-row > .HoursTable-intervals {
+  flex-shrink: 1;
+  min-width: 0;
+}

@@ -35,6 +35,7 @@ import {
   locatorRootConfig,
 } from "../library/shared/roots.tsx";
 import { pageStructure } from "../library/migrations/0008_page_structure.ts";
+import { migrationRegistry } from "../library/migrations/registry.ts";
 import entityLayout from "../library/layouts/standard-library/defaultLayout.json";
 import directoryLayout from "../library/layouts/standard-library-directory/defaultLayout.json";
 import locatorLayout from "../library/layouts/standard-library-locator/defaultLayout.json";
@@ -257,7 +258,9 @@ describe("saved page structure migration", () => {
       expect(organizePageContent(layout.content as Content)).toBe(
         layout.content
       );
-      expect(layout.root.props.sectionLibraryMigrationVersion).toBe(8);
+      expect(layout.root.props.sectionLibraryMigrationVersion).toBe(
+        migrationRegistry.length
+      );
     }
   );
 });

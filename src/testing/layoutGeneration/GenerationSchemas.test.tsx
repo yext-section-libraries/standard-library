@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { StaticMapSectionBody as StaticMapSection } from "../../library/sections/StaticMapSection.tsx";
 import { defaultAboutSectionProps } from "../../library/shared/sectionSupport/pageSections/AboutSection/AboutSectionDetailsColumn.tsx";
 import { assetVideoSchema } from "../../library/shared/sectionSupport/contentBlocks/Video.tsx";
-import { components, generationSchema } from "./generationTestUtils.ts";
+import {
+  catalog,
+  components,
+  generationSchema,
+} from "./generationTestUtils.ts";
 
 const aboutSectionDetailsColumnSchema = generationSchema(
   "AboutSectionDetailsColumn"
@@ -10,6 +15,64 @@ const aboutSectionDetailsColumnSchema = generationSchema(
 const staticMapSectionSchema = generationSchema("StaticMapSection");
 
 describe("generation schema constraints", () => {
+  it("exposes the structural menu replacement and floating placement to the layout assistant", () => {
+    const disclosure = catalog.data.components.Disclosure;
+    expect(disclosure.description).toContain(
+      "Insert a List into the Disclosure's /content collection"
+    );
+    expect(disclosure.description).toContain("remove that RichText");
+    expect(disclosure.description).toContain(
+      "ListItem and Button as descendantTypes"
+    );
+    expect(disclosure.description).toContain(
+      "set the List surfaceRole to page"
+    );
+    expect(catalog.data.components.RichText.description).toContain(
+      "editing an existing link-only RichText menu"
+    );
+    const schema = generationSchema("Disclosure");
+    const { properties } = z.toJSONSchema(schema, {
+      io: "input",
+    });
+    expect(properties?.contentPlacement).toMatchObject({
+      description: expect.stringContaining(
+        "without increasing the container height"
+      ),
+    });
+    for (const contentPlacement of [
+      "inline",
+      "floating-start",
+      "floating-end",
+    ]) {
+      expect(
+        schema.safeParse({
+          ...components.Disclosure.defaultProps,
+          contentPlacement,
+        }).success
+      ).toBe(true);
+    }
+  });
+
+  it.each(["PromoSection", "Columns"])(
+    "exports separate color and gradient guidance for %s",
+    (name) => {
+      const contract = z.toJSONSchema(generationSchema(name), { io: "input" });
+      const surface = contract.properties?.surface;
+      expect(surface).toMatchObject({
+        properties: {
+          backgroundColor: {
+            description: expect.stringContaining("surface.backgroundImage"),
+          },
+          backgroundImage: {
+            description: expect.stringMatching(
+              /linear-gradient.*without square brackets/
+            ),
+          },
+        },
+      });
+    }
+  );
+
   it("accepts every supported About sidebar content type and rejects mismatched content", () => {
     for (const [type, content] of Object.entries(defaultAboutSectionProps)) {
       const section = {
@@ -71,6 +134,18 @@ describe("generation schema constraints", () => {
       expect(schema.safeParse(props).success).toBe(name === "ExpandedFooter");
     }
   );
+
+  it("accepts an optional nonnegative primary footer padding in pixels", () => {
+    const schema = generationSchema("ExpandedFooter");
+    const props = structuredClone(components.ExpandedFooter.defaultProps!);
+    expect(schema.safeParse(props).success).toBe(true);
+    for (const horizontalPadding of [0, 24, 32.5]) {
+      props.styles.primaryFooter.horizontalPadding = horizontalPadding;
+      expect(schema.safeParse(props).success).toBe(true);
+    }
+    props.styles.primaryFooter.horizontalPadding = -1;
+    expect(schema.safeParse(props).success).toBe(false);
+  });
 
   it("keeps integer bounds and optional email limits", () => {
     const emailProps = structuredClone(components.Emails.defaultProps!);
@@ -143,6 +218,22 @@ describe("generation schema constraints", () => {
     }
     props.locationStyles[0].pinIcon = {};
     expect(schema.safeParse(props).success).toBe(false);
+  });
+
+  it("exports coordinate binding guidance for generated static maps", () => {
+    const schema = generationSchema("MapboxStaticMap");
+    const contract = z.toJSONSchema(schema, { io: "input" });
+    expect(contract.properties?.coordinate).toMatchObject({
+      description: expect.stringMatching(
+        /set field to "yextDisplayCoordinate" and constantValueEnabled to false.*"location".*invalid coordinate bindings/
+      ),
+    });
+    expect(
+      schema.safeParse({
+        ...components.MapboxStaticMap.defaultProps,
+        coordinate: { field: "c_storeCoordinate", constantValueEnabled: false },
+      }).success
+    ).toBe(true);
   });
 
   it("rejects unsupported map styles", () => {

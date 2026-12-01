@@ -13,23 +13,21 @@
         "constantValueEnabled": false,
         "constantValue": ""
       }
-    }
+    },
+    "type": "root"
   },
   "content": [
     {
       "type": "Box",
       "props": {
-        "as": "header",
         "content": [
           {
             "type": "Box",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "nav",
                     "content": [
                       {
                         "type": "Button",
@@ -290,6 +288,7 @@
                         }
                       }
                     ],
+                    "as": "nav",
                     "revealWhenHiddenInEditor": false,
                     "layout": {
                       "display": "flex",
@@ -327,6 +326,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "surfaceRole": "primary",
               "backgroundContrast": "dark",
@@ -336,28 +336,14 @@
           {
             "type": "Flex",
             "props": {
-              "as": "nav",
               "content": [
                 {
                   "type": "Disclosure",
                   "props": {
-                    "summary": {
-                      "field": "",
-                      "constantValue": {
-                        "defaultValue": "Main menu",
-                        "hasLocalizedValue": "true",
-                        "en": "Main menu"
-                      },
-                      "constantValueEnabled": true
-                    },
-                    "initiallyOpen": false,
-                    "trigger": "hamburger",
-                    "revealWhenHiddenInEditor": false,
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Button",
@@ -484,6 +470,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -513,6 +500,19 @@
                         }
                       }
                     ],
+                    "hideMarker": true,
+                    "summary": {
+                      "field": "",
+                      "constantValue": {
+                        "defaultValue": "Main menu",
+                        "hasLocalizedValue": "true",
+                        "en": "Main menu"
+                      },
+                      "constantValueEnabled": true
+                    },
+                    "initiallyOpen": false,
+                    "trigger": "hamburger",
+                    "revealWhenHiddenInEditor": false,
                     "spacing": {
                       "paddingBlockStart": "1rem",
                       "paddingBlockEnd": "1rem"
@@ -539,44 +539,61 @@
                   }
                 },
                 {
-                  "type": "Button",
+                  "type": "Image",
                   "props": {
-                    "cta": {
-                      "field": "",
-                      "constantValueEnabled": true,
-                      "constantValue": {
-                        "label": "Target",
-                        "link": "https://www.target.com/",
-                        "linkType": "URL"
+                    "data": {
+                      "image": {
+                        "field": "",
+                        "constantValue": {
+                          "url": "https://corporate.target.com/getmedia/890f3192-ce35-496a-a3cf-15fc0a8105d0/Target_Bullseye-Logo_Red.jpg?width=620",
+                          "height": 40,
+                          "width": 40,
+                          "alternateText": "Target logo"
+                        },
+                        "constantValueEnabled": true
+                      },
+                      "link": {
+                        "defaultValue": "https://www.target.com/"
                       }
                     },
-                    "action": "link",
-                    "interactionRole": "navigation-link",
-                    "openInNewTab": "data",
-                    "presetImage": "app-store",
-                    "eventName": "cta",
+                    "decorative": false,
+                    "loading": "eager",
                     "layout": {
-                      "display": "inline-flex",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "minHeight": "44px",
-                      "width": "fit-content",
-                      "gap": "0.5rem"
+                      "width": "40px",
+                      "height": "40px",
+                      "display": "block"
                     },
+                    "surface": {
+                      "objectFit": "contain",
+                      "borderRadius": "var(--ve-image-border-radius)"
+                    },
+                    "binding": "image",
+                    "altText": {
+                      "field": "",
+                      "constantValue": {
+                        "defaultValue": "Target logo"
+                      },
+                      "constantValueEnabled": true
+                    },
+                    "sizes": "auto",
+                    "spacing": {},
+                    "typography": {},
+                    "position": {},
+                    "responsive": {},
+                    "states": {},
                     "attributes": {
-                      "ariaLabel": "Target home"
+                      "htmlId": "",
+                      "ariaLabel": "Target home",
+                      "title": "",
+                      "language": "",
+                      "direction": ""
                     },
-                    "typography": {
-                      "fontSize": "22px",
-                      "color": "var(--ve-color-primary)"
-                    },
-                    "id": "target-button-17"
+                    "id": "generated-5034e043-f2fa-4f61-8dd9-86d9da809be4"
                   }
                 },
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Button",
@@ -663,6 +680,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": false,
                     "layout": {
                       "display": "flex",
@@ -723,6 +741,7 @@
                   }
                 }
               ],
+              "as": "nav",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -756,6 +775,7 @@
             }
           }
         ],
+        "as": "header",
         "revealWhenHiddenInEditor": true,
         "surfaceRole": "page",
         "id": "target-box-1"
@@ -768,7 +788,6 @@
           {
             "type": "Stack",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "BreadcrumbsSection",
@@ -816,7 +835,8 @@
                       "paddingInlineStart": "var(--space-6, 1.5rem)",
                       "paddingInlineEnd": "var(--space-6, 1.5rem)"
                     },
-                    "id": "target-breadcrumbssection-25"
+                    "id": "target-breadcrumbssection-25",
+                    "mappedContentEmpty": false
                   }
                 },
                 {
@@ -826,7 +846,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Button",
@@ -884,7 +903,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Address",
@@ -937,6 +955,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -973,6 +992,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -986,7 +1006,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "GetDirections",
@@ -1035,7 +1054,10 @@
                                   "field": "",
                                   "constantValueEnabled": true,
                                   "constantValue": {
-                                    "label": "View area map",
+                                    "label": {
+                                      "en": "Store map",
+                                      "hasLocalizedValue": "true"
+                                    },
                                     "link": "#location-map",
                                     "linkType": "URL",
                                     "normalizeLink": false
@@ -1058,6 +1080,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -1107,7 +1130,8 @@
                         }
                       }
                     },
-                    "id": "target-herosection-27"
+                    "id": "target-herosection-27",
+                    "mappedContentEmpty": false
                   }
                 },
                 {
@@ -1161,7 +1185,8 @@
                       "htmlId": "location-map",
                       "ariaLabel": "Store location map"
                     },
-                    "id": "target-staticmapsection-39"
+                    "id": "target-staticmapsection-39",
+                    "mappedContentEmpty": false
                   }
                 },
                 {
@@ -1171,7 +1196,6 @@
                       {
                         "type": "Card",
                         "props": {
-                          "as": "section",
                           "content": [
                             {
                               "type": "Heading",
@@ -1225,6 +1249,7 @@
                               }
                             }
                           ],
+                          "as": "section",
                           "revealWhenHiddenInEditor": true,
                           "surfaceRole": "muted",
                           "layout": {
@@ -1251,7 +1276,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -1278,12 +1302,10 @@
                             {
                               "type": "Box",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Card",
                                     "props": {
-                                      "as": "article",
                                       "content": [
                                         {
                                           "type": "Button",
@@ -1334,13 +1356,14 @@
                                           }
                                         }
                                       ],
+                                      "as": "article",
                                       "revealWhenHiddenInEditor": true,
                                       "surfaceRole": "muted",
                                       "layout": {
                                         "display": "flex",
                                         "flexDirection": "column",
                                         "gap": "8px",
-                                        "justifyContent": "flex-end",
+                                        "justifyContent": "flex-start",
                                         "minHeight": "175px"
                                       },
                                       "spacing": {
@@ -1361,7 +1384,6 @@
                                   {
                                     "type": "Card",
                                     "props": {
-                                      "as": "article",
                                       "content": [
                                         {
                                           "type": "Button",
@@ -1412,13 +1434,14 @@
                                           }
                                         }
                                       ],
+                                      "as": "article",
                                       "revealWhenHiddenInEditor": true,
                                       "surfaceRole": "muted",
                                       "layout": {
                                         "display": "flex",
                                         "flexDirection": "column",
                                         "gap": "8px",
-                                        "justifyContent": "flex-end",
+                                        "justifyContent": "flex-start",
                                         "minHeight": "175px"
                                       },
                                       "spacing": {
@@ -1439,7 +1462,6 @@
                                   {
                                     "type": "Card",
                                     "props": {
-                                      "as": "article",
                                       "content": [
                                         {
                                           "type": "Button",
@@ -1490,13 +1512,14 @@
                                           }
                                         }
                                       ],
+                                      "as": "article",
                                       "revealWhenHiddenInEditor": true,
                                       "surfaceRole": "muted",
                                       "layout": {
                                         "display": "flex",
                                         "flexDirection": "column",
                                         "gap": "8px",
-                                        "justifyContent": "flex-end",
+                                        "justifyContent": "flex-start",
                                         "minHeight": "175px"
                                       },
                                       "spacing": {
@@ -1515,6 +1538,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "grid",
@@ -1588,10 +1612,12 @@
                                   "flexDirection": "column",
                                   "gap": "16px"
                                 },
-                                "id": "target-aboutsection-57"
+                                "id": "target-aboutsection-57",
+                                "mappedContentEmpty": false
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -1635,7 +1661,8 @@
                         }
                       }
                     },
-                    "id": "target-coreinfosection-41"
+                    "id": "target-coreinfosection-41",
+                    "mappedContentEmpty": false
                   }
                 },
                 {
@@ -1671,9 +1698,18 @@
                             "field": "c_featuredProducts",
                             "constantValueEnabled": false,
                             "constantValue": [
-                              {},
-                              {},
-                              {}
+                              {
+                                "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053"
+                              },
+                              {
+                                "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d"
+                              },
+                              {
+                                "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c"
+                              },
+                              {
+                                "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2"
+                              }
                             ],
                             "mappings": {
                               "image": {
@@ -1703,10 +1739,14 @@
                             }
                           },
                           "slots": {
+                            "CardSlot": []
+                          },
+                          "manualSlots": {
                             "CardSlot": [
                               {
                                 "type": "ProductCard",
                                 "props": {
+                                  "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053",
                                   "styles": {
                                     "backgroundColor": "page"
                                   },
@@ -1715,32 +1755,30 @@
                                       {
                                         "type": "ImageSlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-ImageSlot-0",
                                           "data": {
                                             "image": {
                                               "field": "",
                                               "constantValue": {
-                                                "url": "https://placehold.co/640x360",
-                                                "height": 360,
-                                                "width": 640
+                                                "url": "https://images.unsplash.com/photo-1504548840739-580b10ae7715?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&height=360&width=640&fit=max",
+                                                "width": 640,
+                                                "height": 360
                                               },
-                                              "constantValueEnabled": false
-                                            },
-                                            "link": {
-                                              "defaultValue": "#"
+                                              "constantValueEnabled": true
                                             }
                                           },
                                           "styles": {
-                                            "aspectRatio": 1,
-                                            "imageFillType": "fit",
-                                            "width": 164,
-                                            "imageConstrain": "fixed"
+                                            "aspectRatio": 1.78,
+                                            "width": 640,
+                                            "imageConstrain": "fill"
                                           },
-                                          "allowWidthProp": true,
-                                          "as": "div",
-                                          "surface": {
-                                            "objectFit": "contain"
-                                          },
-                                          "id": "target-imageslot-64"
+                                          "showImageConstrain": false,
+                                          "hideWidthProp": true,
+                                          "sizes": {
+                                            "base": "calc(100vw - 32px)",
+                                            "md": "calc((maxWidth - 32px) / 2)",
+                                            "lg": "calc((maxWidth - 32px) / 3)"
+                                          }
                                         }
                                       }
                                     ],
@@ -1748,6 +1786,7 @@
                                       {
                                         "type": "TextSlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-BrowSlot-0",
                                           "data": {
                                             "text": {
                                               "field": "",
@@ -1757,13 +1796,11 @@
                                               "constantValueEnabled": true
                                             }
                                           },
-                                          "styles": {},
-                                          "as": "div",
                                           "parentStyles": {
                                             "className": "",
                                             "typographyRole": "body-small"
                                           },
-                                          "id": "target-textslot-65"
+                                          "styles": {}
                                         }
                                       }
                                     ],
@@ -1771,6 +1808,7 @@
                                       {
                                         "type": "HeadingTextSlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-TitleSlot-0",
                                           "data": {
                                             "text": {
                                               "field": "",
@@ -1780,15 +1818,13 @@
                                               "constantValueEnabled": true
                                             }
                                           },
-                                          "styles": {
-                                            "level": 3,
-                                            "align": "left"
-                                          },
-                                          "as": "div",
                                           "parentStyles": {
                                             "typographyRole": "card-title"
                                           },
-                                          "id": "target-headingtextslot-66"
+                                          "styles": {
+                                            "level": 3,
+                                            "align": "left"
+                                          }
                                         }
                                       }
                                     ],
@@ -1796,6 +1832,7 @@
                                       {
                                         "type": "TextSlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-PriceSlot-0",
                                           "data": {
                                             "text": {
                                               "field": "",
@@ -1806,8 +1843,9 @@
                                             }
                                           },
                                           "styles": {},
-                                          "as": "div",
-                                          "id": "target-textslot-67"
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
                                         }
                                       }
                                     ],
@@ -1815,6 +1853,7 @@
                                       {
                                         "type": "BodyTextSlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-DescriptionSlot-0",
                                           "data": {
                                             "text": {
                                               "field": "",
@@ -1828,8 +1867,9 @@
                                             }
                                           },
                                           "styles": {},
-                                          "as": "div",
-                                          "id": "target-bodytextslot-68"
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
                                         }
                                       }
                                     ],
@@ -1837,9 +1877,201 @@
                                       {
                                         "type": "CTASlot",
                                         "props": {
+                                          "id": "ProductCard-04392bc1-7f57-42ae-938f-cd018026f053-CTASlot-0",
                                           "data": {
                                             "actionType": "link",
                                             "normalizeLink": true,
+                                            "buttonText": {
+                                              "defaultValue": "Button"
+                                            },
+                                            "entityField": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "label": {
+                                                  "defaultValue": "Learn More",
+                                                  "en": "Add to Cart",
+                                                  "hasLocalizedValue": "true"
+                                                },
+                                                "link": "#",
+                                                "linkType": "URL",
+                                                "ctaType": "textAndLink"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "variant": "primary-button",
+                                            "presetImage": "app-store"
+                                          },
+                                          "eventName": "cta0"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "index": 0,
+                                  "conditionalRender": {
+                                    "image": true,
+                                    "title": true,
+                                    "price": true,
+                                    "brow": true,
+                                    "description": true,
+                                    "cta": true
+                                  },
+                                  "imageStyles": {
+                                    "aspectRatio": 1.78,
+                                    "width": 640
+                                  },
+                                  "parentStyles": {
+                                    "showImage": true,
+                                    "showBrow": true,
+                                    "showTitle": true,
+                                    "showPrice": true,
+                                    "showDescription": false,
+                                    "showCTA": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ProductCard",
+                                "props": {
+                                  "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d",
+                                  "styles": {
+                                    "backgroundColor": "page"
+                                  },
+                                  "slots": {
+                                    "ImageSlot": [
+                                      {
+                                        "type": "ImageSlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-ImageSlot-0",
+                                          "data": {
+                                            "image": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "url": "https://images.unsplash.com/photo-1502252430442-aac78f397426?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&height=360&width=640&fit=max",
+                                                "width": 640,
+                                                "height": 360
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "aspectRatio": 1.78,
+                                            "width": 640,
+                                            "imageConstrain": "fill"
+                                          },
+                                          "showImageConstrain": false,
+                                          "hideWidthProp": true,
+                                          "sizes": {
+                                            "base": "calc(100vw - 32px)",
+                                            "md": "calc((maxWidth - 32px) / 2)",
+                                            "lg": "calc((maxWidth - 32px) / 3)"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "BrowSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-BrowSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Category"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "className": "",
+                                            "typographyRole": "body-small"
+                                          },
+                                          "styles": {}
+                                        }
+                                      }
+                                    ],
+                                    "TitleSlot": [
+                                      {
+                                        "type": "HeadingTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-TitleSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Product Name"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "typographyRole": "card-title"
+                                          },
+                                          "styles": {
+                                            "level": 3,
+                                            "align": "left"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "PriceSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-PriceSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "$123.00"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "DescriptionSlot": [
+                                      {
+                                        "type": "BodyTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-DescriptionSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": {
+                                                  "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
+                                                  "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span></p>"
+                                                }
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "CTASlot": [
+                                      {
+                                        "type": "CTASlot",
+                                        "props": {
+                                          "id": "ProductCard-f2d6435a-5c5b-442a-965f-37e480e3c84d-CTASlot-0",
+                                          "data": {
+                                            "actionType": "link",
+                                            "normalizeLink": true,
+                                            "buttonText": {
+                                              "defaultValue": "Button"
+                                            },
                                             "entityField": {
                                               "field": "",
                                               "constantValue": {
@@ -1850,41 +2082,414 @@
                                                 "linkType": "URL",
                                                 "ctaType": "textAndLink"
                                               },
-                                              "selectedType": "textAndLink",
                                               "constantValueEnabled": true
-                                            },
-                                            "buttonText": {
-                                              "defaultValue": "Button"
-                                            },
-                                            "customId": "",
-                                            "customClass": "",
-                                            "dataAttributes": [],
-                                            "ariaLabel": {
-                                              "defaultValue": "Button"
                                             }
                                           },
                                           "styles": {
-                                            "variant": "secondary-button",
+                                            "variant": "primary-button",
                                             "presetImage": "app-store"
                                           },
-                                          "as": "div",
-                                          "id": "target-ctaslot-69"
+                                          "eventName": "cta1"
                                         }
                                       }
                                     ]
                                   },
-                                  "as": "article",
-                                  "layout": {
-                                    "width": "188px",
-                                    "minWidth": "188px"
+                                  "index": 1,
+                                  "conditionalRender": {
+                                    "image": true,
+                                    "title": true,
+                                    "price": true,
+                                    "brow": true,
+                                    "description": true,
+                                    "cta": true
                                   },
-                                  "id": "target-productcard-63"
+                                  "imageStyles": {
+                                    "aspectRatio": 1.78,
+                                    "width": 640
+                                  },
+                                  "parentStyles": {
+                                    "showImage": true,
+                                    "showBrow": true,
+                                    "showTitle": true,
+                                    "showPrice": true,
+                                    "showDescription": false,
+                                    "showCTA": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ProductCard",
+                                "props": {
+                                  "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c",
+                                  "styles": {
+                                    "backgroundColor": "page"
+                                  },
+                                  "slots": {
+                                    "ImageSlot": [
+                                      {
+                                        "type": "ImageSlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-ImageSlot-0",
+                                          "data": {
+                                            "image": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "url": "https://images.unsplash.com/photo-1755745360285-0633c972b0fd?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&height=360&width=640&fit=max",
+                                                "width": 640,
+                                                "height": 360
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "aspectRatio": 1.78,
+                                            "width": 640,
+                                            "imageConstrain": "fill"
+                                          },
+                                          "showImageConstrain": false,
+                                          "hideWidthProp": true,
+                                          "sizes": {
+                                            "base": "calc(100vw - 32px)",
+                                            "md": "calc((maxWidth - 32px) / 2)",
+                                            "lg": "calc((maxWidth - 32px) / 3)"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "BrowSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-BrowSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Category"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "className": "",
+                                            "typographyRole": "body-small"
+                                          },
+                                          "styles": {}
+                                        }
+                                      }
+                                    ],
+                                    "TitleSlot": [
+                                      {
+                                        "type": "HeadingTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-TitleSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Product Name"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "typographyRole": "card-title"
+                                          },
+                                          "styles": {
+                                            "level": 3,
+                                            "align": "left"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "PriceSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-PriceSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "$123.00"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "DescriptionSlot": [
+                                      {
+                                        "type": "BodyTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-DescriptionSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": {
+                                                  "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
+                                                  "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span></p>"
+                                                }
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "CTASlot": [
+                                      {
+                                        "type": "CTASlot",
+                                        "props": {
+                                          "id": "ProductCard-96a001f9-3cb9-45d7-81f6-c499a03de88c-CTASlot-0",
+                                          "data": {
+                                            "actionType": "link",
+                                            "normalizeLink": true,
+                                            "buttonText": {
+                                              "defaultValue": "Button"
+                                            },
+                                            "entityField": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "label": {
+                                                  "defaultValue": "Learn More"
+                                                },
+                                                "link": "#",
+                                                "linkType": "URL",
+                                                "ctaType": "textAndLink"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "variant": "primary-button",
+                                            "presetImage": "app-store"
+                                          },
+                                          "eventName": "cta2"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "index": 2,
+                                  "conditionalRender": {
+                                    "image": true,
+                                    "title": true,
+                                    "price": true,
+                                    "brow": true,
+                                    "description": true,
+                                    "cta": true
+                                  },
+                                  "imageStyles": {
+                                    "aspectRatio": 1.78,
+                                    "width": 640
+                                  },
+                                  "parentStyles": {
+                                    "showImage": true,
+                                    "showBrow": true,
+                                    "showTitle": true,
+                                    "showPrice": true,
+                                    "showDescription": false,
+                                    "showCTA": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ProductCard",
+                                "props": {
+                                  "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2",
+                                  "styles": {
+                                    "backgroundColor": "page"
+                                  },
+                                  "slots": {
+                                    "ImageSlot": [
+                                      {
+                                        "type": "ImageSlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-ImageSlot-0",
+                                          "data": {
+                                            "image": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "url": "https://images.unsplash.com/photo-1755745360285-0633c972b0fd?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&height=360&width=640&fit=max",
+                                                "width": 640,
+                                                "height": 360
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "aspectRatio": 1.78,
+                                            "width": 640,
+                                            "imageConstrain": "fill"
+                                          },
+                                          "showImageConstrain": false,
+                                          "hideWidthProp": true,
+                                          "sizes": {
+                                            "base": "calc(100vw - 32px)",
+                                            "md": "calc((maxWidth - 32px) / 2)",
+                                            "lg": "calc((maxWidth - 32px) / 3)"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "BrowSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-BrowSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Category"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "className": "",
+                                            "typographyRole": "body-small"
+                                          },
+                                          "styles": {}
+                                        }
+                                      }
+                                    ],
+                                    "TitleSlot": [
+                                      {
+                                        "type": "HeadingTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-TitleSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "Product Name"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "parentStyles": {
+                                            "typographyRole": "card-title"
+                                          },
+                                          "styles": {
+                                            "level": 3,
+                                            "align": "left"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "PriceSlot": [
+                                      {
+                                        "type": "TextSlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-PriceSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": "$123.00"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "DescriptionSlot": [
+                                      {
+                                        "type": "BodyTextSlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-DescriptionSlot-0",
+                                          "data": {
+                                            "text": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "defaultValue": {
+                                                  "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
+                                                  "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span></p>"
+                                                }
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {},
+                                          "parentStyles": {
+                                            "typographyRole": "body"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "CTASlot": [
+                                      {
+                                        "type": "CTASlot",
+                                        "props": {
+                                          "id": "ProductCard-598461ff-3361-470a-a309-8c1c40280ac2-CTASlot-0",
+                                          "data": {
+                                            "actionType": "link",
+                                            "normalizeLink": true,
+                                            "buttonText": {
+                                              "defaultValue": "Button"
+                                            },
+                                            "entityField": {
+                                              "field": "",
+                                              "constantValue": {
+                                                "label": {
+                                                  "defaultValue": "Learn More"
+                                                },
+                                                "link": "#",
+                                                "linkType": "URL",
+                                                "ctaType": "textAndLink"
+                                              },
+                                              "constantValueEnabled": true
+                                            }
+                                          },
+                                          "styles": {
+                                            "variant": "primary-button",
+                                            "presetImage": "app-store"
+                                          },
+                                          "eventName": "cta3"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "index": 3,
+                                  "conditionalRender": {
+                                    "image": true,
+                                    "title": true,
+                                    "price": true,
+                                    "brow": true,
+                                    "description": true,
+                                    "cta": true
+                                  },
+                                  "imageStyles": {
+                                    "aspectRatio": 1.78,
+                                    "width": 640
+                                  },
+                                  "parentStyles": {
+                                    "showImage": true,
+                                    "showBrow": true,
+                                    "showTitle": true,
+                                    "showPrice": true,
+                                    "showDescription": false,
+                                    "showCTA": true
+                                  }
                                 }
                               }
                             ]
-                          },
-                          "manualSlots": {
-                            "CardSlot": []
                           },
                           "styles": {
                             "showImage": true,
@@ -1910,7 +2515,10 @@
                               }
                             }
                           },
-                          "id": "target-productcardswrapper-62"
+                          "id": "target-productcardswrapper-62",
+                          "conditionalRender": {
+                            "isMappedContentEmpty": true
+                          }
                         }
                       }
                     ],
@@ -1930,7 +2538,8 @@
                     "layout": {
                       "minWidth": "0"
                     },
-                    "id": "target-productsection-60"
+                    "id": "target-productsection-60",
+                    "mappedContentEmpty": true
                   }
                 },
                 {
@@ -1940,7 +2549,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -1993,6 +2601,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -2019,12 +2628,10 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2098,6 +2705,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2121,7 +2729,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2195,6 +2802,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2218,7 +2826,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2292,6 +2899,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2315,7 +2923,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2390,6 +2997,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2413,7 +3021,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2487,6 +3094,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2510,7 +3118,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2584,6 +3191,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2607,7 +3215,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2682,6 +3289,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2705,7 +3313,6 @@
                             {
                               "type": "Stack",
                               "props": {
-                                "as": "div",
                                 "content": [
                                   {
                                     "type": "Image",
@@ -2780,6 +3387,7 @@
                                     }
                                   }
                                 ],
+                                "as": "div",
                                 "revealWhenHiddenInEditor": true,
                                 "layout": {
                                   "display": "flex",
@@ -2801,6 +3409,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -2834,7 +3443,8 @@
                       "paddingInlineStart": "var(--space-6, 1.5rem)",
                       "paddingInlineEnd": "var(--space-6, 1.5rem)"
                     },
-                    "id": "target-promosection-70"
+                    "id": "target-promosection-70",
+                    "mappedContentEmpty": false
                   }
                 },
                 {
@@ -2844,7 +3454,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -2944,6 +3553,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -2967,7 +3577,6 @@
                       {
                         "type": "Box",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Image",
@@ -3002,6 +3611,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": false,
                           "responsive": {
                             "tablet": {
@@ -3105,10 +3715,12 @@
                         }
                       }
                     },
-                    "id": "target-promosection-99"
+                    "id": "target-promosection-99",
+                    "mappedContentEmpty": false
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "display": "flex",
@@ -3134,12 +3746,10 @@
     {
       "type": "Box",
       "props": {
-        "as": "footer",
         "content": [
           {
             "type": "Box",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Button",
@@ -3187,6 +3797,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "layout": {
                 "maxWidth": "1200px"
@@ -3208,17 +3819,14 @@
           {
             "type": "Box",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Box",
                   "props": {
-                    "as": "nav",
                     "content": [
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -3253,7 +3861,7 @@
                                     "constantValue": {
                                       "defaultValue": {
                                         "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Tell your story here.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
-                                        "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Tell your story here.</span></p>"
+                                        "html": "<p><a href=\"https://corporate.target.com/about\">About Target</a></p><p><a href=\"https://corporate.target.com/careers/\">Careers</a></p><p><a href=\"https://corporate.target.com/news-features\">News &amp; Blog</a></p><p><a href=\"https://corporate.target.com/about/products-services/Target-Brands\">Target Brands</a></p><p><a href=\"https://www.bullseyeshop.com/\">Bullseye Shop</a></p><p><a href=\"https://corporate.target.com/sustainability-governance\">Sustainability &amp; Governance</a></p><p><a href=\"https://corporate.target.com/press\">Press Center</a></p><p><a href=\"https://roundel.com/?utm_source=Referral&amp;utm_medium=Targetwebsite&amp;utm_campaign=advertisewithus\">Advertise with Us</a></p><p><a href=\"https://corporate.target.com/investors\">Investors</a></p><p><a href=\"https://partners.target.com/\">Affiliates &amp; Partners</a></p><p><a href=\"https://www.target.com/c/club-target/-/N-q6m3b\">Club Target</a></p><p><a href=\"https://corporate.target.com/about/products-services/suppliers#?lnk=fnav_t_spc_1_16\">Suppliers</a></p><p><a href=\"https://plus.target.com/\">TargetPlus</a></p>"
                                       },
                                       "html": "<p><a href='https://corporate.target.com/about'>About Target</a></p><p><a href='https://corporate.target.com/careers/'>Careers</a></p><p><a href='https://corporate.target.com/news-features'>News &amp; Blog</a></p><p><a href='https://corporate.target.com/about/products-services/Target-Brands'>Target Brands</a></p><p><a href='https://www.bullseyeshop.com/'>Bullseye Shop</a></p><p><a href='https://corporate.target.com/sustainability-governance'>Sustainability &amp; Governance</a></p><p><a href='https://corporate.target.com/press'>Press Center</a></p><p><a href='https://roundel.com/?utm_source=Referral&amp;utm_medium=Targetwebsite&amp;utm_campaign=advertisewithus'>Advertise with Us</a></p><p><a href='https://corporate.target.com/investors'>Investors</a></p><p><a href='https://partners.target.com/'>Affiliates &amp; Partners</a></p><p><a href='https://www.target.com/c/club-target/-/N-q6m3b'>Club Target</a></p><p><a href='https://corporate.target.com/about/products-services/suppliers#?lnk=fnav_t_spc_1_16'>Suppliers</a></p><p><a href='https://plus.target.com/'>TargetPlus</a></p>"
                                     }
@@ -3267,6 +3875,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3281,7 +3890,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -3316,7 +3924,7 @@
                                     "constantValue": {
                                       "defaultValue": {
                                         "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Tell your story here.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
-                                        "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Tell your story here.</span></p>"
+                                        "html": "<p><a href=\"/help\">Target Help</a></p><p><a href=\"/returns\">Returns</a></p><p><a href=\"/orders\">Track Orders</a></p><p><a rel=\"nofollow\" href=\"/help/articles/news-safety/product-recalls\">Recalls</a></p><p><a href=\"/help/contact-us\">Contact Us</a></p><p><a href=\"/help/articles/compliances/accessibility\">Accessibility</a></p><p><a href=\"https://security.target.com/\">Security &amp; Fraud</a></p><p><a href=\"https://www.target.com/targethr\">Team Member Services</a></p><p><a href=\"/guest-privacy/legal-privacy\">Legal &amp; Privacy</a></p>"
                                       },
                                       "html": "<p><a href='https://www.target.com/help'>Target Help</a></p><p><a href='https://www.target.com/returns'>Returns</a></p><p><a href='https://www.target.com/orders'>Track Orders</a></p><p><a href='https://www.target.com/help/articles/news-safety/product-recalls'>Recalls</a></p><p><a href='https://www.target.com/help/contact-us'>Contact Us</a></p><p><a href='https://www.target.com/help/articles/compliances/accessibility'>Accessibility</a></p><p><a href='https://security.target.com/'>Security &amp; Fraud</a></p><p><a href='https://www.target.com/targethr'>Team Member Services</a></p><p><a href='https://www.target.com/guest-privacy/legal-privacy'>Legal &amp; Privacy</a></p>"
                                     }
@@ -3330,6 +3938,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3344,7 +3953,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -3379,7 +3987,7 @@
                                     "constantValue": {
                                       "defaultValue": {
                                         "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Tell your story here.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
-                                        "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Tell your story here.</span></p>"
+                                        "html": "<p><a href=\"/store-locator/find-stores\">Find a Store</a></p><p><a href=\"/c/clinic/-/N-54x94\">Clinic</a></p><p><a href=\"/c/pharmacy-health/-/N-54y52\">Pharmacy</a></p><p><a href=\"/c/optical/-/N-4y8o9\">Target Optical</a></p><p><a href=\"/c/services/-/N-oq1wk\">More In-Store Services</a></p>"
                                       },
                                       "html": "<p><a href='https://www.target.com/store-locator/find-stores'>Find a Store</a></p><p><a href='https://www.target.com/c/clinic/-/N-54x94'>Clinic</a></p><p><a href='https://www.target.com/c/pharmacy-health/-/N-54y52'>Pharmacy</a></p><p><a href='https://www.target.com/c/optical/-/N-4y8o9'>Target Optical</a></p><p><a href='https://www.target.com/c/services/-/N-oq1wk'>More In-Store Services</a></p>"
                                     }
@@ -3393,6 +4001,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3407,7 +4016,6 @@
                       {
                         "type": "Stack",
                         "props": {
-                          "as": "div",
                           "content": [
                             {
                               "type": "Heading",
@@ -3442,7 +4050,7 @@
                                     "constantValue": {
                                       "defaultValue": {
                                         "json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Tell your story here.\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
-                                        "html": "<p dir=\"ltr\" style=\"font-size: 14.67px; font-weight: 400; line-height: 18.67px; margin: 0; padding: 3px 2px 3px 2px; position: relative;\"><span>Tell your story here.</span></p>"
+                                        "html": "<p><a href=\"/l/target-circle/-/N-pzno9\">Target Circle™</a></p><p><a href=\"/circlecard\">Target Circle™ Card</a></p><p><a href=\"/l/target-circle-360/-/N-2rguk\">Target Circle 360™</a></p><p><a href=\"/c/target-app/-/N-4th2r\">Target App</a></p><p><a href=\"/gift-registry\">Registry</a></p><p><a href=\"/c/same-day-delivery/-/N-bswkz\">Same Day Delivery</a></p><p><a href=\"/c/order-pickup/-/N-ng0a0\">Order Pickup</a></p><p><a href=\"/c/shipping-order-services/-/N-551st\">Drive up &amp; Delivery</a></p><p><a href=\"/c/services/-/N-oq1wk\">More Services</a></p>"
                                       },
                                       "html": "<p><a href='https://www.target.com/l/target-circle/-/N-pzno9'>Target Circle™</a></p><p><a href='https://www.target.com/circlecard'>Target Circle™ Card</a></p><p><a href='https://www.target.com/l/target-circle-360/-/N-2rguk'>Target Circle 360™</a></p><p><a href='https://www.target.com/c/target-app/-/N-4th2r'>Target App</a></p><p><a href='https://www.target.com/gift-registry'>Registry</a></p><p><a href='https://www.target.com/c/same-day-delivery/-/N-bswkz'>Same Day Delivery</a></p><p><a href='https://www.target.com/c/order-pickup/-/N-ng0a0'>Order Pickup</a></p><p><a href='https://www.target.com/c/shipping-order-services/-/N-551st'>Drive up &amp; Delivery</a></p><p><a href='https://www.target.com/c/services/-/N-oq1wk'>More Services</a></p>"
                                     }
@@ -3456,6 +4064,7 @@
                               }
                             }
                           ],
+                          "as": "div",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3468,6 +4077,7 @@
                         }
                       }
                     ],
+                    "as": "nav",
                     "revealWhenHiddenInEditor": true,
                     "attributes": {
                       "ariaLabel": "Footer"
@@ -3504,7 +4114,6 @@
                 {
                   "type": "Box",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Image",
@@ -3541,6 +4150,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -3557,6 +4167,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "surfaceRole": "muted",
               "id": "target-box-110"
@@ -3565,17 +4176,14 @@
           {
             "type": "Box",
             "props": {
-              "as": "div",
               "content": [
                 {
                   "type": "Flex",
                   "props": {
-                    "as": "div",
                     "content": [
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "nav",
                           "content": [
                             {
                               "type": "Button",
@@ -3592,22 +4200,37 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-129"
+                                "id": "target-button-129",
+                                "icon": "Pinterest",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "Pinterest"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             },
                             {
@@ -3625,22 +4248,37 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-130"
+                                "id": "target-button-130",
+                                "icon": "Facebook",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "Facebook"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             },
                             {
@@ -3658,22 +4296,37 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-131"
+                                "id": "target-button-131",
+                                "icon": "Instagram",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "Instagram"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             },
                             {
@@ -3691,22 +4344,37 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-132"
+                                "id": "target-button-132",
+                                "icon": "XTwitter",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "X"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             },
                             {
@@ -3724,22 +4392,37 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-133"
+                                "id": "target-button-133",
+                                "icon": "YouTube",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "YouTube"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             },
                             {
@@ -3757,25 +4440,41 @@
                                 "action": "link",
                                 "interactionRole": "navigation-link",
                                 "openInNewTab": "data",
-                                "presetImage": "app-store",
                                 "eventName": "cta",
                                 "layout": {
                                   "display": "inline-flex",
                                   "alignItems": "center",
                                   "justifyContent": "center",
-                                  "minHeight": "24px",
-                                  "width": "fit-content",
-                                  "gap": "0.5rem"
+                                  "minHeight": "36px",
+                                  "width": "36px",
+                                  "gap": "0",
+                                  "height": "36px"
                                 },
                                 "typography": {
-                                  "color": "var(--ve-color-secondary-foreground)",
-                                  "fontSize": "12px",
+                                  "color": "#FFFFFF",
+                                  "fontSize": "0px",
                                   "fontWeight": "400"
                                 },
-                                "id": "target-button-134"
+                                "id": "target-button-134",
+                                "icon": "TikTok",
+                                "iconSize": 18,
+                                "attributes": {
+                                  "ariaLabel": "TikTok"
+                                },
+                                "spacing": {
+                                  "paddingBlockStart": "0",
+                                  "paddingInlineEnd": "0",
+                                  "paddingBlockEnd": "0",
+                                  "paddingInlineStart": "0"
+                                },
+                                "surface": {
+                                  "backgroundColor": "#444444",
+                                  "borderRadius": "50%"
+                                }
                               }
                             }
                           ],
+                          "as": "nav",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -3801,7 +4500,6 @@
                       {
                         "type": "Flex",
                         "props": {
-                          "as": "nav",
                           "content": [
                             {
                               "type": "Button",
@@ -4066,6 +4764,7 @@
                               }
                             }
                           ],
+                          "as": "nav",
                           "revealWhenHiddenInEditor": true,
                           "layout": {
                             "display": "flex",
@@ -4082,6 +4781,7 @@
                         }
                       }
                     ],
+                    "as": "div",
                     "revealWhenHiddenInEditor": true,
                     "layout": {
                       "display": "flex",
@@ -4114,6 +4814,7 @@
                   }
                 }
               ],
+              "as": "div",
               "revealWhenHiddenInEditor": true,
               "surfaceRole": "secondary",
               "backgroundContrast": "dark",
@@ -4121,10 +4822,12 @@
             }
           }
         ],
+        "as": "footer",
         "revealWhenHiddenInEditor": true,
         "surfaceRole": "page",
         "id": "target-box-107"
       }
     }
-  ]
+  ],
+  "zones": {}
 }

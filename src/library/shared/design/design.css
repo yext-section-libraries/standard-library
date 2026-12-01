@@ -1295,50 +1295,6 @@
     --sl-z1t,
     var(--sl-y1t, var(--sl-x1t, var(--sl-c1t, revert-layer)))
   );
-  background-color: var(
-    --sl-z18,
-    var(
-      --sl-y18,
-      var(
-        --sl-x18,
-        var(--sl-c18, var(--sl-theme-background-color, revert-layer))
-      )
-    )
-  );
-  background-image: var(
-    --sl-z19,
-    var(
-      --sl-y19,
-      var(
-        --sl-x19,
-        var(
-          --sl-c19,
-          var(
-            --sl-z18,
-            var(
-              --sl-y18,
-              var(
-                --sl-x18,
-                var(--sl-c18, var(--sl-theme-background-image, revert-layer))
-              )
-            )
-          )
-        )
-      )
-    )
-  );
-  background-size: var(
-    --sl-z1a,
-    var(--sl-y1a, var(--sl-x1a, var(--sl-c1a, revert-layer)))
-  );
-  background-position: var(
-    --sl-z1b,
-    var(--sl-y1b, var(--sl-x1b, var(--sl-c1b, revert-layer)))
-  );
-  background-repeat: var(
-    --sl-z1c,
-    var(--sl-y1c, var(--sl-x1c, var(--sl-c1c, revert-layer)))
-  );
   border-color: var(
     --sl-z1d,
     var(
@@ -1430,6 +1386,53 @@
   transform: var(
     --sl-z1s,
     var(--sl-y1s, var(--sl-x1s, var(--sl-c1s, revert-layer)))
+  );
+}
+.sl-atom,
+[data-puck-entry] .sl-atom[data-puck-dropzone] {
+  background-color: var(
+    --sl-z18,
+    var(
+      --sl-y18,
+      var(
+        --sl-x18,
+        var(--sl-c18, var(--sl-theme-background-color, revert-layer))
+      )
+    )
+  );
+  background-image: var(
+    --sl-z19,
+    var(
+      --sl-y19,
+      var(
+        --sl-x19,
+        var(
+          --sl-c19,
+          var(
+            --sl-z18,
+            var(
+              --sl-y18,
+              var(
+                --sl-x18,
+                var(--sl-c18, var(--sl-theme-background-image, revert-layer))
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+  background-size: var(
+    --sl-z1a,
+    var(--sl-y1a, var(--sl-x1a, var(--sl-c1a, revert-layer)))
+  );
+  background-position: var(
+    --sl-z1b,
+    var(--sl-y1b, var(--sl-x1b, var(--sl-c1b, revert-layer)))
+  );
+  background-repeat: var(
+    --sl-z1c,
+    var(--sl-y1c, var(--sl-x1c, var(--sl-c1c, revert-layer)))
   );
 }
 .sl-atom.sl-editing {
@@ -5209,14 +5212,132 @@ header.sl-atom.sl-editing {
     var(--sl-y1x, var(--sl-x1x, var(--sl-c1x, 4px)))
   );
 }
-.sl-navigation-disclosure > summary {
+.sl-disclosure-summary--no-marker {
   list-style: none;
 }
-.sl-navigation-disclosure > summary::-webkit-details-marker {
+.sl-disclosure-summary--no-marker::-webkit-details-marker {
   display: none;
 }
 .sl-navigation-disclosure > summary > svg {
   display: block;
+}
+.sl-atom.sl-disclosure-floating {
+  position: var(
+    --sl-z1m,
+    var(--sl-y1m, var(--sl-x1m, var(--sl-c1m, relative)))
+  );
+}
+.sl-disclosure-floating > .sl-disclosure-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 10;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: 100vi;
+  background: var(--ve-color-background, Canvas);
+  color: var(--ve-color-foreground, CanvasText);
+}
+.sl-disclosure-align-end > .sl-disclosure-panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.sl-disclosure-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.sl-disclosure-indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--sl-disclosure-indicator-size, 1em);
+}
+.sl-disclosure-summary-row[data-position="end"] > .sl-disclosure-indicator {
+  margin-inline-start: auto;
+}
+.sl-disclosure-indicator > .sl-disclosure-minus {
+  display: none;
+}
+details[open]
+  > summary
+  > .sl-disclosure-summary-row
+  > .sl-disclosure-indicator
+  > .sl-disclosure-plus {
+  display: none;
+}
+details[open]
+  > summary
+  > .sl-disclosure-summary-row
+  > .sl-disclosure-indicator
+  > .sl-disclosure-minus {
+  display: block;
+}
+details[open]
+  > summary
+  > .sl-disclosure-summary-row
+  > .sl-disclosure-indicator
+  > .sl-disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (width >= 1024px) {
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="desktop"] {
+    justify-content: center;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="desktop"][data-position="end"] {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--sl-disclosure-indicator-size, 1em), 1fr)
+      minmax(0, auto) minmax(var(--sl-disclosure-indicator-size, 1em), 1fr);
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="desktop"][data-position="end"]
+    > .sl-disclosure-label {
+    grid-column: 2;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="desktop"][data-position="end"]
+    > .sl-disclosure-indicator {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+@media (768px <= width < 1024px) {
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="tablet"] {
+    justify-content: center;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="tablet"][data-position="end"] {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--sl-disclosure-indicator-size, 1em), 1fr)
+      minmax(0, auto) minmax(var(--sl-disclosure-indicator-size, 1em), 1fr);
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="tablet"][data-position="end"]
+    > .sl-disclosure-label {
+    grid-column: 2;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="tablet"][data-position="end"]
+    > .sl-disclosure-indicator {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+@media (width < 768px) {
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="mobile"] {
+    justify-content: center;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="mobile"][data-position="end"] {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--sl-disclosure-indicator-size, 1em), 1fr)
+      minmax(0, auto) minmax(var(--sl-disclosure-indicator-size, 1em), 1fr);
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="mobile"][data-position="end"]
+    > .sl-disclosure-label {
+    grid-column: 2;
+  }
+  .sl-disclosure-summary-row[data-sl-disclosure-center~="mobile"][data-position="end"]
+    > .sl-disclosure-indicator {
+    grid-column: 3;
+    justify-self: end;
+  }
 }
 .sl-rich-text > .rtf-wrapper {
   font: inherit;

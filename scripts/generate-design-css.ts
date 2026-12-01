@@ -121,20 +121,33 @@ const resolvedProperty = (property: string, defaultValue: string) => {
   }
   return value;
 };
-css += `.sl-atom {\n${styledProperties
-  .map((property) => {
-    let defaultValue = themeDefaults.has(property)
-      ? `var(${themeVariable(property)}, revert-layer)`
-      : property === "min-width"
-        ? "0"
-        : "revert-layer";
-    if (property === "color")
-      defaultValue = `var(--sl-background-foreground, ${defaultValue})`;
-    if (property === "background-image")
-      defaultValue = resolvedProperty("background-color", defaultValue);
-    return `  ${property}: ${resolvedProperty(property, defaultValue)};`;
-  })
-  .join("\n")}\n}\n`;
+const styleDeclarations = (properties: string[]) =>
+  properties
+    .map((property) => {
+      let defaultValue = themeDefaults.has(property)
+        ? `var(${themeVariable(property)}, revert-layer)`
+        : property === "min-width"
+          ? "0"
+          : "revert-layer";
+      if (property === "color") {
+        defaultValue = `var(--sl-background-foreground, ${defaultValue})`;
+      }
+      if (property === "background-image") {
+        defaultValue = resolvedProperty("background-color", defaultValue);
+      }
+      return `  ${property}: ${resolvedProperty(property, defaultValue)};`;
+    })
+    .join("\n");
+const backgroundProperties = styledProperties.filter((property) =>
+  property.startsWith("background-")
+);
+css += `.sl-atom {\n${styleDeclarations(
+  styledProperties.filter((property) => !backgroundProperties.includes(property))
+)}\n}\n`;
+// Puck applies its hover fill to the slot element itself. Preserve the atom's own background.
+css += `.sl-atom, [data-puck-entry] .sl-atom[data-puck-dropzone] {\n${styleDeclarations(
+  backgroundProperties
+)}\n}\n`;
 // Puck's drag ref applies position inline. Use the same resolved position in the editor.
 css += `.sl-atom.sl-editing { position: ${resolvedProperty("position", "relative")} !important; }\n`;
 // Keep headers in the canvas flow so scrolling exposes every editable block.
@@ -360,9 +373,53 @@ ${Object.entries(focusOutlineDefaults)
   )
   .join("\n")}
 }\n`;
-css += `.sl-navigation-disclosure > summary { list-style: none; }
-.sl-navigation-disclosure > summary::-webkit-details-marker { display: none; }
-.sl-navigation-disclosure > summary > svg { display: block; }\n`;
+css += `.sl-disclosure-summary--no-marker { list-style: none; }
+.sl-disclosure-summary--no-marker::-webkit-details-marker { display: none; }
+.sl-navigation-disclosure > summary > svg { display: block; }
+.sl-atom.sl-disclosure-floating { position: ${resolvedProperty("position", "relative")}; }
+.sl-disclosure-floating > .sl-disclosure-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 10;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: 100vi;
+  background: var(--ve-color-background, Canvas);
+  color: var(--ve-color-foreground, CanvasText);
+}
+.sl-disclosure-align-end > .sl-disclosure-panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.sl-disclosure-summary-row { display: flex; align-items: center; gap: 0.5em; }
+.sl-disclosure-indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--sl-disclosure-indicator-size, 1em);
+}
+.sl-disclosure-summary-row[data-position="end"] > .sl-disclosure-indicator { margin-inline-start: auto; }
+.sl-disclosure-indicator > .sl-disclosure-minus { display: none; }
+details[open] > summary > .sl-disclosure-summary-row > .sl-disclosure-indicator > .sl-disclosure-plus { display: none; }
+details[open] > summary > .sl-disclosure-summary-row > .sl-disclosure-indicator > .sl-disclosure-minus { display: block; }
+details[open] > summary > .sl-disclosure-summary-row > .sl-disclosure-indicator > .sl-disclosure-chevron { transform: rotate(180deg); }\n`;
+// A trailing indicator centers with the label unless it is pinned to the edge.
+for (const { screen, query } of ranges) {
+  const row = `.sl-disclosure-summary-row[data-sl-disclosure-center~="${screen}"]`;
+  const edgeRow = `${row}[data-position="end"]`;
+  const side = "minmax(var(--sl-disclosure-indicator-size, 1em), 1fr)";
+  css += `@media ${query || `(width >= ${designBreakpoints.tablet}px)`} {
+    ${row} { justify-content: center; }
+    ${edgeRow} {
+      display: grid;
+      grid-template-columns:
+        ${side}
+        minmax(0, auto) ${side};
+    }
+    ${edgeRow} > .sl-disclosure-label { grid-column: 2; }
+    ${edgeRow} > .sl-disclosure-indicator { grid-column: 3; justify-self: end; }
+  }\n`;
+}
 css += `.sl-rich-text > .rtf-wrapper { font: inherit; letter-spacing: inherit; text-transform: inherit; }\n`;
 css += `.sl-rich-text :where(p, li, a, strong, em) { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }\n`;
 css += `.sl-rich-text :where(p, ul, ol) { margin-block: 0 1em; }\n.sl-rich-text > :last-child { margin-block-end: 0; }\n`;

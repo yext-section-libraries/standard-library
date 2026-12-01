@@ -15,6 +15,13 @@ import {
 } from "./StyleControls.tsx";
 import { z } from "zod";
 
+const surfaceGenerationDescriptions: Record<string, string> = {
+  backgroundColor:
+    "A CSS color such as #FFFFFF, transparent, or var(--ve-color-primary). Use surface.backgroundImage for gradients and images.",
+  backgroundImage:
+    "A CSS background image or gradient. Use a raw CSS value such as linear-gradient(90deg, #F58220 0%, #F04E98 100%) or url(...), without square brackets or utility classes.",
+};
+
 export function styleGroupField(
   group: StyleGroup,
   override = false
@@ -28,10 +35,17 @@ export function styleGroupField(
       schema: z
         .object(
           Object.fromEntries(
-            Object.keys(styleSchema[group]).map((property) => [
-              property,
-              z.string().optional(),
-            ])
+            Object.keys(styleSchema[group]).map((property) => {
+              const schema = z.string().optional();
+              const description =
+                group === "surface"
+                  ? surfaceGenerationDescriptions[property]
+                  : undefined;
+              return [
+                property,
+                description ? schema.describe(description) : schema,
+              ];
+            })
           )
         )
         .optional(),

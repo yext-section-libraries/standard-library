@@ -4,6 +4,7 @@ import type { SurfaceRole, YextComponentConfig } from "@yext/visual-editor";
 import { designFields, renderDesignFields } from "./fields.tsx";
 import { designStyle, designAttributes } from "./styles.ts";
 import { semanticTagField, type SemanticTag } from "./DesignElement.tsx";
+import { normalizeContainerTag } from "./semanticTags.ts";
 import type { DesignProps } from "./styleSchema.ts";
 import "./design.css";
 import { useScopedAttributes } from "./CollectionScope.tsx";
@@ -77,6 +78,14 @@ export function createContainer(
       ...designFields,
     },
     renderFields: renderDesignFields,
+    resolveData: (data) => {
+      const props = normalizeContainerTag(
+        data.props,
+        defaults.as ?? "div",
+        allowedTags
+      );
+      return props === data.props ? data : { ...data, props };
+    },
     inline: true,
     defaultProps: {
       as: "div",

@@ -22,6 +22,7 @@ import {
 } from "@yext/visual-editor/section-library-support";
 import { HoursTableAtom } from "../shared/sectionSupport/atoms/hoursTable.tsx";
 import { Body } from "../shared/sectionSupport/atoms/body.tsx";
+import "../shared/sectionSupport/atoms/hoursTable.style.css";
 
 /** Props for the HoursTable component. */
 export interface HoursTableProps {
@@ -141,7 +142,7 @@ const VisualEditorHoursTable: PuckComponent<HoursTableProps> = (props) => {
 
   return hours || comingSoon ? (
     <div
-      className={`flex flex-col ${styles.alignment} ${getTextColorClass(styles.textColor) ?? ""}`}
+      className={`sl-hours-table flex flex-col ${styles.alignment} ${getTextColorClass(styles.textColor) ?? ""}`}
       style={getTextColorStyle(styles.textColor)}
     >
       <EntityField

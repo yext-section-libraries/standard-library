@@ -42,6 +42,8 @@ export interface PhoneProps {
     labelColor?: ThemeColor;
     /** The color of the phone icon. */
     iconColor?: ThemeColor;
+    /** The size of the phone icon glyph in pixels. */
+    iconSize?: number;
   };
 
   /** @internal */
@@ -90,6 +92,12 @@ export const PhoneStyleFields: YextFields<PhoneProps["styles"]> = {
     type: "basicSelector",
     label: msg("fields.iconColor", "Icon Color"),
     options: "SITE_COLOR",
+  },
+  iconSize: {
+    type: "number",
+    label: msg("fields.iconSize", "Icon Size (px)"),
+    min: 1,
+    generation: { required: false },
   },
   phoneFormat: {
     label: msg("fields.phoneFormat", "Phone Format"),
@@ -160,6 +168,7 @@ const PhoneComponent = ({ data, styles, parentData }: PhoneProps) => {
         linkColor={styles.color}
         labelColor={styles.labelColor}
         iconColor={styles.iconColor}
+        iconSize={styles.iconSize}
         eventName={`phone`}
         format={styles.phoneFormat}
         label={resolveComponentData(data.label, i18n.language, streamDocument)}

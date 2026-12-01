@@ -312,6 +312,67 @@ describe("repeated editable templates", () => {
     ).toEqual(["LI", "LI", "LI"]);
   });
 
+  it("shows all collection items and edits the first card even with a saved preview index", async () => {
+    const node = recipeNode("Collection", { as: "ul" });
+    node.props.template = [
+      recipeNode("Heading", {
+        as: "h3",
+        binding: "title",
+        attributes: { htmlId: "item-title" },
+      }),
+    ];
+    let getPuck!: ReturnType<typeof useGetPuck>;
+    const Capture = () => {
+      getPuck = useGetPuck();
+      return <></>;
+    };
+    const view = render(
+      provider(
+        <Puck
+          config={config}
+          data={data([{ ...node, props: { ...node.props, previewIndex: 2 } }])}
+          overrides={{ header: Capture }}
+          iframe={{ enabled: false }}
+        />
+      )
+    );
+    const items = () =>
+      Array.from(view.container.querySelectorAll(".sl-collection-item"));
+    await waitFor(() => expect(items()).toHaveLength(3));
+    expect(items().map((item) => item.tagName)).toEqual(["LI", "LI", "LI"]);
+    expect(items().map((item) => item.textContent)).toEqual([
+      "First item",
+      "Second item",
+      "Third item",
+    ]);
+    expect(
+      items().map((item) => item.hasAttribute("data-puck-dropzone"))
+    ).toEqual([true, false, false]);
+    expect(items().map((item) => item.hasAttribute("inert"))).toEqual([
+      false,
+      true,
+      true,
+    ]);
+
+    const zone = items()[0].getAttribute("data-puck-dropzone")!;
+    const heading = getPuck().getItemBySelector({ zone, index: 0 })!;
+    act(() => {
+      getPuck().dispatch({
+        type: "replace",
+        destinationZone: zone,
+        destinationIndex: 0,
+        data: { ...heading, props: { ...heading.props, as: "h4" } },
+      });
+    });
+    await waitFor(() => {
+      expect(items().map((item) => item.querySelector("h4")?.id)).toEqual([
+        "item-title-1",
+        "item-title-2",
+        "item-title-3",
+      ]);
+    });
+  });
+
   it("keeps the default card editable when Offers has no image or link", async () => {
     await page.viewport(1440, 1000);
     let getPuck!: ReturnType<typeof useGetPuck>;
@@ -351,21 +412,21 @@ describe("repeated editable templates", () => {
     });
     fireEvent.click(view.getAllByRole("combobox")[2]);
     fireEvent.click(await view.findByRole("option", { name: "Description" }));
-    expect(
-      await view.findByText(demoDocument.c_offers[0].description)
-    ).toBeTruthy();
-    fireEvent.change(
-      view.getByRole("spinbutton", { name: "Preview item (starts at 1)" }),
-      {
-        target: { value: "2" },
-      }
-    );
-    await waitFor(() =>
-      expect(view.container.querySelector("h3")?.textContent).toBe("Team room")
-    );
-    expect(
-      await view.findByText(demoDocument.c_offers[1].description)
-    ).toBeTruthy();
+    await waitFor(() => {
+      const editableCard = view.container.querySelector(
+        ".sl-collection-item[data-puck-dropzone]"
+      );
+      const secondCard = view.container.querySelector(
+        ".sl-collection-item[inert]"
+      );
+      expect(editableCard?.textContent).toContain(
+        demoDocument.c_offers[0].description
+      );
+      expect(secondCard?.querySelector("h3")?.textContent).toBe("Team room");
+      expect(secondCard?.textContent).toContain(
+        demoDocument.c_offers[1].description
+      );
+    });
   });
 
   it.each([false, true])(
@@ -442,6 +503,190 @@ describe("repeated editable templates", () => {
     expect(
       view.getAllByRole("heading").map((element) => element.textContent)
     ).toEqual(["Morning", "Evening"]);
+  });
+
+  it("renders authored collection body copy in a Paragraph", () => {
+    const node = recipeNode("Collection");
+    node.props.items = {
+      field: "",
+      constantValueEnabled: true,
+      constantValue: [
+        {
+          body: {
+            field: "",
+            constantValue: "Copy from the collection item.",
+            constantValueEnabled: true,
+          },
+        },
+      ],
+      mappings: {},
+    };
+    node.props.template = [
+      recipeNode("Card", {}, [recipeNode("Paragraph", { binding: "body" })]),
+    ];
+    const view = render(
+      provider(<Render config={config} data={data([node])} />)
+    );
+    expect(view.getByText("Copy from the collection item.").tagName).toBe("P");
+    expect(config.components.Paragraph.fields?.binding).toMatchObject({
+      options: expect.arrayContaining([
+        expect.objectContaining({ value: "body" }),
+      ]),
+    });
+  });
+});
+
+describe("location details", () => {
+  it("allows a custom directions label and preserves the directions destination", () => {
+    const view = render(
+      provider(
+        <Render
+          config={config}
+          data={data([
+            recipeNode("GetDirections", { variant: "primary" }),
+            recipeNode("GetDirections", {
+              variant: "primary",
+              label: { defaultValue: "Plan your visit" },
+            }),
+          ])}
+        />,
+        { yextDisplayCoordinate: { latitude: 40.7, longitude: -74 } }
+      )
+    );
+    const defaultLink = view.getByRole("link", { name: /^Get Directions/ });
+    const customLink = view.getByRole("link", { name: /^Plan your visit/ });
+    expect(customLink.textContent).toContain("Plan your visit");
+    expect(defaultLink.getAttribute("href")).toContain("40.7");
+    expect(customLink.getAttribute("href")).toBe(
+      defaultLink.getAttribute("href")
+    );
+  });
+
+  it("allows a directions link to hide its caret", () => {
+    const view = render(
+      provider(
+        <div style={{ "--display-link-caret": "block" } as React.CSSProperties}>
+          <Render
+            config={config}
+            data={data([
+              recipeNode("GetDirections", { variant: "link" }),
+              recipeNode("GetDirections", {
+                variant: "link",
+                includeCaret: false,
+                label: { defaultValue: "Plan your visit" },
+              }),
+            ])}
+          />
+        </div>
+      )
+    );
+    const defaultCaret = view
+      .getByRole("link", { name: /^Get Directions/ })
+      .querySelector("svg")!;
+    const hiddenCaret = view
+      .getByRole("link", { name: /^Plan your visit/ })
+      .querySelector("svg")!;
+    expect(getComputedStyle(defaultCaret).display).toBe("block");
+    expect(getComputedStyle(hiddenCaret).display).toBe("none");
+  });
+
+  it("configures the marker and caret on the Address directions link", () => {
+    const { data: addressData } = publicComponents.Address.defaultProps;
+    const styles = { ctaVariant: "link", showGetDirectionsLink: true };
+    const view = render(
+      provider(
+        <div style={{ "--display-link-caret": "block" } as React.CSSProperties}>
+          <Render
+            config={config}
+            data={data([
+              recipeNode("Address", { data: addressData, styles }),
+              recipeNode("Address", {
+                data: addressData,
+                styles: {
+                  ...styles,
+                  includeCaret: false,
+                  showDirectionsMarker: true,
+                },
+              }),
+            ])}
+          />
+        </div>,
+        { address: demoDocument.address }
+      )
+    );
+    const [defaultLink, configuredLink] = view.getAllByRole("link", {
+      name: "Get Directions",
+    });
+    const defaultCaret = defaultLink.querySelector("svg")!;
+    const [marker, hiddenCaret] = configuredLink.querySelectorAll("svg");
+
+    expect(defaultLink.querySelectorAll("svg")).toHaveLength(1);
+    expect(getComputedStyle(defaultCaret).display).toBe("block");
+    expect(getComputedStyle(hiddenCaret).display).toBe("none");
+    expect(marker.getAttribute("aria-hidden")).toBe("true");
+    expect(marker.nextSibling?.textContent).toBe("Get Directions");
+    expect(configuredLink.getAttribute("href")).toBe(
+      defaultLink.getAttribute("href")
+    );
+  });
+
+  it("fits hours and their columns inside a narrow container", () => {
+    const view = render(
+      provider(
+        <div style={{ width: 130 }}>
+          <Render
+            config={config}
+            data={data([
+              recipeNode(
+                "HoursTable",
+                publicComponents.HoursTable.defaultProps
+              ),
+            ])}
+          />
+        </div>,
+        {
+          hours: {
+            wednesday: { openIntervals: [{ start: "09:00", end: "18:00" }] },
+          },
+        }
+      )
+    );
+    const rows = Array.from(
+      view.container.querySelectorAll<HTMLElement>(".HoursTable-row")
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.getBoundingClientRect().width).toBeLessThanOrEqual(130);
+      expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+    }
+  });
+
+  it("matches standalone and bundled icon sizes when configured", () => {
+    const view = render(
+      provider(
+        <Render
+          config={config}
+          data={data([
+            recipeNode("Icon", {
+              layout: { display: "inline-flex", width: "24px", height: "24px" },
+            }),
+            recipeNode("Phone", {
+              ...publicComponents.Phone.defaultProps,
+              styles: {
+                ...publicComponents.Phone.defaultProps.styles,
+                iconSize: 24,
+              },
+            }),
+            recipeNode("Button", { icon: "Clock", iconSize: 24 }),
+          ])}
+        />,
+        { mainPhone: "+12125550123" }
+      )
+    );
+    const iconWidths = Array.from(view.container.querySelectorAll("svg"))
+      .map((icon) => icon.getBoundingClientRect().width)
+      .filter((width) => width > 0);
+    expect(iconWidths).toEqual([24, 24, 24]);
   });
 });
 
@@ -532,6 +777,38 @@ describe("responsive styles and accessibility", () => {
     );
     expect(getComputedStyle(grid).rowGap).toBe("24px");
   });
+  it("keeps a mapped Product card grid background when Puck highlights its slot", async () => {
+    await page.viewport(1440, 900);
+    const props = structuredClone(publicComponents.ProductSection.defaultProps);
+    const wrapper = props.content[0].props.content.find(
+      (node: any) => node.type === "ProductCardsWrapper"
+    );
+    wrapper.props.attributes = { htmlId: "products-grid" };
+    wrapper.props.spacing = {
+      paddingBlockStart: "24px",
+      paddingInlineStart: "20px",
+    };
+    wrapper.props.surface = { backgroundColor: "#123456" };
+    const resolved = await resolveAllData(
+      data([{ type: "ProductSection", props }]),
+      config,
+      { streamDocument: { locale: "en" } }
+    );
+    const { container } = render(
+      provider(
+        <Puck config={config} data={resolved} iframe={{ enabled: false }} />
+      )
+    );
+    const grid = container.querySelector("#products-grid[data-puck-dropzone]")!;
+    await userEvent.unhover(grid);
+    expect(getComputedStyle(grid).backgroundColor).toBe("rgb(18, 52, 86)");
+
+    await userEvent.hover(grid, { position: { x: 8, y: 8 } });
+    await waitFor(() => {
+      expect(getComputedStyle(grid).outlineStyle).toBe("dashed");
+    });
+    expect(getComputedStyle(grid).backgroundColor).toBe("rgb(18, 52, 86)");
+  });
   it("preserves gaps and lets axis-specific and responsive values override them", async () => {
     const node = recipeNode(
       "Stack",
@@ -559,6 +836,60 @@ describe("responsive styles and accessibility", () => {
     await page.viewport(375, 900);
     expect(getComputedStyle(stack).rowGap).toBe("32px");
     expect(getComputedStyle(stack).columnGap).toBe("32px");
+  });
+
+  it("sizes static map images to the authored aspect ratio and height", async () => {
+    const map = (id: string, props = {}) =>
+      recipeNode("MapboxStaticMap", {
+        ...publicComponents.MapboxStaticMap.defaultProps,
+        attributes: { htmlId: id },
+        ...props,
+      });
+    const section = recipeNode(
+      "AboutSection",
+      {
+        layout: {
+          display: "grid",
+          gridTemplateColumns: "240px",
+          alignItems: "center",
+        },
+      },
+      [
+        map("square-map", { layout: { width: "100%", aspectRatio: "1 / 1" } }),
+        map("responsive-map", {
+          layout: { width: "100%", height: "200px" },
+          responsive: {
+            mobile: { layout: { height: "auto", aspectRatio: "4 / 1" } },
+          },
+        }),
+        map("default-map"),
+      ]
+    );
+    const { container } = render(
+      provider(<Render config={config} data={data([section])} />, {
+        _env: { YEXT_MAPBOX_API_KEY: "fixture" },
+        yextDisplayCoordinate: { latitude: 0, longitude: 0 },
+      })
+    );
+    const expectMapSize = (id: string, height: number) => {
+      const map = container.querySelector(`#${id}`)!;
+      const image = map.querySelector("picture img")!;
+      for (const element of [map, image]) {
+        const bounds = element.getBoundingClientRect();
+        expect(bounds.width, id).toBe(240);
+        expect(bounds.height, id).toBe(height);
+      }
+    };
+
+    await page.viewport(1280, 900);
+    expectMapSize("square-map", 240);
+    expectMapSize("responsive-map", 200);
+    expectMapSize("default-map", 300);
+
+    await page.viewport(375, 900);
+    expectMapSize("square-map", 240);
+    expectMapSize("responsive-map", 60);
+    expectMapSize("default-map", 300);
   });
 
   it("uses surface and interaction roles while preserving explicit responsive typography", async () => {
@@ -655,6 +986,35 @@ describe("responsive styles and accessibility", () => {
     expect(getComputedStyle(surface).backgroundImage).toBe("none");
     expect(getComputedStyle(heading).color).toBe("rgb(0, 0, 0)");
     expect(getComputedStyle(link).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("keeps a PromoSection gradient when Puck highlights its slot", async () => {
+    await page.viewport(1440, 900);
+    const node = recipeNode(
+      "PromoSection",
+      {
+        spacing: { paddingBlockStart: "24px", paddingInlineStart: "20px" },
+        surface: {
+          backgroundImage: "linear-gradient(90deg, #f58220 0%, #f04e98 100%)",
+        },
+      },
+      [recipeNode("Heading")]
+    );
+    const { container } = render(
+      provider(
+        <Puck config={config} data={data([node])} iframe={{ enabled: false }} />
+      )
+    );
+    const promo = container.querySelector("section[data-puck-dropzone]")!;
+    await userEvent.unhover(promo);
+    const gradient = getComputedStyle(promo).backgroundImage;
+    expect(gradient).toContain("linear-gradient");
+
+    await userEvent.hover(promo, { position: { x: 8, y: 8 } });
+    await waitFor(() => {
+      expect(getComputedStyle(promo).outlineStyle).toBe("dashed");
+    });
+    expect(getComputedStyle(promo).backgroundImage).toBe(gradient);
   });
 
   it("uses the responsive theme surface for inherited text and interaction colors", async () => {
@@ -1163,7 +1523,7 @@ describe("responsive styles and accessibility", () => {
     );
   });
 
-  it("produces accessible content and native keyboard disclosure controls", async () => {
+  it("produces accessible content and a native disclosure without its marker", async () => {
     const view = render(
       provider(
         <Render
@@ -1175,6 +1535,7 @@ describe("responsive styles and accessibility", () => {
             recipeNode(
               "Disclosure",
               {
+                hideMarker: true,
                 summary: {
                   field: "",
                   constantValueEnabled: true,
@@ -1191,39 +1552,250 @@ describe("responsive styles and accessibility", () => {
     expect(view.container.querySelector("a")?.getAttribute("href")).toBe("#");
     const details = view.container.querySelector("details")!;
     const summary = details.querySelector("summary")!;
+    expect(getComputedStyle(summary).listStyleType).toBe("none");
     expect(summary.hasAttribute("data-puck-overlay-portal")).toBe(false);
     expect(details.open).toBe(false);
     fireEvent.click(summary);
     expect(details.open).toBe(true);
   });
 
-  it("toggles an initially revealed disclosure through its Puck overlay portal", async () => {
-    await page.viewport(1440, 900);
-    const view = render(
-      provider(
-        <Puck
-          config={config}
-          data={data([recipeNode("Disclosure", {}, [recipeNode("Paragraph")])])}
-          iframe={{ enabled: false }}
-        />
-      )
-    );
-    const summary = await view.findByText("Your question", {
-      selector: "summary",
-    });
-    const details = summary.closest("details")!;
-    expect(details.open).toBe(true);
-    expect(summary.getAttribute("data-puck-overlay-portal")).toBe("true");
-    expect(details.hasAttribute("data-puck-overlay-portal")).toBe(false);
+  it.each([undefined, "floating-start", "floating-end"])(
+    "positions published disclosure content with placement %s",
+    (contentPlacement) => {
+      const disclosure = recipeNode(
+        "Disclosure",
+        {
+          contentPlacement,
+          layout: { width: "120px" },
+          spacing: { marginInlineStart: "120px" },
+          surface: { borderWidth: "0" },
+        },
+        [recipeNode("Button", { layout: { width: "220px" } })]
+      );
+      const view = render(
+        provider(
+          <Render
+            config={config}
+            data={data([
+              recipeNode("Box", { as: "header" }, [disclosure]),
+              recipeNode("Paragraph", { attributes: { htmlId: "below" } }),
+            ])}
+          />
+        )
+      );
+      const header = view.container.querySelector("header")!;
+      const below = view.container.querySelector("#below")!;
+      const details = view.container.querySelector("details")!;
+      const summary = details.querySelector("summary")!;
+      const link = details.querySelector("a")!;
+      const headerHeight = header.getBoundingClientRect().height;
+      const belowTop = below.getBoundingClientRect().top;
+      expect(link.checkVisibility()).toBe(false);
 
-    await act(async () => userEvent.click(summary));
-    expect(details.open).toBe(false);
-    await act(async () => {
-      summary.focus();
-      await userEvent.keyboard("{Enter}");
+      fireEvent.click(summary);
+      expect(details.open).toBe(true);
+      expect(link.checkVisibility()).toBe(true);
+      if (!contentPlacement) {
+        expect(header.getBoundingClientRect().height).toBeGreaterThan(
+          headerHeight
+        );
+        expect(below.getBoundingClientRect().top).toBeGreaterThan(belowTop);
+        return;
+      }
+
+      expect(header.getBoundingClientRect().height).toBe(headerHeight);
+      expect(below.getBoundingClientRect().top).toBe(belowTop);
+      const panel = details.querySelector(".sl-disclosure-panel")!;
+      const rect = panel.getBoundingClientRect();
+      const triggerRect = details.getBoundingClientRect();
+      expect(rect.top).toBeCloseTo(triggerRect.bottom);
+      expect(rect.width).toBeGreaterThan(triggerRect.width);
+      if (contentPlacement === "floating-end") {
+        expect(rect.right).toBeCloseTo(triggerRect.right);
+      } else {
+        expect(rect.left).toBeCloseTo(triggerRect.left);
+      }
+
+      link.focus();
+      expect(document.activeElement).toBe(link);
+      fireEvent.keyDown(link, { key: "Escape" });
+      expect(details.open).toBe(false);
+      expect(document.activeElement).toBe(summary);
+      expect(link.checkVisibility()).toBe(false);
+    }
+  );
+
+  it.each([
+    { name: "Open Account", inlinePadding: "10px", mobileAlign: "start" },
+    { name: "Sign in", inlinePadding: "7px", mobileAlign: "center" },
+  ])(
+    "centers the $name Disclosure label and chevron together",
+    async ({ name, inlinePadding, mobileAlign }) => {
+      await page.viewport(1440, 900);
+      const node = recipeNode("Flex", {}, [
+        recipeNode("Disclosure", {
+          summary: {
+            field: "",
+            constantValue: { defaultValue: name },
+            constantValueEnabled: true,
+          },
+          indicator: "chevron",
+          indicatorPosition: "after-label",
+          indicatorSize: 12,
+          contentPlacement: "floating-end",
+          layout: { minWidth: "160px" },
+          spacing: {
+            paddingBlockStart: "10px",
+            paddingBlockEnd: "10px",
+            paddingInlineStart: inlinePadding,
+            paddingInlineEnd: inlinePadding,
+          },
+          surface: { borderWidth: "1px", borderStyle: "solid" },
+          typography: { textAlign: "center", whiteSpace: "nowrap" },
+          responsive: { mobile: { typography: { textAlign: mobileAlign } } },
+        }),
+      ]);
+      const view = render(
+        provider(<Render config={config} data={data([node])} />)
+      );
+      const details = view.container.querySelector("details")!;
+      const label = details.querySelector(".sl-disclosure-label")!;
+      const chevron = details.querySelector(".sl-disclosure-chevron")!;
+      const center = (element: Element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x: x + width / 2, y: y + height / 2 };
+      };
+      const groupCenter = () =>
+        (label.getBoundingClientRect().left +
+          chevron.getBoundingClientRect().right) /
+        2;
+      expect(groupCenter()).toBeCloseTo(center(details).x, 1);
+      expect(center(label).y).toBeCloseTo(center(details).y, 1);
+      expect(center(chevron).y).toBeCloseTo(center(label).y, 1);
+      expect(chevron.getBoundingClientRect().left).toBeGreaterThan(
+        label.getBoundingClientRect().right
+      );
+      expect(chevron.getBoundingClientRect().width).toBe(12);
+
+      await page.viewport(390, 900);
+      if (mobileAlign === "center") {
+        expect(groupCenter()).toBeCloseTo(center(details).x, 1);
+      } else {
+        expect(groupCenter()).toBeLessThan(center(details).x);
+      }
+      expect(center(label).y).toBeCloseTo(center(details).y, 1);
+    }
+  );
+
+  it("keeps a far-edge chevron separate from the centered Disclosure label", () => {
+    const node = recipeNode("Disclosure", {
+      indicator: "chevron",
+      indicatorPosition: "end",
+      layout: { width: "200px" },
+      typography: { textAlign: "center" },
     });
-    expect(details.open).toBe(true);
+    const view = render(
+      provider(<Render config={config} data={data([node])} />)
+    );
+    const summary = view.container.querySelector("summary")!;
+    const label = summary.querySelector(".sl-disclosure-label")!;
+    const chevron = summary.querySelector(".sl-disclosure-chevron")!;
+    const triggerRect = summary.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    expect(labelRect.left + labelRect.width / 2).toBeCloseTo(
+      triggerRect.left + triggerRect.width / 2,
+      1
+    );
+    expect(chevron.getBoundingClientRect().right).toBeCloseTo(
+      triggerRect.right,
+      1
+    );
   });
+
+  it("rotates a published disclosure chevron when the summary opens", async () => {
+    const node = recipeNode("Disclosure", {
+      indicator: "chevron",
+      indicatorPosition: "after-label",
+      indicatorSize: 16,
+      indicatorColor: "#72569c",
+    });
+    const view = render(
+      provider(<Render config={config} data={data([node])} />)
+    );
+    const summary = view.container.querySelector("summary")!;
+    const chevron = summary.querySelector(".sl-disclosure-chevron")!;
+    expect(getComputedStyle(summary).listStyleType).toBe("none");
+    expect(getComputedStyle(chevron).width).toBe("16px");
+    expect(getComputedStyle(chevron).color).toBe("rgb(114, 86, 156)");
+    expect(getComputedStyle(chevron).transform).toBe("none");
+    fireEvent.click(chevron);
+    expect(getComputedStyle(chevron).transform).toBe(
+      "matrix(-1, 0, 0, -1, 0, 0)"
+    );
+    fireEvent.click(chevron);
+    expect(getComputedStyle(chevron).transform).toBe("none");
+  });
+
+  it.each([
+    {},
+    { initiallyOpen: true },
+    { hideMarker: true },
+    { indicator: "plus-minus", indicatorPosition: "end" },
+    { contentPlacement: "floating-start" },
+  ])(
+    "toggles a disclosure through its Puck overlay portal with props %j",
+    async (props) => {
+      await page.viewport(1440, 900);
+      const view = render(
+        provider(
+          <Puck
+            config={config}
+            data={data([
+              recipeNode("Disclosure", props, [recipeNode("Paragraph")]),
+            ])}
+            iframe={{ enabled: false }}
+          />
+        )
+      );
+      const label = await view.findByText("Your question");
+      const summary = label.closest("summary")!;
+      const details = summary.closest("details")!;
+      const initiallyOpen = props.initiallyOpen ?? false;
+      const plus = summary.querySelector(".sl-disclosure-plus");
+      const minus = summary.querySelector(".sl-disclosure-minus");
+      expect(getComputedStyle(summary).listStyleType === "none").toBe(
+        Boolean(props.hideMarker || props.indicator)
+      );
+      expect(details.open).toBe(initiallyOpen);
+      expect(summary.getAttribute("data-puck-overlay-portal")).toBe("true");
+      expect(details.hasAttribute("data-puck-overlay-portal")).toBe(false);
+
+      if (plus && minus) {
+        expect(getComputedStyle(minus).display).toBe("none");
+        expect(plus.getBoundingClientRect().right).toBeCloseTo(
+          summary.getBoundingClientRect().right
+        );
+      }
+      await act(async () => userEvent.click(plus ?? summary));
+      expect(details.open).toBe(!initiallyOpen);
+      if (props.contentPlacement) {
+        const panel = details.querySelector(".sl-disclosure-panel")!;
+        expect(getComputedStyle(panel).position).toBe("absolute");
+        expect(panel.getBoundingClientRect().top).toBeGreaterThan(
+          summary.getBoundingClientRect().bottom
+        );
+      }
+      if (plus && minus) {
+        expect(getComputedStyle(plus).display).toBe("none");
+        expect(getComputedStyle(minus).display).toBe("block");
+      }
+      await act(async () => {
+        summary.focus();
+        await userEvent.keyboard("{Enter}");
+      });
+      expect(details.open).toBe(initiallyOpen);
+    }
+  );
 
   it("applies typography overrides to Yext blocks at the selected breakpoint", async () => {
     const node = {

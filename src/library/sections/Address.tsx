@@ -1,6 +1,7 @@
 import { withDesign } from "../shared/design/withDesign.tsx";
 import { gridAtomPermissions } from "../shared/gridAtomPermissions.ts";
 import { useTranslation } from "react-i18next";
+import { MapPin } from "lucide-react";
 import {
   ComponentData,
   DefaultComponentProps,
@@ -60,6 +61,12 @@ export interface AddressProps {
     /** The variant of the get directions button */
     ctaVariant: CTAVariant;
 
+    /** Whether the Get Directions link can show its theme caret. */
+    includeCaret?: boolean;
+
+    /** Whether to show a map marker before the Get Directions label. */
+    showDirectionsMarker?: boolean;
+
     color?: ThemeColor;
 
     /** The color of the address text. */
@@ -118,6 +125,27 @@ export const AddressStyleFields: YextFields<AddressProps["styles"]> = {
     type: "radio",
     options: ThemeOptions.CTA_VARIANT,
   },
+  includeCaret: {
+    label: msg("theme.includeCaret", "Include Caret"),
+    type: "radio",
+    options: [
+      { label: msg("fields.options.yes", "Yes"), value: true },
+      { label: msg("fields.options.no", "No"), value: false },
+    ],
+    generation: {
+      required: false,
+      instructions: "Set to false to hide the Get Directions link caret.",
+    },
+  },
+  showDirectionsMarker: {
+    label: msg("fields.showIcon", "Show Icon"),
+    type: "radio",
+    options: ThemeOptions.SHOW_HIDE,
+    generation: {
+      required: false,
+      instructions: "Shows a map marker icon before the Get Directions label.",
+    },
+  },
   color: {
     generation: {
       required: false,
@@ -160,6 +188,7 @@ const AddressComponent: PuckComponent<AddressProps> = (props) => {
   const { data, styles, puck, parentData } = props;
   const { t, i18n } = useTranslation();
   const streamDocument = useDocument();
+  const directionsLabel = t("getDirections", "Get Directions");
 
   const resolvedColor = styles.color;
   const address =
@@ -221,11 +250,26 @@ const AddressComponent: PuckComponent<AddressProps> = (props) => {
             ctaType="getDirections"
             eventName={`getDirections`}
             link={useAddressLink ? addressLink : listingsLink}
-            label={t("getDirections", "Get Directions")}
+            label={
+              styles.showDirectionsMarker ? (
+                <span className="inline-flex items-center gap-2">
+                  <MapPin
+                    size="1em"
+                    className="shrink-0"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                  {directionsLabel}
+                </span>
+              ) : (
+                directionsLabel
+              )
+            }
             linkType="DRIVING_DIRECTIONS"
             normalizeLink={false}
             target="_blank"
             variant={styles.ctaVariant}
+            alwaysHideCaret={styles.includeCaret === false}
             color={resolvedColor}
             textColor={styles.ctaTextColor}
           />
@@ -252,6 +296,16 @@ export const resolveAddressFields = (
     showGetDirectionsLink
   );
   const ctaVariant = data.props.styles.ctaVariant;
+  updatedFields = setDeep(
+    updatedFields,
+    "styles.objectFields.includeCaret.visible",
+    showGetDirectionsLink && ctaVariant === "link"
+  );
+  updatedFields = setDeep(
+    updatedFields,
+    "styles.objectFields.showDirectionsMarker.visible",
+    showGetDirectionsLink
+  );
   const showColor = isCtaVariantWithColor(ctaVariant);
   updatedFields = setDeep(
     updatedFields,
@@ -289,6 +343,8 @@ const AddressBase: YextComponentConfig<AddressProps> = {
       showCountry: false,
       showGetDirectionsLink: true,
       ctaVariant: "link",
+      includeCaret: true,
+      showDirectionsMarker: false,
     },
   },
   resolveFields: resolveAddressFields,

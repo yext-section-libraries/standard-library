@@ -23,6 +23,7 @@ export type PhoneAtomProps = {
   linkColor?: ThemeColor;
   labelColor?: ThemeColor;
   iconColor?: ThemeColor;
+  iconSize?: number;
   onClick?: () => void;
 };
 
@@ -48,7 +49,10 @@ export const PhoneAtom = (props: PhoneAtomProps) => {
           color={props.iconColor}
           className="h-10 w-10 flex justify-center rounded-full items-center"
         >
-          <FaPhone className="w-4 h-4" />
+          <FaPhone
+            className={props.iconSize ? "shrink-0" : "w-4 h-4"}
+            size={props.iconSize}
+          />
         </Background>
       )}
       {props.label && (

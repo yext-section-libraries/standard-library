@@ -3,42 +3,14 @@ import { designStyle, designAttributes } from "./styles.ts";
 import type { DesignProps } from "./styleSchema.ts";
 import "./design.css";
 import { useScopedAttributes } from "./CollectionScope.tsx";
+import { semanticTags } from "./semanticTags.ts";
 
-export type SemanticTag =
-  | "div"
-  | "section"
-  | "article"
-  | "aside"
-  | "nav"
-  | "header"
-  | "footer"
-  | "address"
-  | "ul"
-  | "ol"
-  | "li"
-  | "figure"
-  | "figcaption"
-  | "blockquote";
+export type { SemanticTag } from "./semanticTags.ts";
 
 export const semanticTagField = {
   type: "select" as const,
   label: "HTML element",
-  options: [
-    "div",
-    "section",
-    "article",
-    "aside",
-    "nav",
-    "header",
-    "footer",
-    "address",
-    "ul",
-    "ol",
-    "li",
-    "figure",
-    "figcaption",
-    "blockquote",
-  ].map((value) => ({ label: value, value })),
+  options: semanticTags.map((value) => ({ label: value, value })),
 };
 
 export function DesignElement({

@@ -1,5 +1,13 @@
 import * as React from "react";
-import type { Slot } from "@puckeditor/core";
+import {
+  createUsePuck,
+  Render,
+  type Config,
+  type Content,
+  type Metadata,
+  type Slot,
+  type SlotComponent,
+} from "@puckeditor/core";
 import {
   createItemSource,
   useDocument,
@@ -9,6 +17,8 @@ import {
   type YextComponentConfig,
   type YextEntityField,
 } from "@yext/visual-editor";
+import { createYextFieldTransforms } from "@yext/visual-editor/section-library-support";
+import { useTranslation } from "react-i18next";
 import type { ImageWrapperProps } from "../../sections/ImageWrapper.tsx";
 import { CollectionScope } from "./CollectionScope.tsx";
 import { designFields, renderDesignFields } from "./fields.tsx";
@@ -79,9 +89,97 @@ export const collectionSource = createItemSource<Item>({
 export type CollectionProps = DesignProps & {
   items: typeof collectionSource.value;
   template: Slot;
-  previewIndex: number;
   as: "div" | "ul" | "ol";
 };
+
+type CollectionItemsProps = {
+  records: Record<string, unknown>[];
+  itemTag: "div" | "li";
+  template: SlotComponent;
+};
+
+const usePuck = createUsePuck();
+
+function CollectionItems({
+  records,
+  itemTag,
+  template,
+  renderPreview,
+}: CollectionItemsProps & {
+  renderPreview?: () => React.ReactNode;
+}) {
+  return records.map((item, index) => (
+    <CollectionScope.Provider key={index} value={{ item, index }}>
+      {renderPreview && index > 0
+        ? renderPreview()
+        : template({
+            as: itemTag,
+            className: "sl-collection-item",
+            disallow: structuralComponents,
+          })}
+    </CollectionScope.Provider>
+  ));
+}
+
+function EditingCollectionItems({
+  id,
+  metadata,
+  itemTag,
+  ...props
+}: CollectionItemsProps & {
+  id: string;
+  metadata: Metadata;
+}) {
+  const components = usePuck((state) => state.config.components);
+  const template = usePuck((state): Content | undefined =>
+    state.getSelectorForId(id)
+      ? state.getItemById(id)?.props.template
+      : undefined
+  );
+  // Mount one editable slot and render the current template for the other records.
+  const previewConfig = React.useMemo<
+    Config<{ root: { template: Slot } }>
+  >(() => {
+    const slotProps = {
+      as: itemTag,
+      className: "sl-collection-item",
+      inert: "",
+    };
+    return {
+      components,
+      root: {
+        fields: { template: { type: "slot" } },
+        render: ({ template }) => <>{template(slotProps)}</>,
+      },
+    };
+  }, [components, itemTag]);
+  const document = useDocument();
+  const { i18n } = useTranslation();
+  const fieldTransforms = React.useMemo(
+    () => createYextFieldTransforms(document, i18n.language),
+    [document, i18n.language]
+  );
+  const previewData = {
+    root: { props: { template: template ?? [] } },
+    content: [],
+  };
+  const records = props.records.length ? props.records : [{}];
+  return (
+    <CollectionItems
+      {...props}
+      itemTag={itemTag}
+      records={records}
+      renderPreview={() => (
+        <Render
+          config={previewConfig}
+          data={previewData}
+          metadata={metadata}
+          fieldTransforms={fieldTransforms}
+        />
+      )}
+    />
+  );
+}
 
 export const collectionConfig: YextComponentConfig<CollectionProps> = {
   label: "Collection",
@@ -89,11 +187,6 @@ export const collectionConfig: YextComponentConfig<CollectionProps> = {
   fields: {
     items: collectionSource.field,
     template: { type: "slot", visible: false, disallow: structuralComponents },
-    previewIndex: {
-      type: "number",
-      label: "Preview item (starts at 1)",
-      min: 1,
-    },
     as: {
       type: "select",
       label: "Collection HTML element",
@@ -110,11 +203,9 @@ export const collectionConfig: YextComponentConfig<CollectionProps> = {
       fields: {
         templateInstructions: (
           <p style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Choose a list in Items, then map its fields below. Design the single
-            card on the canvas; its content, layout, and styling repeat for
-            every item. Its children use Collection item fields as their content
-            sources. Preview item changes the record shown here. The page
-            preview shows the whole collection.
+            Choose a list in Items, then map its fields below. Use Collection
+            item fields as content sources in the template. Edit the first card
+            to update the template shared by every card.
           </p>
         ),
         ...fields,
@@ -122,7 +213,6 @@ export const collectionConfig: YextComponentConfig<CollectionProps> = {
     }),
   defaultProps: {
     items: collectionSource.defaultValue,
-    previewIndex: 1,
     as: "div",
     layout: {
       display: "grid",
@@ -168,22 +258,16 @@ export const collectionConfig: YextComponentConfig<CollectionProps> = {
   render: function Collection({
     items,
     template: Template,
-    previewIndex,
     as,
     puck,
+    id,
     ...design
   }) {
     const document = useDocument();
     const records = collectionSource.resolveItems(items, document);
-    const selectedIndex = Math.max(
-      0,
-      Math.min(records.length - 1, (previewIndex || 1) - 1)
-    );
-    const visibleRecords = puck.isEditing
-      ? [records[selectedIndex] ?? {}]
-      : records;
-    if (!visibleRecords.length) return <></>;
+    if (!puck.isEditing && !records.length) return <></>;
     const Tag = as === "ul" || as === "ol" ? as : "div";
+    const itemTag = Tag === "div" ? "div" : "li";
     return (
       <Tag
         ref={puck.dragRef}
@@ -192,18 +276,21 @@ export const collectionConfig: YextComponentConfig<CollectionProps> = {
         {...designAttributes(design.attributes)}
         style={designStyle(design, puck.isEditing)}
       >
-        {visibleRecords.map((item, index) => (
-          <CollectionScope.Provider
-            key={index}
-            value={{ item, index: puck.isEditing ? selectedIndex : index }}
-          >
-            {Template({
-              as: Tag === "div" ? "div" : "li",
-              className: "sl-collection-item",
-              disallow: structuralComponents,
-            })}
-          </CollectionScope.Provider>
-        ))}
+        {puck.isEditing ? (
+          <EditingCollectionItems
+            id={id}
+            metadata={puck.metadata}
+            records={records}
+            itemTag={itemTag}
+            template={Template}
+          />
+        ) : (
+          <CollectionItems
+            records={records}
+            itemTag={itemTag}
+            template={Template}
+          />
+        )}
       </Tag>
     );
   },
