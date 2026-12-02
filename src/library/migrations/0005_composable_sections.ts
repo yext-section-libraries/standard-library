@@ -3,13 +3,21 @@ import { compositionData } from "../shared/design/compositionData.ts";
 
 const updateSection = (name: string) => ({
   action: "updated" as const,
-  propTransformation: (props: { id: string } & Record<string, any>) =>
-    props.content !== undefined
-      ? props
-      : {
-          id: props.id,
-          ...compositionData(name, props, true),
-        },
+  propTransformation: (props: { id: string } & Record<string, any>) => {
+    // Puck can create an empty content slot when walking a legacy section.
+    const hasLegacyProps =
+      "slots" in props || "styles" in props || "data" in props;
+    if (
+      props.content !== undefined &&
+      (props.content?.length !== 0 || !hasLegacyProps)
+    ) {
+      return props;
+    }
+    return {
+      id: props.id,
+      ...compositionData(name, props, true),
+    };
+  },
 });
 
 /** Keep authored content and mappings while replacing fixed layout slots with editable atoms. */

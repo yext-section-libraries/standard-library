@@ -30,6 +30,8 @@ import {
 import { Render, Config, resolveAllData } from "@puckeditor/core";
 import { page } from "@vitest/browser/context";
 import { getUserLocation } from "@yext/search-ui-react";
+import type { LocatorProps } from "../library/shared/sectionSupport/locator/Locator.tsx";
+import { pt, YextAutoField } from "@yext/visual-editor/section-library-support";
 
 vi.mock("@yext/search-ui-react", async () => {
   const actual = await vi.importActual<typeof import("@yext/search-ui-react")>(
@@ -249,7 +251,19 @@ const createLocatorVerticalSearchResponse = (results: any[]) => ({
   },
 });
 
-const createLocatorFilterSearchResponse = () => ({
+const DEFAULT_LOCATION_FILTER = {
+  "builtin.location": {
+    $near: {
+      lat: 38.895546,
+      lng: -77.069915,
+      radius: 40233,
+    },
+  },
+};
+
+const createLocatorFilterSearchResponse = (
+  filter: Record<string, unknown>
+) => ({
   meta: {
     uuid: "locator-filter-fixture-uuid",
     errors: [],
@@ -265,15 +279,7 @@ const createLocatorFilterSearchResponse = () => ({
             value: "Arlington, VA",
             key: "arlington-va",
             matchedSubstrings: [],
-            filter: {
-              "builtin.location": {
-                $near: {
-                  lat: 38.895546,
-                  lng: -77.069915,
-                  radius: 40233,
-                },
-              },
-            },
+            filter,
           },
         ],
       },
@@ -286,7 +292,10 @@ const getLocatorFixtureResults = (document: Record<string, any>) =>
     ? MULTI_PAGESET_LOCATOR_RESULTS
     : DEFAULT_LOCATOR_RESULTS;
 
-const createLocatorFetchMock = (document: Record<string, any>) => {
+const createLocatorFetchMock = (
+  document: Record<string, any>,
+  locationFilter: Record<string, unknown> = DEFAULT_LOCATION_FILTER
+) => {
   const results = getLocatorFixtureResults(document);
 
   return vi.fn(async (input: string | URL | Request) => {
@@ -319,9 +328,12 @@ const createLocatorFetchMock = (document: Record<string, any>) => {
     }
 
     if (url.includes("/search/filtersearch")) {
-      return new Response(JSON.stringify(createLocatorFilterSearchResponse()), {
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify(createLocatorFilterSearchResponse(locationFilter)),
+        {
+          status: 200,
+        }
+      );
     }
 
     throw new Error(`Unexpected fetch in Locator test: ${url}`);
@@ -1336,6 +1348,537 @@ describe("Locator", async () => {
     },
   };
 
+  const getLastLocationFilter = (
+    fetchMock: ReturnType<typeof createLocatorFetchMock>
+  ) => {
+    const query = fetchMock.mock.calls
+      .map(([input]) => new URL(String(input)))
+      .filter((url) => url.pathname.includes("/search/vertical/query"))
+      .at(-1);
+    if (!query) return;
+    const filters = JSON.parse(query.searchParams.get("filters") || "{}");
+    return filters.$and
+      ? filters.$and.find((filter: Record<string, unknown>) =>
+          Object.keys(filter).some(
+            (key) => key.startsWith("builtin.") || key === "address.countryCode"
+          )
+        )
+      : filters;
+  };
+
+  const renderLocator = async (
+    props: Partial<LocatorProps>,
+    document = tests[1].document
+  ) => {
+    const fixture = tests[1];
+    let data = migrate(
+      puckConfig,
+      {
+        root: { props: { version: fixture.version } },
+        content: [{ type: "Locator", props: { ...fixture.props, ...props } }],
+      },
+      document,
+      migrationRegistry,
+      sectionLibraryMigrationRegistry
+    );
+    data = await resolveAllData(data, puckConfig, { streamDocument: document });
+    return reactRender(
+      <VisualEditorProvider templateProps={{ document }}>
+        <Render config={puckConfig} data={data} />
+      </VisualEditorProvider>
+    );
+  };
+
+  describe("default search radius", () => {
+    const renderRadiusEditor = (
+      initialRadius: LocatorProps["defaultSearchRadius"],
+      locale = "en"
+    ) => {
+      const onChange = vi.fn();
+      const RadiusEditor = () => {
+        const [radius, setRadius] =
+          React.useState<LocatorProps["defaultSearchRadius"]>(initialRadius);
+        return (
+          <YextAutoField
+            field={LocatorComponent.fields!.defaultSearchRadius}
+            value={radius}
+            onChange={(nextRadius) => {
+              setRadius(nextRadius);
+              onChange(nextRadius);
+            }}
+          />
+        );
+      };
+      reactRender(
+        <VisualEditorProvider templateProps={{ document: { locale } }}>
+          <RadiusEditor />
+        </VisualEditorProvider>
+      );
+      return onChange;
+    };
+
+    const selectRadiusMode = (mode: "Automatic" | "Custom") => {
+      fireEvent.click(screen.getAllByRole("combobox")[0]);
+      fireEvent.click(screen.getByText(mode));
+    };
+
+    it.each([
+      { locale: "en", unit: "mile" },
+      { locale: "en-GB", unit: "mile" },
+      { locale: "fr", unit: "kilometer" },
+      { locale: "de", unit: "kilometer" },
+    ])(
+      "initializes Custom using the $locale page locale",
+      ({ locale, unit }) => {
+        const onChange = renderRadiusEditor(undefined, locale);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+
+        selectRadiusMode("Custom");
+
+        expect(onChange).toHaveBeenLastCalledWith({ value: 25, unit });
+        expect(screen.getByRole("spinbutton")).toHaveValue(25);
+      }
+    );
+
+    it.each([
+      { value: 50, unit: "kilometer" as const, editedValue: 42 },
+      { value: 5, unit: "mile" as const, editedValue: 84 },
+      { value: 0, unit: "kilometer" as const, editedValue: 0 },
+    ])(
+      "restores the edited custom radius after switching from $value $unit to Automatic and back",
+      ({ value, unit, editedValue }) => {
+        const onChange = renderRadiusEditor({ value, unit });
+        fireEvent.change(screen.getByRole("spinbutton"), {
+          target: { value: String(editedValue) },
+        });
+        const editedUnit = unit === "mile" ? "kilometer" : "mile";
+        fireEvent.click(screen.getAllByRole("combobox")[1]);
+        fireEvent.click(screen.getByText(pt(editedUnit, { count: 2 })));
+
+        for (let toggle = 0; toggle < 2; toggle++) {
+          selectRadiusMode("Automatic");
+          expect(onChange).toHaveBeenLastCalledWith(undefined);
+          expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+
+          selectRadiusMode("Custom");
+          expect(onChange).toHaveBeenLastCalledWith({
+            value: editedValue,
+            unit: editedUnit,
+          });
+          expect(screen.getByRole("spinbutton")).toHaveValue(editedValue);
+        }
+      }
+    );
+
+    it.each([
+      { value: 5, unit: "mile" as const },
+      { value: 50, unit: "kilometer" as const },
+    ])(
+      "uses zero when clearing and allows replacing a custom radius in $unit",
+      (initialRadius) => {
+        const onChange = renderRadiusEditor(initialRadius);
+
+        const input = screen.getByRole("spinbutton");
+        expect(input).toHaveValue(initialRadius.value);
+        fireEvent.change(input, { target: { value: "" } });
+        expect(input).toHaveValue(0);
+        expect(onChange).toHaveBeenLastCalledWith({
+          value: 0,
+          unit: initialRadius.unit,
+        });
+        fireEvent.blur(input);
+        expect(input).toHaveValue(0);
+        fireEvent.change(input, { target: { value: "42" } });
+        expect(input).toHaveValue(42);
+        expect(onChange).toHaveBeenLastCalledWith({
+          value: 42,
+          unit: initialRadius.unit,
+        });
+        expect(input).toHaveAttribute("min", "0");
+        expect(input).toHaveAttribute("step", "1");
+      }
+    );
+
+    const cases: {
+      name: string;
+      query: string;
+      radius?: LocatorProps["defaultSearchRadius"];
+      expectedRadius: number;
+    }[] = [
+      {
+        name: "keeps the API radius when unset",
+        query: "?q=Arlington",
+        expectedRadius: 40233,
+      },
+      {
+        name: "overrides named URL searches in miles",
+        query: "?q=Arlington",
+        radius: { value: 50, unit: "mile" },
+        expectedRadius: 80467.2,
+      },
+      {
+        name: "overrides legacy initialLocation searches",
+        query: "?initialLocation=Arlington",
+        radius: { value: 60, unit: "kilometer" },
+        expectedRadius: 60000,
+      },
+      {
+        name: "uses the configured initial coordinate radius",
+        query: "",
+        radius: { value: 50, unit: "mile" },
+        expectedRadius: 80467.2,
+      },
+      {
+        name: "converts kilometers independently of locale",
+        query: "?q=Arlington",
+        radius: { value: 50, unit: "kilometer" },
+        expectedRadius: 50000,
+      },
+      {
+        name: "preserves an explicit URL radius",
+        query: "?q=38.895546,-77.069915,9000",
+        radius: { value: 50, unit: "mile" },
+        expectedRadius: 9000,
+      },
+      {
+        name: "keeps the automatic initial radius",
+        query: "",
+        expectedRadius: 40233.6,
+      },
+      {
+        name: "uses automatic radius when the field is cleared",
+        query: "?q=Arlington",
+        radius: { unit: "mile" },
+        expectedRadius: 40233,
+      },
+      {
+        name: "uses the API radius for a cleared numeric value",
+        query: "?q=Arlington",
+        radius: { value: 0, unit: "mile" },
+        expectedRadius: 40233,
+      },
+      {
+        name: "uses the automatic initial radius for a cleared numeric value",
+        query: "",
+        radius: { value: 0, unit: "kilometer" },
+        expectedRadius: 40233.6,
+      },
+    ];
+
+    it.each(cases)("$name", async ({ query, radius, expectedRadius }) => {
+      const originalUrl = window.location.href;
+      const startingUrl = new URL(originalUrl);
+      startingUrl.search = query;
+      window.history.replaceState(window.history.state, "", startingUrl);
+      const fetchMock = createLocatorFetchMock(tests[1].document);
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        await renderLocator({ defaultSearchRadius: radius });
+        await waitFor(() =>
+          expect(
+            getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near.radius
+          ).toBeCloseTo(expectedRadius)
+        );
+      } finally {
+        window.history.replaceState(window.history.state, "", originalUrl);
+      }
+    });
+
+    it.each<{
+      radius?: LocatorProps["defaultSearchRadius"];
+      locale: string;
+      accuracy: number;
+      expectedRadius: number;
+    }>([
+      {
+        radius: { value: 50, unit: "kilometer" },
+        locale: "en",
+        accuracy: 10,
+        expectedRadius: 50000,
+      },
+      {
+        radius: { value: 50, unit: "kilometer" },
+        locale: "en",
+        accuracy: 100000,
+        expectedRadius: 100000,
+      },
+      {
+        radius: { value: 50, unit: "mile" },
+        locale: "en",
+        accuracy: 100000,
+        expectedRadius: 100000,
+      },
+      { locale: "en", accuracy: 100000, expectedRadius: 100000 },
+      { locale: "fr", accuracy: 10, expectedRadius: 25000 },
+      { locale: "fr", accuracy: 100000, expectedRadius: 100000 },
+    ])(
+      "respects initial geolocation accuracy $accuracy with radius $radius in $locale and restores it after clearing filters",
+      async ({ radius, locale, accuracy, expectedRadius }) => {
+        const originalUrl = window.location.href;
+        const startingUrl = new URL(originalUrl);
+        startingUrl.search = "";
+        window.history.replaceState(window.history.state, "", startingUrl);
+        const document = { ...tests[1].document, locale };
+        const fetchMock = createLocatorFetchMock(document);
+        vi.stubGlobal("fetch", fetchMock);
+        vi.mocked(getUserLocation).mockResolvedValue({
+          coords: { latitude: 38.895546, longitude: -77.069915, accuracy },
+        } as GeolocationPosition);
+        const expectRadius = async (expected: number) =>
+          waitFor(() =>
+            expect(
+              getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near
+                .radius
+            ).toBeCloseTo(expected)
+          );
+        try {
+          await renderLocator(
+            {
+              defaultSearchRadius: radius,
+              filters: { openNowButton: false, showDistanceOptions: true },
+            },
+            document
+          );
+          await expectRadius(expectedRadius);
+          await act(async () =>
+            screen
+              .getByRole("button", {
+                name: locale === "en" ? "Filter" : "Filtre",
+              })
+              .click()
+          );
+          await act(async () =>
+            screen
+              .getByRole("button", {
+                name:
+                  locale === "en"
+                    ? "Select distance less than 5 miles"
+                    : "Sélectionnez une distance inférieure à 5 kilomètres",
+              })
+              .click()
+          );
+          await expectRadius(locale === "en" ? 8046.72 : 5000);
+          await act(async () =>
+            screen
+              .getByRole("button", {
+                name: locale === "en" ? "Clear All" : "Tout effacer",
+              })
+              .click()
+          );
+          await expectRadius(expectedRadius);
+        } finally {
+          vi.mocked(getUserLocation).mockRejectedValue(
+            new Error("Locator screenshot tests use fixture search data.")
+          );
+          window.history.replaceState(window.history.state, "", originalUrl);
+        }
+      }
+    );
+
+    it.each([
+      { name: "region", filter: { "builtin.region": { $eq: "VA" } } },
+      { name: "country", filter: { "address.countryCode": { $eq: "US" } } },
+    ])("preserves $name boundary filters", async ({ filter }) => {
+      const originalUrl = window.location.href;
+      const startingUrl = new URL(originalUrl);
+      startingUrl.search = "?q=Arlington";
+      window.history.replaceState(window.history.state, "", startingUrl);
+      const fetchMock = createLocatorFetchMock(tests[1].document, filter);
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        await renderLocator({
+          defaultSearchRadius: { value: 50, unit: "mile" },
+        });
+        await waitFor(() =>
+          expect(getLastLocationFilter(fetchMock)).toEqual(filter)
+        );
+        const input = screen.getByRole("combobox", { name: "Find a Location" });
+        fireEvent.change(input, { target: { value: "Arlington" } });
+        const suggestion = await screen.findByRole("option", {
+          name: /Arlington, VA/,
+        });
+        const callsBefore = fetchMock.mock.calls.length;
+        await act(async () => suggestion.click());
+        await waitFor(() =>
+          expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore)
+        );
+        expect(getLastLocationFilter(fetchMock)).toEqual(filter);
+      } finally {
+        window.history.replaceState(window.history.state, "", originalUrl);
+      }
+    });
+
+    it("applies the radius to suggestions and restores it after distance overrides", async () => {
+      const fetchMock = createLocatorFetchMock(tests[1].document);
+      vi.stubGlobal("fetch", fetchMock);
+      const originalUrl = window.location.href;
+      try {
+        await renderLocator({
+          defaultSearchRadius: { value: 50, unit: "mile" },
+          filters: { openNowButton: false, showDistanceOptions: true },
+        });
+        const expectRadius = async (radius: number) =>
+          waitFor(() =>
+            expect(
+              getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near
+                .radius
+            ).toBeCloseTo(radius)
+          );
+        await expectRadius(80467.2);
+        const input = screen.getByRole("combobox", { name: "Find a Location" });
+        fireEvent.change(input, { target: { value: "Arlington" } });
+        const suggestion = await screen.findByRole("option", {
+          name: /Arlington, VA/,
+        });
+        await act(async () => suggestion.click());
+        await expectRadius(80467.2);
+        await act(async () =>
+          screen.getByRole("button", { name: "Filter" }).click()
+        );
+        const distance = screen.getByRole("button", {
+          name: "Select distance less than 5 miles",
+        });
+        await act(async () => distance.click());
+        await expectRadius(8046.72);
+        await act(async () => distance.click());
+        await expectRadius(80467.2);
+        await act(async () => distance.click());
+        await expectRadius(8046.72);
+        await act(async () =>
+          screen.getByRole("button", { name: "Clear All" }).click()
+        );
+        await expectRadius(80467.2);
+      } finally {
+        window.history.replaceState(window.history.state, "", originalUrl);
+      }
+    });
+  });
+
+  it.each<LocatorProps["defaultSearchRadius"]>([
+    undefined,
+    { value: 50, unit: "mile" },
+  ])(
+    "applies the configured unit and updates an active distance filter when switched with radius %j",
+    async (defaultSearchRadius): Promise<void> => {
+      const originalUrl = window.location.href;
+      const fixture = tests[4];
+      let data = migrate(
+        puckConfig,
+        {
+          root: { props: { version: fixture.version } },
+          content: [
+            {
+              type: "Locator",
+              props: {
+                ...fixture.props,
+                defaultDistanceUnit: "kilometer",
+                defaultSearchRadius,
+                showDistanceUnitToggle: true,
+              },
+            },
+          ],
+        },
+        fixture.document,
+        migrationRegistry,
+        sectionLibraryMigrationRegistry
+      );
+      data = await resolveAllData(data, puckConfig, {
+        streamDocument: fixture.document,
+      });
+      const fetchMock = createLocatorFetchMock(fixture.document);
+      vi.stubGlobal("fetch", fetchMock);
+
+      const { unmount } = reactRender(
+        <VisualEditorProvider templateProps={{ document: fixture.document }}>
+          <Render config={puckConfig} data={data} />
+        </VisualEditorProvider>
+      );
+
+      try {
+        await screen.findByRole("heading", { name: "Galaxy Grill" });
+        const kilometersButton = screen.getByRole("button", {
+          name: "kilometers",
+        });
+        const milesButton = screen.getByRole("button", { name: "miles" });
+        expect(kilometersButton).toHaveAttribute("aria-pressed", "true");
+        expect(
+          screen.getAllByText(/\d(?:[.,]\d+)? km\b/).length
+        ).toBeGreaterThan(0);
+
+        fireEvent.change(
+          screen.getByRole("combobox", { name: "Find a Location" }),
+          {
+            target: { value: "Arlington" },
+          }
+        );
+        const suggestion = await screen.findByRole("option", {
+          name: /Arlington, VA/,
+        });
+        await act(async () => suggestion.click());
+        await waitFor(() =>
+          expect(
+            getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near.radius
+          ).toBe(defaultSearchRadius ? 80467.2 : 40233)
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: /select distance less than 5 kilometers/i,
+          })
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+        const searchQueries = () =>
+          fetchMock.mock.calls
+            .map(([input]) => decodeURIComponent(String(input)))
+            .filter((url) => url.includes("/search/vertical/query"));
+        await waitFor(() =>
+          expect(searchQueries().at(-1)).toContain('"radius":5000')
+        );
+        for (const { button, radius, label, unit } of [
+          {
+            button: milesButton,
+            radius: 8046.72,
+            label: "< 5 miles",
+            unit: "mi",
+          },
+          {
+            button: kilometersButton,
+            radius: 5000,
+            label: "< 5 kilometers",
+            unit: "km",
+          },
+        ]) {
+          const callsBeforeSwitch = fetchMock.mock.calls.length;
+          await act(async (): Promise<void> => button.click());
+          expect(button).toHaveAttribute("aria-pressed", "true");
+          expect(
+            screen.getAllByText(new RegExp(`\\d(?:[.,]\\d+)? ${unit}\\b`))
+              .length
+          ).toBeGreaterThan(0);
+          await waitFor(() =>
+            expect(searchQueries().at(-1)).toContain(`"radius":${radius}`)
+          );
+          // A unit switch must not start another location lookup or a second query.
+          const requests = fetchMock.mock.calls
+            .slice(callsBeforeSwitch)
+            .map(([input]) => decodeURIComponent(String(input)));
+          expect(requests).toHaveLength(1);
+          expect(requests[0]).toContain("/search/vertical/query");
+          expect(requests[0]).toContain(`"radius":${radius}`);
+          fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+          expect(screen.getByText(label)).toBeInTheDocument();
+          fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        }
+      } finally {
+        unmount();
+        window.history.replaceState(window.history.state, "", originalUrl);
+      }
+    }
+  );
+
   it("loads q before initialLocation and syncs selected locations with history", async () => {
     testSetup({
       colorMuted: "linear-gradient(90deg, #112233 0%, #445566 100%)",
@@ -1475,78 +2018,98 @@ describe("Locator", async () => {
     }
   });
 
-  it("writes current-location coordinates to q without another lookup", async () => {
-    const originalUrl = window.location.href;
-    const fixture = tests[1];
-    const startingUrl = new URL(originalUrl);
-    startingUrl.search = "?ref=campaign";
-    window.history.replaceState(window.history.state, "", startingUrl);
-    const position = {
-      coords: { latitude: 38.895546, longitude: -77.069915, accuracy: 10 },
-    } as GeolocationPosition;
-    vi.mocked(getUserLocation).mockResolvedValue(position);
-    const getCurrentPosition = vi
-      .spyOn(navigator.geolocation, "getCurrentPosition")
-      .mockImplementation((success) => success(position));
-    const fetchMock = createLocatorFetchMock(fixture.document);
-    const mapboxFetch = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({ features: [{ place_name: "Arlington, VA" }] }),
-          { status: 200 }
-        )
-    );
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((input: string | URL | Request) =>
-        String(input).includes("api.mapbox.com/geocoding")
-          ? mapboxFetch()
-          : fetchMock(input)
-      )
-    );
-
-    try {
-      let data = migrate(
-        puckConfig,
-        {
-          root: { props: { version: fixture.version } },
-          content: [{ type: "Locator", props: fixture.props }],
-        },
-        fixture.document,
-        migrationRegistry,
-        sectionLibraryMigrationRegistry
+  it.each<{
+    radius?: LocatorProps["defaultSearchRadius"];
+    expectedRadius: number;
+  }>([
+    { expectedRadius: 40233.6 },
+    { radius: { value: 50, unit: "mile" }, expectedRadius: 80467.2 },
+    { radius: { value: 50, unit: "kilometer" }, expectedRadius: 50000 },
+  ])(
+    "writes current-location coordinates with radius $expectedRadius to q without another lookup",
+    async ({ radius, expectedRadius }) => {
+      const originalUrl = window.location.href;
+      const fixture = tests[1];
+      const startingUrl = new URL(originalUrl);
+      startingUrl.search = "?ref=campaign";
+      window.history.replaceState(window.history.state, "", startingUrl);
+      const position = {
+        coords: { latitude: 38.895546, longitude: -77.069915, accuracy: 10 },
+      } as GeolocationPosition;
+      vi.mocked(getUserLocation).mockResolvedValue(position);
+      const getCurrentPosition = vi
+        .spyOn(navigator.geolocation, "getCurrentPosition")
+        .mockImplementation((success) => success(position));
+      const fetchMock = createLocatorFetchMock(fixture.document);
+      const mapboxFetch = vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ features: [{ place_name: "Arlington, VA" }] }),
+            { status: 200 }
+          )
       );
-      data = await resolveAllData(data, puckConfig, {
-        streamDocument: fixture.document,
-      });
-      reactRender(
-        <VisualEditorProvider templateProps={{ document: fixture.document }}>
-          <Render config={puckConfig} data={data} />
-        </VisualEditorProvider>
-      );
-
-      const currentLocationButton = await screen.findByRole("button", {
-        name: "Use Current Location",
-      });
-      const lookupsBeforeClick = mapboxFetch.mock.calls.length;
-      await act(async () => currentLocationButton.click());
-      await waitFor(() =>
-        expect(new URL(window.location.href).searchParams.get("q")).toBe(
-          "38.895546,-77.069915,40233.6"
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((input: string | URL | Request) =>
+          String(input).includes("api.mapbox.com/geocoding")
+            ? mapboxFetch()
+            : fetchMock(input)
         )
       );
-      expect(mapboxFetch.mock.calls.length).toBe(lookupsBeforeClick);
-      expect(new URL(window.location.href).searchParams.get("ref")).toBe(
-        "campaign"
-      );
-    } finally {
-      getCurrentPosition.mockRestore();
-      vi.mocked(getUserLocation).mockRejectedValue(
-        new Error("Locator screenshot tests use fixture search data.")
-      );
-      window.history.replaceState(window.history.state, "", originalUrl);
+
+      try {
+        let data = migrate(
+          puckConfig,
+          {
+            root: { props: { version: fixture.version } },
+            content: [
+              {
+                type: "Locator",
+                props: { ...fixture.props, defaultSearchRadius: radius },
+              },
+            ],
+          },
+          fixture.document,
+          migrationRegistry,
+          sectionLibraryMigrationRegistry
+        );
+        data = await resolveAllData(data, puckConfig, {
+          streamDocument: fixture.document,
+        });
+        reactRender(
+          <VisualEditorProvider templateProps={{ document: fixture.document }}>
+            <Render config={puckConfig} data={data} />
+          </VisualEditorProvider>
+        );
+
+        await waitFor(() =>
+          expect(
+            getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near.radius
+          ).toBeCloseTo(expectedRadius)
+        );
+        const currentLocationButton = await screen.findByRole("button", {
+          name: "Use Current Location",
+        });
+        const lookupsBeforeClick = mapboxFetch.mock.calls.length;
+        await act(async () => currentLocationButton.click());
+        await waitFor(() =>
+          expect(new URL(window.location.href).searchParams.get("q")).toBe(
+            `38.895546,-77.069915,${expectedRadius}`
+          )
+        );
+        expect(mapboxFetch.mock.calls.length).toBe(lookupsBeforeClick);
+        expect(new URL(window.location.href).searchParams.get("ref")).toBe(
+          "campaign"
+        );
+      } finally {
+        getCurrentPosition.mockRestore();
+        vi.mocked(getUserLocation).mockRejectedValue(
+          new Error("Locator screenshot tests use fixture search data.")
+        );
+        window.history.replaceState(window.history.state, "", originalUrl);
+      }
     }
-  });
+  );
 
   it("provides accessible result card controls and icons", async () => {
     const fixtureResult = DEFAULT_LOCATOR_RESULTS[0];
@@ -1701,6 +2264,8 @@ describe("Locator", async () => {
       version,
       viewport: { width, height, name: viewportName },
     }) => {
+      expect(new URL(window.location.href).searchParams.has("q")).toBe(false);
+
       let data = migrate(
         puckConfig,
         {
@@ -1764,4 +2329,104 @@ describe("Locator", async () => {
       }
     }
   );
+  it("when display units change then initialization waits for configured default changes", async (): Promise<void> => {
+    const originalUrl = window.location.href;
+    const startingUrl = new URL(originalUrl);
+    startingUrl.search = "";
+    window.history.replaceState(window.history.state, "", startingUrl);
+    const fixture = tests[4];
+    const fetchMock = createLocatorFetchMock(fixture.document);
+    vi.stubGlobal("fetch", fetchMock);
+    let data = migrate(
+      puckConfig,
+      {
+        root: { props: { version: fixture.version } },
+        content: [
+          {
+            type: "Locator",
+            props: {
+              ...fixture.props,
+              defaultDistanceUnit: "kilometer",
+              showDistanceUnitToggle: true,
+            },
+          },
+        ],
+      },
+      fixture.document,
+      migrationRegistry,
+      sectionLibraryMigrationRegistry
+    );
+    data = await resolveAllData(data, puckConfig, {
+      streamDocument: fixture.document,
+    });
+    const { unmount, rerender } = reactRender(
+      <VisualEditorProvider templateProps={{ document: fixture.document }}>
+        <Render config={puckConfig} data={data} />
+      </VisualEditorProvider>
+    );
+    try {
+      await waitFor(() =>
+        expect(
+          getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near.radius
+        ).toBe(25000)
+      );
+      for (const unit of ["miles", "kilometers"]) {
+        const callsBeforeSwitch = fetchMock.mock.calls.length;
+        const button = screen.getByRole("button", { name: unit });
+        await act(async (): Promise<void> => button.click());
+        expect(button).toHaveAttribute("aria-pressed", "true");
+        expect(fetchMock.mock.calls).toHaveLength(callsBeforeSwitch);
+      }
+      for (const { props, expectedRadius } of [
+        {
+          props: {
+            defaultDistanceUnit: "mile",
+            defaultSearchRadius: undefined,
+          },
+          expectedRadius: 40233.6,
+        },
+        {
+          props: {
+            defaultDistanceUnit: "mile",
+            defaultSearchRadius: { value: 10, unit: "kilometer" },
+          },
+          expectedRadius: 10000,
+        },
+        {
+          props: {
+            defaultDistanceUnit: "mile",
+            defaultSearchRadius: undefined,
+          },
+          expectedRadius: 40233.6,
+        },
+      ]) {
+        const callsBeforeEdit = fetchMock.mock.calls.length;
+        data = {
+          ...data,
+          content: data.content.map((component) => ({
+            ...component,
+            props: { ...component.props, ...props },
+          })),
+        };
+        rerender(
+          <VisualEditorProvider templateProps={{ document: fixture.document }}>
+            <Render config={puckConfig} data={data} />
+          </VisualEditorProvider>
+        );
+        await waitFor(() => {
+          expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBeforeEdit);
+          expect(
+            getLastLocationFilter(fetchMock)?.["builtin.location"]?.$near.radius
+          ).toBe(expectedRadius);
+        });
+        expect(screen.getByRole("button", { name: "miles" })).toHaveAttribute(
+          "aria-pressed",
+          "true"
+        );
+      }
+    } finally {
+      unmount();
+      window.history.replaceState(window.history.state, "", originalUrl);
+    }
+  });
 });

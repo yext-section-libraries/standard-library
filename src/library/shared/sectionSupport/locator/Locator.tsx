@@ -9,6 +9,7 @@ import { ThemeColor } from "@yext/visual-editor/section-library-support";
 import {
   DEFAULT_ENTITY_TYPE,
   getEntityTypeLabel,
+  getPreferredDistanceUnit,
   getLocatorEntityTypeSourceMap,
   isLocatorEntityType,
   LocatorEntityType,
@@ -30,9 +31,16 @@ import {
 import { ResultCardPropsField } from "./Results";
 import { LocatorWrapper } from "./LocatorWrapper";
 import {
+  BROWSER_LANGUAGE,
+  KILOMETER,
+  MILE,
+  type DefaultDistanceUnit,
+} from "./distanceUnits.ts";
+import {
   DEFAULT_LOCATION_STYLE,
   DEFAULT_MAKI_ICON_NAME,
   DEFAULT_PIN_ICON_WIDTH,
+  DEFAULT_RADIUS,
   LOCATOR_PIN_ICON_FIELD,
   MAX_PIN_ICON_WIDTH,
   makiIconOptions,
@@ -81,6 +89,13 @@ const DEFAULT_TITLE = "Find a Location";
 const DEFAULT_DISTANCE_DISPLAY = "distanceFromUser";
 
 export interface LocatorProps {
+  /**
+   * Search the visible map area 500 ms after the user stops a pan or zoom.
+   * If enabled, hide the Search This Area button.
+   * @defaultValue false
+   */
+  autoSearchOnMapMove?: boolean;
+
   /**
    * The visual theme for the map tiles, chosen from a predefined list of Mapbox styles.
    * @defaultValue 'mapbox://styles/mapbox/streets-v12'
@@ -137,6 +152,18 @@ export interface LocatorProps {
     keywordsDisplayName?: TranslatableString;
   };
 
+  /**
+   * The default radius for nearby-location searches. Leave unset to use Search's
+   * suggested radius, or 25 in the locale's preferred unit for coordinate searches.
+   * Visitor-selected distances and explicit map/URL search areas take precedence.
+   * Geographic boundary filters are unaffected.
+   */
+  defaultSearchRadius?: {
+    /** A positive radius. Zero or a blank value uses the automatic radius. */
+    value?: number;
+    unit: "mile" | "kilometer";
+  };
+
   /** The zoom for the initial results. Later searches auto-fit to their pins. */
   mapStartingZoom?: number;
 
@@ -170,6 +197,10 @@ export interface LocatorProps {
     /** Props to customize the locator result card component. */
     props: LocatorResultCardProps;
   }>;
+  /** Whether visitors can switch the locator between miles and kilometers. */
+  showDistanceUnitToggle?: boolean;
+  /** Unit used before a visitor selects one. Defaults to the page language. */
+  defaultDistanceUnit?: DefaultDistanceUnit;
   /** Controls which distance value to display on each locator result card. */
   distanceDisplay?: DistanceDisplayOption;
 }
@@ -361,6 +392,37 @@ const locatorFields: YextFields<LocatorProps> = {
       },
     },
   },
+  defaultSearchRadius: {
+    type: "optional",
+    label: msg("fields.defaultSearchRadius", "Default Search Radius"),
+    defaultCustomValue: ({ locale }) => ({
+      value: DEFAULT_RADIUS,
+      unit: getPreferredDistanceUnit(locale),
+    }),
+    field: {
+      type: "object",
+      objectFields: {
+        value: {
+          type: "number",
+          label: msg("fields.radius", "Radius"),
+          min: 0,
+          step: 1,
+        },
+        unit: {
+          type: "basicSelector",
+          generation: { required: true },
+          label: msg("fields.distanceUnit", "Distance Unit"),
+          options: [
+            { label: msg("mile", "mile", { count: 2 }), value: "mile" },
+            {
+              label: msg("kilometer", "kilometer", { count: 2 }),
+              value: "kilometer",
+            },
+          ],
+        },
+      },
+    },
+  },
   mapStartingZoom: {
     type: "number",
     label: msg("fields.mapStartingZoom", "Map Starting Zoom"),
@@ -382,6 +444,17 @@ const locatorFields: YextFields<LocatorProps> = {
         type: "text",
       },
     },
+  },
+  autoSearchOnMapMove: {
+    type: "radio",
+    label: msg(
+      "fields.autoSearchOnMapMove",
+      "Automatically Search on Map Movement"
+    ),
+    options: [
+      { label: msg("fields.options.yes", "Yes"), value: true },
+      { label: msg("fields.options.no", "No"), value: false },
+    ],
   },
   pageHeading: {
     generation: { required: false },
@@ -426,10 +499,12 @@ const locatorFields: YextFields<LocatorProps> = {
       props: DEFAULT_LOCATOR_RESULT_CARD_PROPS,
     },
   },
+  // Keep saved distance display values working without exposing the old selector.
   distanceDisplay: {
     generation: { required: false },
     type: "basicSelector",
     label: msg("fields.distanceDisplay", "Distance Display"),
+    visible: false,
     options: [
       {
         label: msg("fields.options.distanceFromUser", "Distance from User"),
@@ -446,6 +521,31 @@ const locatorFields: YextFields<LocatorProps> = {
       {
         label: msg("fields.options.hidden", "Hidden"),
         value: "hidden",
+      },
+    ],
+  },
+  showDistanceUnitToggle: {
+    generation: { required: false },
+    type: "radio",
+    label: msg("fields.showDistanceUnitToggle", "Show Distance Unit Toggle"),
+    options: [
+      { label: msg("fields.options.yes", "Yes"), value: true },
+      { label: msg("fields.options.no", "No"), value: false },
+    ],
+  },
+  defaultDistanceUnit: {
+    generation: { required: false },
+    type: "basicSelector",
+    label: msg("fields.defaultDistanceUnit", "Default Distance Unit"),
+    options: [
+      { label: msg("fields.options.miles", "Miles (mi)"), value: MILE },
+      {
+        label: msg("fields.options.kilometers", "Kilometers (km)"),
+        value: KILOMETER,
+      },
+      {
+        label: msg("fields.options.browserLanguage", "Browser language"),
+        value: BROWSER_LANGUAGE,
       },
     ],
   },
@@ -494,6 +594,7 @@ export const LocatorComponent: YextComponentConfig<LocatorProps> = {
     return toPuckFields<LocatorProps>(updatedFields);
   },
   defaultProps: {
+    autoSearchOnMapMove: false,
     locationStyles: [],
     resultCard: [],
     filters: {
@@ -504,6 +605,8 @@ export const LocatorComponent: YextComponentConfig<LocatorProps> = {
       title: { defaultValue: DEFAULT_TITLE },
     },
     distanceDisplay: DEFAULT_DISTANCE_DISPLAY,
+    showDistanceUnitToggle: false,
+    defaultDistanceUnit: BROWSER_LANGUAGE,
   },
   label: msg("components.locator", "Locator"),
   /**
@@ -574,6 +677,10 @@ export const LocatorComponent: YextComponentConfig<LocatorProps> = {
         };
       });
       data = setDeep(data, "props.resultCard", newResultCards);
+    }
+
+    if (data.props.defaultDistanceUnit === undefined) {
+      data = setDeep(data, "props.defaultDistanceUnit", BROWSER_LANGUAGE);
     }
 
     return data;

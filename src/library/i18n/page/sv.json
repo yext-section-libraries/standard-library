@@ -58,7 +58,7 @@
   "logo": "Logotyp",
   "map": "Karta",
   "mapRequiresOptIn": "Denna karta kan endast visas om cookies är aktiverade",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Kartan är inte tillgänglig eftersom WebGL inte är tillgängligt.",
   "mile_zero": "mil",
   "mile_one": "mil",
   "mile_other": "mil",

@@ -58,7 +58,7 @@
   "logo": "Logo",
   "map": "Kart",
   "mapRequiresOptIn": "Dette kartet kan bare vises hvis informasjonskapsler er aktivert",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Kartet er ikke tilgjengelig fordi WebGL ikke er tilgjengelig.",
   "mile_zero": "mil",
   "mile_one": "mil",
   "mile_other": "mil",

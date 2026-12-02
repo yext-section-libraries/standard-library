@@ -66,7 +66,7 @@
   "logo": "Logo",
   "map": "Mapa",
   "mapRequiresOptIn": "Túto mapu je možné zobraziť iba vtedy, ak sú povolené súbory cookie",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Mapa nie je dostupná, pretože WebGL nie je k dispozícii.",
   "mile_zero": "míľa",
   "mile_one": "míľa",
   "mile_few": "míle",

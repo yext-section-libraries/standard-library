@@ -62,7 +62,7 @@
   "logo": "Logo",
   "map": "Mappa",
   "mapRequiresOptIn": "Questa mappa può essere visualizzata solo se i cookie sono abilitati",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "La mappa non è disponibile perché WebGL non è disponibile.",
   "mile_zero": "miglio",
   "mile_one": "miglio",
   "mile_many": "miglia",

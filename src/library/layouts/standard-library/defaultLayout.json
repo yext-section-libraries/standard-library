@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "version": 86,
-      "sectionLibraryMigrationVersion": 8,
+      "sectionLibraryMigrationVersion": 9,
       "title": {
         "field": "name",
         "constantValue": "",

@@ -66,7 +66,7 @@
   "logo": "Logotipas",
   "map": "Žemėlapis",
   "mapRequiresOptIn": "Šis žemėlapis gali būti rodomas tik įjungus slapukus",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Žemėlapis nepasiekiamas, nes WebGL nepasiekiamas.",
   "mile_zero": "mylia",
   "mile_one": "mylia",
   "mile_few": "mylios",

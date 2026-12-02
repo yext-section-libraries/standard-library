@@ -29,11 +29,9 @@ Heading tags are independent of font size. Buttons render links for navigation a
 
 Migration 5 converts saved Sections to editable compositions and retains their field bindings. Migration 6 moves desktop defaults into Design, removes the old automatic tablet column exception, preserves custom tablet settings, and retains mobile layouts. It also normalizes saved heading and paragraph constants for direct plain-text editing. Migration 7 moves the old automatic paragraph font defaults to Sections while retaining authored paragraph overrides. Migration 8 groups adjacent loose page-level blocks into editable Boxes, preserving their IDs, authored styles, and data mappings. Content already inside a Section or container is unchanged. Bundled layouts already use the new format. Saved data must pass through the migration registry before rendering; presets use a single composition renderer. The historical section renderers remain as functional adapters and are covered by the original fixtures; `Composition.test.tsx` exercises the public presets, atom styling, mappings, and editor controls.
 
-### Local development across both repos
+### Local development
 
-Use Node 22.18 or newer within the supported Node 22 release line. With `../visual-editor/packages/visual-editor` present, Vite uses its runtime source during development and browser tests. Saving editor source refreshes the library without packing or installing a tarball. React, Puck, translation, and Pages context packages are deduplicated across the repos.
-
-Set `VISUAL_EDITOR_SOURCE` to another package directory, or set `VISUAL_EDITOR_SOURCE=off` to use the installed package. Production builds use the installed package. Build-tool changes in visual-editor still require rebuilding its plugin; the runtime source connection covers editor and component changes.
+Use Node 22.18 or newer within the supported Node 22 release line. Development, browser tests, and production builds use the installed `@yext/visual-editor` package.
 
 Run `npm run dev`, then open `/design-system.html` for an interactive example or `/design-system.html?preview` for the page alone. The example runs locally and does not publish anything. It includes sample entity data and field metadata for trying Yext mappings. The platform supplies metadata from the selected entity.
 

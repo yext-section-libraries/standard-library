@@ -5,37 +5,9 @@ import { yextVisualEditorPlugin } from "@yext/visual-editor/plugin";
 import { compareScreenshot } from "./src/testing/compareScreenshot.ts";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
-import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 const isVitest = Boolean(process.env.VITEST);
-// Set VISUAL_EDITOR_SOURCE=off to verify against the installed package.
-const editorSource = resolve(
-  process.env.VISUAL_EDITOR_SOURCE || "../visual-editor/packages/visual-editor"
-);
-const useEditorSource =
-  process.env.VISUAL_EDITOR_SOURCE !== "off" &&
-  existsSync(join(editorSource, "src/index.ts"));
-const editorAliases = useEditorSource
-  ? [
-      {
-        find: /^@yext\/visual-editor$/,
-        replacement: join(editorSource, "src/index.ts"),
-      },
-      {
-        find: /^@yext\/visual-editor\/section-library-support$/,
-        replacement: join(editorSource, "src/sectionLibrarySupport.ts"),
-      },
-      {
-        find: /^@yext\/visual-editor\/style\.css$/,
-        replacement: join(editorSource, "src/components/styles.css"),
-      },
-      {
-        find: /^@yext\/visual-editor\/editor\.css$/,
-        replacement: join(editorSource, "src/editor/index.css"),
-      },
-    ]
-  : [];
 /** Used to load the combined translations in tests */
 const sectionLibraryI18nModule = "virtual:section-library-i18n";
 
@@ -71,7 +43,7 @@ const cssStubPlugin = {
   },
 };
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   define: {
     __VISUAL_EDITOR_TEST__: JSON.stringify(isVitest),
   },
@@ -92,42 +64,19 @@ export default defineConfig(({ command }) => ({
     yextSSG(),
   ],
   resolve: {
-    dedupe: [
-      "react",
-      "react-dom",
-      "@puckeditor/core",
-      "react-i18next",
-      "i18next",
-      "@yext/pages-components",
-      "@yext/search-headless-react",
-    ],
-    alias: [
-      ...(command === "serve" && process.env.NODE_ENV !== "production"
-        ? editorAliases
-        : []),
-      {
-        find: sectionLibraryI18nModule,
-        replacement: fileURLToPath(
-          new URL("./src/library/.generated/i18n.ts", import.meta.url)
-        ),
-      },
-    ],
-  },
-  server: {
-    fs: {
-      allow: [
-        process.cwd(),
-        ...(useEditorSource ? [resolve(editorSource, "../..")] : []),
-      ],
+    alias: {
+      [sectionLibraryI18nModule]: fileURLToPath(
+        new URL("./src/library/.generated/i18n.ts", import.meta.url)
+      ),
     },
   },
   optimizeDeps: {
-    exclude: useEditorSource ? ["@yext/visual-editor"] : [],
     esbuildOptions: {
       target: "es2022",
     },
   },
   test: {
+    include: ["src/**/*.test.{ts,tsx}"],
     globals: true,
     environment: "jsdom",
     env: {
@@ -151,4 +100,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+});

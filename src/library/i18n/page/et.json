@@ -58,7 +58,7 @@
   "logo": "Logo",
   "map": "Kaart",
   "mapRequiresOptIn": "Seda kaarti saab kuvada ainult siis, kui küpsised on lubatud",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Kaart pole saadaval, sest WebGL pole saadaval.",
   "mile_zero": "miil",
   "mile_one": "miil",
   "mile_other": "miili",

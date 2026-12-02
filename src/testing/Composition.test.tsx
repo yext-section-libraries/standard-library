@@ -21,7 +21,11 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { page, userEvent } from "@vitest/browser/context";
 import { axe } from "jest-axe";
-import { toPuckFields } from "@yext/visual-editor";
+import {
+  migrate,
+  migrationRegistry as editorMigrationRegistry,
+  toPuckFields,
+} from "@yext/visual-editor";
 import { testSetup } from "./componentTests.setup.ts";
 import { VisualEditorProvider } from "./TestVisualEditorProvider.tsx";
 import { sharedComponentConfigs } from "../library/shared/componentRegistry.ts";
@@ -35,6 +39,7 @@ import {
   compositionData,
 } from "../library/shared/design/compositionData.ts";
 import { composableSections } from "../library/migrations/0005_composable_sections.ts";
+import { migrationRegistry as sectionLibraryMigrationRegistry } from "../library/migrations/registry.ts";
 import { createYextFieldTransforms } from "@yext/visual-editor/section-library-support";
 import "../library/shared/design/design.css";
 
@@ -251,6 +256,59 @@ describe("editable section presets", () => {
     expect(migration.propTransformation(migrated)).toBe(migrated);
     expect(compositionData("HeroSection", legacy, true)).toEqual(
       compositionData("HeroSection", legacy, true)
+    );
+  });
+
+  it.each([
+    {
+      name: "version 5 composes a legacy section",
+      version: 5,
+      legacy: true,
+      autoSearchOnMapMove: true,
+    },
+    {
+      name: "version 5 keeps an empty composition",
+      version: 5,
+      legacy: false,
+    },
+    {
+      name: "version 8 defaults locator auto-search",
+      version: 8,
+      legacy: false,
+    },
+  ])("$name", ({ version, legacy, autoSearchOnMapMove }) => {
+    const hero = Object.values(modules).find(
+      (module) => module.config.id === "HeroSection"
+    )!;
+    const heroProps = legacy
+      ? hero.HeroSectionBody.defaultProps
+      : { ...hero.HeroSection.defaultProps, content: [] };
+    const result = migrate(
+      config,
+      {
+        root: {
+          props: {
+            version: editorMigrationRegistry.length,
+            sectionLibraryMigrationVersion: version,
+          },
+        },
+        content: [
+          { type: "HeroSection", props: { ...heroProps, id: "hero" } },
+          { type: "Locator", props: { id: "locator", autoSearchOnMapMove } },
+        ],
+      },
+      {},
+      editorMigrationRegistry,
+      sectionLibraryMigrationRegistry
+    );
+
+    expect(result.content[0].props.content).toHaveLength(legacy ? 1 : 0);
+    expect(result.content[1].props.autoSearchOnMapMove).toBe(
+      autoSearchOnMapMove ?? false
+    );
+    expect(result.root.props).toHaveProperty(
+      "sectionLibraryMigrationVersion",
+      sectionLibraryMigrationRegistry.length
     );
   });
 });

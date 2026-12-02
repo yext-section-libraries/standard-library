@@ -268,7 +268,18 @@ const FAQCardComponent: PuckComponent<FAQCardProps> = (props) => {
           {resolvedQuestion}
         </Body>
       </AccordionTrigger>
-      <AccordionContent>{resolvedAnswer}</AccordionContent>
+      <AccordionContent>
+        {typeof resolvedAnswer === "string" ? (
+          <Body
+            typographyRole={styles.answerTypographyRole}
+            color={styles.answerColor}
+          >
+            {resolvedAnswer}
+          </Body>
+        ) : (
+          resolvedAnswer
+        )}
+      </AccordionContent>
     </AccordionItem>
   );
 };

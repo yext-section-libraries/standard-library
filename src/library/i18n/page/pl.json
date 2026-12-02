@@ -66,7 +66,7 @@
   "logo": "Logo",
   "map": "Mapa",
   "mapRequiresOptIn": "Ta mapa może być wyświetlana tylko wtedy, gdy włączona jest obsługa plików cookie",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Mapa jest niedostępna, ponieważ WebGL jest niedostępny.",
   "mile_zero": "mila",
   "mile_one": "mila",
   "mile_few": "mile",

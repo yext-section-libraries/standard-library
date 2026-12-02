@@ -38,11 +38,11 @@ import {
   getTextColorStyle,
   themeManagerCn,
   imageZodSchema,
-  LOCATOR_ENTITY_TYPES,
 } from "@yext/visual-editor/section-library-support";
 import { Body } from "../atoms/body.tsx";
 import { CTA, CTAVariant } from "../atoms/cta.tsx";
 import { Heading } from "../atoms/heading.tsx";
+import { MILE, type DistanceUnit } from "./distanceUnits.ts";
 import { Image } from "../atoms/image.tsx";
 import { PhoneAtom } from "../atoms/phone.tsx";
 import { HoursStatusAtom } from "../atoms/hoursStatus.tsx";
@@ -376,7 +376,7 @@ const DisplayFieldSelector = (
   translateOptions: false,
 });
 
-export const locatorEntityTypeSchema = z.enum(LOCATOR_ENTITY_TYPES);
+export const locatorEntityTypeSchema = z.string().min(1);
 
 export const LocatorResultCardFields: YextObjectField<LocatorResultCardProps> =
   {
@@ -851,12 +851,14 @@ export const LocatorResultCard = React.memo(
     result,
     resultCardProps: props,
     distanceDisplay = "distanceFromUser",
+    distanceUnit,
     searchLocationName,
     isSelected,
   }: {
     result: CardProps<Location>["result"];
     resultCardProps: LocatorResultCardProps;
     distanceDisplay?: DistanceDisplayOption;
+    distanceUnit?: DistanceUnit;
     searchLocationName?: string;
     isSelected?: boolean;
   }): React.JSX.Element => {
@@ -872,8 +874,8 @@ export const LocatorResultCard = React.memo(
           ? result.distanceFromFilter
           : undefined;
 
-    const unit = getPreferredDistanceUnit(i18n.language);
-    const unitLabel = unit === "mile" ? "mi" : "km"; // Abbreviations do not need translation
+    const unit = distanceUnit ?? getPreferredDistanceUnit(i18n.language);
+    const unitLabel = unit === MILE ? "mi" : "km"; // Abbreviations do not need translation
     const displayDistance =
       typeof distance === "number"
         ? `${formatDistance(fromMeters(distance, unit), i18n.language)} ${unitLabel}`

@@ -39,7 +39,7 @@ import {
   useWindowWidth,
   getPreferredDistanceUnit,
   toMeters,
-  toMiles,
+  fromMeters,
   resolveComponentData,
   createSearchAnalyticsConfig,
   createSearchHeadlessConfig,
@@ -53,6 +53,12 @@ import {
 import { Button } from "../atoms/button.tsx";
 import { Body } from "../atoms/body.tsx";
 import { Heading } from "../atoms/heading.tsx";
+import {
+  BROWSER_LANGUAGE,
+  DISTANCE_UNITS,
+  MILE,
+  type DistanceUnit,
+} from "./distanceUnits.ts";
 import {
   DEFAULT_LOCATOR_RESULT_CARD_PROPS,
   Location,
@@ -84,6 +90,7 @@ import {
   ResultsCountSummary,
   RESULTS_LIMIT,
   SearchState,
+  translateDistanceUnit,
 } from "./Results.tsx";
 
 export const INITIAL_LOCATION_KEY = "initialLocation";
@@ -157,6 +164,7 @@ export const LocatorWrapper = (props: WithPuckProps<LocatorProps>) => {
 };
 
 const LocatorInternal = ({
+  autoSearchOnMapMove = false,
   mapStyle,
   locationStyles,
   filters: {
@@ -168,8 +176,11 @@ const LocatorInternal = ({
   },
   mapStartingLocation,
   mapStartingZoom,
+  defaultSearchRadius,
   resultCard: resultCardConfigs,
   distanceDisplay,
+  showDistanceUnitToggle,
+  defaultDistanceUnit,
   pageHeading,
 }: LocatorProps) => {
   // Adds unified [enable|disable]YextAnalytics to the window for both Pages and Search
@@ -197,6 +208,21 @@ const LocatorInternal = ({
   const windowWidth = useWindowWidth(previewWindow);
   const { isMobile } = getViewport(windowWidth);
   const preferredUnit = getPreferredDistanceUnit(i18n.language);
+  const [distanceUnitOverride, setDistanceUnitOverride] =
+    React.useState<DistanceUnit | null>(null);
+  const configuredDistanceUnit =
+    defaultDistanceUnit && defaultDistanceUnit !== BROWSER_LANGUAGE
+      ? defaultDistanceUnit
+      : preferredUnit;
+  const distanceUnit = distanceUnitOverride ?? configuredDistanceUnit;
+  React.useEffect(() => setDistanceUnitOverride(null), [defaultDistanceUnit]);
+  // Puck emits 0 when its number field is cleared; only positive radii override Search.
+  const configuredRadiusMeters =
+    defaultSearchRadius?.value && defaultSearchRadius.value > 0
+      ? toMeters(defaultSearchRadius.value, defaultSearchRadius.unit)
+      : undefined;
+  const defaultRadiusMeters =
+    configuredRadiusMeters ?? toMeters(DEFAULT_RADIUS, distanceUnit);
   const streamDocument = useDocument();
   const entityTypeSourceMap = getLocatorEntityTypeSourceMap(streamDocument);
   const entityTypes =
@@ -243,6 +269,11 @@ const LocatorInternal = ({
   const [showSearchAreaButton, setShowSearchAreaButton] = React.useState(false);
   const [mapCenter, setMapCenter] = React.useState<Coordinate | undefined>();
   const [mapRadius, setMapRadius] = React.useState<number | undefined>();
+  const mapSearchTimeout = React.useRef<ReturnType<typeof setTimeout>>();
+  const cancelMapSearch = React.useCallback((): void => {
+    clearTimeout(mapSearchTimeout.current);
+    mapSearchTimeout.current = undefined;
+  }, []);
   /** Explicit filter radius selected by the user, in meters */
   const [selectedDistanceMeters, setSelectedDistanceMeters] = React.useState<
     number | null
@@ -251,7 +282,7 @@ const LocatorInternal = ({
     number | null
   >(null);
   /** Radius of the current location filter before a distance option is applied */
-  const apiFilterRadius = React.useRef<number | null>(null);
+  const baseFilterRadius = React.useRef<number | null>(null);
 
   const handleDrag: OnDragHandler = (center, bounds) => {
     setMapCenter({
@@ -260,6 +291,13 @@ const LocatorInternal = ({
     });
     setMapRadius(center.distanceTo(bounds.getNorthEast()));
     setShowSearchAreaButton(true);
+    cancelMapSearch();
+    if (autoSearchOnMapMove && mapEnabled) {
+      mapSearchTimeout.current = setTimeout((): void => {
+        mapSearchTimeout.current = undefined;
+        searchMapArea.current();
+      }, 500);
+    }
   };
 
   const [isOpenNowSelected, setIsOpenNowSelected] = React.useState(false);
@@ -280,7 +318,10 @@ const LocatorInternal = ({
   const searchActions = useSearchActions();
   const searchFilters = useSearchState((state) => state.filters);
 
-  const handleSearchAreaClick = () => {
+  const preserveMapView = React.useRef(false);
+
+  const handleSearchAreaClick = (preserveView = false): void => {
+    cancelMapSearch();
     if (mapCenter && mapRadius) {
       searchActions.setOffset(0);
       const locationFilter: SelectableStaticFilter = {
@@ -298,8 +339,11 @@ const LocatorInternal = ({
           matcher: Matcher.Near,
         },
       };
-      apiFilterRadius.current = mapRadius;
+      baseFilterRadius.current = mapRadius;
+      setSelectedDistanceOption(null);
+      setSelectedDistanceMeters(null);
       searchActions.setStaticFilters([locationFilter, openNowFilter]);
+      preserveMapView.current = preserveView;
       searchActions.executeVerticalQuery();
       setSearchState("loading");
       setShowSearchAreaButton(false);
@@ -314,16 +358,29 @@ const LocatorInternal = ({
     }
   };
 
+  const searchMapArea = React.useRef((): void => handleSearchAreaClick(true));
+  React.useEffect((): void => {
+    // Use the current map area and filters when the movement delay ends.
+    searchMapArea.current = (): void => handleSearchAreaClick(true);
+  });
+
   const handleCurrentLocationClick = (position: GeolocationPosition) => {
+    cancelMapSearch();
+    setShowSearchAreaButton(false);
     const { latitude, longitude, accuracy } = position.coords;
-    const radius = Math.max(accuracy, toMeters(DEFAULT_RADIUS, preferredUnit));
+    baseFilterRadius.current = Math.max(accuracy, defaultRadiusMeters);
+    const radius = Math.max(
+      accuracy,
+      showDistanceOptions && selectedDistanceMeters
+        ? selectedDistanceMeters
+        : defaultRadiusMeters
+    );
     const locationFilter = buildNearLocationFilterFromCoords(
       latitude,
       longitude,
       radius,
       t("currentLocation", "Current Location")
     );
-    apiFilterRadius.current = radius;
     const nonLocationFilters = (searchFilters.static || []).filter(
       (staticFilter) =>
         staticFilter.filter.kind !== "fieldValue" ||
@@ -333,6 +390,7 @@ const LocatorInternal = ({
     );
     searchActions.setOffset(0);
     searchActions.setStaticFilters([...nonLocationFilters, locationFilter]);
+    preserveMapView.current = false;
     searchActions.executeVerticalQuery();
     setSearchState("loading");
     updateLocationQuery(formatCoordinateQuery(latitude, longitude, radius));
@@ -361,6 +419,8 @@ const LocatorInternal = ({
   );
 
   const handleFilterSelect = (params: OnSelectParams) => {
+    cancelMapSearch();
+    setShowSearchAreaButton(false);
     const newDisplayName = params.newDisplayName;
     const filter = params.newFilter;
 
@@ -369,12 +429,12 @@ const LocatorInternal = ({
     switch (filter.matcher) {
       case Matcher.Near: {
         nearFilterValue = filter.value as NearFilterValue;
-        apiFilterRadius.current = nearFilterValue.radius;
-        // only overwrite radius from filter if display options are enabled
+        baseFilterRadius.current =
+          configuredRadiusMeters ?? nearFilterValue.radius;
         const radius =
           showDistanceOptions && selectedDistanceMeters
             ? selectedDistanceMeters
-            : nearFilterValue.radius;
+            : baseFilterRadius.current;
         locationFilter = buildNearLocationFilterFromPrevious(
           nearFilterValue,
           newDisplayName,
@@ -383,7 +443,7 @@ const LocatorInternal = ({
         break;
       }
       case Matcher.Equals: {
-        apiFilterRadius.current = null;
+        baseFilterRadius.current = null;
         locationFilter = buildEqualsLocationFilter(filter, newDisplayName);
         break;
       }
@@ -394,6 +454,7 @@ const LocatorInternal = ({
 
     searchActions.setOffset(0);
     searchActions.setStaticFilters([locationFilter, openNowFilter]);
+    preserveMapView.current = false;
     searchActions.executeVerticalQuery();
     setSearchState("loading");
     updateLocationQuery(newDisplayName);
@@ -407,7 +468,11 @@ const LocatorInternal = ({
         latitude: nearFilterValue.lat,
         longitude: nearFilterValue.lng,
       });
-      setMapRadius(nearFilterValue.radius);
+      setMapRadius(
+        showDistanceOptions && selectedDistanceMeters
+          ? selectedDistanceMeters
+          : (baseFilterRadius.current ?? nearFilterValue.radius)
+      );
     }
   };
 
@@ -439,8 +504,8 @@ const LocatorInternal = ({
       return;
     }
 
-    setSelectedDistanceMeters(toMeters(selectedDistanceOption, preferredUnit));
-  }, [preferredUnit, selectedDistanceOption]);
+    setSelectedDistanceMeters(toMeters(selectedDistanceOption, distanceUnit));
+  }, [distanceUnit, selectedDistanceOption]);
 
   const resultsRef = React.useRef<Array<HTMLDivElement | null>>([]);
   const resultsContainer = React.useRef<HTMLDivElement>(null);
@@ -528,12 +593,14 @@ const LocatorInternal = ({
           resultCardProps={resultCardProps}
           isSelected={result.result.index === selectedResultIndex}
           distanceDisplay={distanceDisplay}
+          distanceUnit={distanceUnit}
           searchLocationName={filterDisplayName}
         />
       );
     },
     [
       distanceDisplay,
+      distanceUnit,
       filterDisplayName,
       getResultCardProps,
       selectedResultIndex,
@@ -587,6 +654,7 @@ const LocatorInternal = ({
   const mapProps = React.useMemo(
     () => ({
       mapStyle,
+      preserveMapView,
       mapStartingZoom,
       preserveStartingView: !hasSearchedAgain && urlNavigationVersion === 0,
       centerCoords,
@@ -610,6 +678,11 @@ const LocatorInternal = ({
 
   React.useEffect(() => {
     let isCancelled = false;
+    // Keep visitor unit switches out of the initialization dependencies.
+    // handleDistanceUnitChange updates active filters without a location lookup.
+    const initialRadiusMeters =
+      configuredRadiusMeters ??
+      toMeters(DEFAULT_RADIUS, configuredDistanceUnit);
     const queryParams = new URLSearchParams(window.location.search);
     const initialLocationParam = queryParams.has(LOCATION_QUERY_KEY)
       ? queryParams.get(LOCATION_QUERY_KEY)
@@ -623,7 +696,8 @@ const LocatorInternal = ({
       const radius =
         showDistanceOptions && selectedDistanceMeters
           ? selectedDistanceMeters
-          : toMeters(DEFAULT_RADIUS, preferredUnit);
+          : initialRadiusMeters;
+      baseFilterRadius.current = initialRadiusMeters;
       // default location filter to configured starting location or NYC
       let initialLocationFilter = buildNearLocationFilterFromCoords(
         initialMapCenter.latitude,
@@ -641,6 +715,7 @@ const LocatorInternal = ({
             ? [initialLocationFilter]
             : [initialLocationFilter, openNowFilter]
         );
+        preserveMapView.current = false;
         searchActions.executeVerticalQuery();
         setSearchState("loading");
         if (
@@ -649,7 +724,6 @@ const LocatorInternal = ({
         ) {
           const filterValue = initialLocationFilter.filter
             .value as NearFilterValue;
-          apiFilterRadius.current = filterValue.radius;
           const nextCenterCoords: Coordinate = {
             longitude: filterValue.lng,
             latitude: filterValue.lat,
@@ -695,11 +769,15 @@ const LocatorInternal = ({
             switch (resultFilter.matcher) {
               case Matcher.Near: {
                 const filterFromResult = resultFilter.value as NearFilterValue;
+                baseFilterRadius.current =
+                  configuredRadiusMeters ?? filterFromResult.radius;
                 initialLocationFilter = buildNearLocationFilterFromPrevious(
                   filterFromResult,
-                  firstResult.value
+                  firstResult.value,
+                  showDistanceOptions && selectedDistanceMeters
+                    ? selectedDistanceMeters
+                    : baseFilterRadius.current
                 );
-                apiFilterRadius.current = filterFromResult.radius;
                 return true;
               }
               case Matcher.Equals: {
@@ -707,7 +785,7 @@ const LocatorInternal = ({
                   resultFilter,
                   firstResult.value
                 );
-                apiFilterRadius.current = null;
+                baseFilterRadius.current = null;
                 return true;
               }
               default: {
@@ -727,6 +805,9 @@ const LocatorInternal = ({
         ? parseCoordinateQuery(initialLocationParam)
         : undefined;
       if (coordinates) {
+        baseFilterRadius.current = coordinates.radius;
+        setSelectedDistanceOption(null);
+        setSelectedDistanceMeters(null);
         initialLocationFilter = buildNearLocationFilterFromCoords(
           coordinates.lat,
           coordinates.lng,
@@ -756,6 +837,10 @@ const LocatorInternal = ({
         }
         const lat = location.coords.latitude;
         const lng = location.coords.longitude;
+        baseFilterRadius.current = Math.max(
+          location.coords.accuracy,
+          initialRadiusMeters
+        );
         setShowCurrentLocationButton(true);
 
         // Try to reverse-geocode the coordinates to a human-readable place name using Mapbox
@@ -785,7 +870,7 @@ const LocatorInternal = ({
           initialLocationFilter = buildNearLocationFilterFromCoords(
             lat,
             lng,
-            radius,
+            Math.max(location.coords.accuracy, radius),
             displayName
           );
         }
@@ -805,7 +890,13 @@ const LocatorInternal = ({
     return () => {
       isCancelled = true;
     };
-  }, [urlNavigationVersion, initialMapCenter, searchActions]);
+  }, [
+    urlNavigationVersion,
+    initialMapCenter,
+    searchActions,
+    configuredRadiusMeters,
+    configuredDistanceUnit,
+  ]);
 
   const handleOpenNowClick = (selected: boolean) => {
     if (selected === isOpenNowSelected) {
@@ -824,6 +915,7 @@ const LocatorInternal = ({
     });
     setIsOpenNowSelected(selected);
     searchActions.setOffset(0);
+    preserveMapView.current = false;
     executeSearch(searchActions);
   };
 
@@ -862,6 +954,7 @@ const LocatorInternal = ({
     // Always reload from offset 0 if switching to mobile
     setMobileResults([]);
     searchActions.setOffset(0);
+    preserveMapView.current = false;
     executeSearch(searchActions);
     setSearchState("loading");
   }, [currentOffset, isMobile, searchActions, searchLoading]);
@@ -882,7 +975,7 @@ const LocatorInternal = ({
 
   const handleDistanceClick = (
     distance: number,
-    distanceUnit: "mile" | "kilometer"
+    distanceUnit: DistanceUnit
   ) => {
     const existingFilters = searchFilters.static || [];
     let updatedFilters: SelectableStaticFilter[];
@@ -890,10 +983,10 @@ const LocatorInternal = ({
     if (selectedDistanceOption === distance) {
       setSelectedDistanceMeters(null);
       setSelectedDistanceOption(null);
-      // revert to API radius (or default if none was found) if user clicks the same distance again
+      // Restore the current location's base radius when deselecting a distance.
       updatedFilters = updateRadiusInNearFiltersOnLocationField(
         existingFilters,
-        apiFilterRadius.current ?? toMeters(DEFAULT_RADIUS, preferredUnit)
+        baseFilterRadius.current ?? defaultRadiusMeters
       );
     } else {
       setSelectedDistanceOption(distance);
@@ -904,15 +997,34 @@ const LocatorInternal = ({
     }
     searchActions.setStaticFilters(updatedFilters);
     searchActions.setOffset(0);
+    preserveMapView.current = false;
     executeSearch(searchActions);
+  };
+
+  const handleDistanceUnitChange = (nextUnit: DistanceUnit) => {
+    if (nextUnit === distanceUnit) return;
+    setDistanceUnitOverride(nextUnit);
+
+    if (selectedDistanceOption !== null) {
+      const radius = toMeters(selectedDistanceOption, nextUnit);
+      const updatedFilters = updateRadiusInNearFiltersOnLocationField(
+        searchFilters.static || [],
+        radius
+      );
+      searchActions.setStaticFilters(updatedFilters);
+      searchActions.setOffset(0);
+      preserveMapView.current = false;
+      executeSearch(searchActions);
+      setSearchState("loading");
+    }
   };
 
   const handleClearFiltersClick = () => {
     const existingFilters = searchFilters.static || [];
-    // revert to API radius (or default if none was found)
+    // Restore the current location's base radius.
     const partiallyUpdatedFilters = updateRadiusInNearFiltersOnLocationField(
       existingFilters,
-      apiFilterRadius.current ?? toMeters(DEFAULT_RADIUS, preferredUnit)
+      baseFilterRadius.current ?? defaultRadiusMeters
     );
     const updatedFilters = deselectOpenNowFilters(partiallyUpdatedFilters);
 
@@ -922,6 +1034,7 @@ const LocatorInternal = ({
     searchActions.resetFacets();
     // Execute search to update AppliedFilters components
     searchActions.setOffset(0);
+    preserveMapView.current = false;
     executeSearch(searchActions);
     setSelectedDistanceMeters(null);
     setSelectedDistanceOption(null);
@@ -966,6 +1079,15 @@ const LocatorInternal = ({
     : false;
   // If no opt-in is required, the map is already enabled.
   const [mapEnabled, setMapEnabled] = React.useState(!requireMapOptIn);
+  // Cancel pending searches when the prop or map is disabled, and on unmount.
+  React.useEffect(
+    () => cancelMapSearch,
+    [autoSearchOnMapMove, mapEnabled, cancelMapSearch]
+  );
+  React.useEffect((): void => {
+    cancelMapSearch();
+    setShowSearchAreaButton(false);
+  }, [urlNavigationVersion, cancelMapSearch]);
   // Adds unified [enable|disable]Map functions to the window.
   useEffect(() => {
     (window as any).enableMap = () => setMapEnabled(true);
@@ -1018,12 +1140,36 @@ const LocatorInternal = ({
               showCurrentLocationButton={showCurrentLocationButton}
               geolocationProps={{
                 handleClick: handleCurrentLocationClick,
-                radius:
-                  preferredUnit === "mile"
-                    ? DEFAULT_RADIUS
-                    : toMiles(DEFAULT_RADIUS), // this component uses miles, not meters
+                radius: fromMeters(defaultRadiusMeters, "mile"),
               }}
             />
+            {showDistanceUnitToggle && (
+              <div className="flex items-center justify-end gap-3 font-body-fontFamily text-body-sm-fontSize">
+                <span>{t("distance", "Distance")}</span>
+                <div
+                  role="group"
+                  aria-label={t("distance", "Distance")}
+                  className="inline-flex rounded-md border border-gray-300 overflow-hidden"
+                >
+                  {DISTANCE_UNITS.map((unit) => (
+                    <button
+                      key={unit}
+                      type="button"
+                      aria-label={translateDistanceUnit(t, unit, 2)}
+                      aria-pressed={distanceUnit === unit}
+                      onClick={() => handleDistanceUnitChange(unit)}
+                      className={`px-3 py-1 font-bold ${
+                        distanceUnit === unit
+                          ? "bg-palette-primary text-palette-primary-contrast"
+                          : "bg-white text-palette-primary-dark"
+                      }`}
+                    >
+                      {unit === MILE ? "mi" : "km"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div className="relative flex-1 flex flex-col min-h-0">
             <div className="px-8 py-4 ve-theme-body border-y ve-theme-border inline-block">
@@ -1035,6 +1181,7 @@ const LocatorInternal = ({
                   searchState={searchState}
                   resultCount={resultCount}
                   selectedDistanceOption={selectedDistanceOption}
+                  distanceUnit={distanceUnit}
                   filterDisplayName={filterDisplayName}
                 />
                 {hasFilterModalToggle && (
@@ -1081,6 +1228,7 @@ const LocatorInternal = ({
                       }
 
                       searchActions.setOffset(mobileResults.length);
+                      preserveMapView.current = false;
                       executeSearch(searchActions);
                       setSearchState("loading");
                     }}
@@ -1108,6 +1256,7 @@ const LocatorInternal = ({
               handleOpenNowClick={handleOpenNowClick}
               showDistanceOptions={showDistanceOptions}
               selectedDistanceOption={selectedDistanceOption}
+              distanceUnit={distanceUnit}
               handleDistanceClick={handleDistanceClick}
               handleClearFiltersClick={handleClearFiltersClick}
               accentColorCssValue={filterAccentColorCssVariable}
@@ -1148,10 +1297,10 @@ const LocatorInternal = ({
             </div>
           </div>
         )}
-        {showSearchAreaButton && (
+        {showSearchAreaButton && !autoSearchOnMapMove && (
           <div className="absolute top-10 left-0 right-0 flex justify-center">
             <Button
-              onClick={handleSearchAreaClick}
+              onClick={() => handleSearchAreaClick()}
               className="py-2 px-4 shadow-xl"
             >
               <Body>{t("searchThisArea", "Search This Area")}</Body>

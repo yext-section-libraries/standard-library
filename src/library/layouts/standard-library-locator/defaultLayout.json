@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "version": 86,
-      "sectionLibraryMigrationVersion": 8,
+      "sectionLibraryMigrationVersion": 9,
       "title": {
         "field": "",
         "constantValue": {
@@ -28,6 +28,7 @@
           {
             "type": "Locator",
             "props": {
+              "autoSearchOnMapMove": false,
               "pageHeading": {
                 "title": {
                   "defaultValue": "Find a Location"
@@ -41,7 +42,9 @@
                 "showDistanceOptions": false
               },
               "resultCard": [],
-              "distanceDisplay": "distanceFromUser"
+              "distanceDisplay": "distanceFromUser",
+              "showDistanceUnitToggle": false,
+              "defaultDistanceUnit": "browserLanguage"
             }
           }
         ]

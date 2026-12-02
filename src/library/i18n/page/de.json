@@ -58,7 +58,7 @@
   "logo": "Logo",
   "map": "Karte",
   "mapRequiresOptIn": "Diese Karte kann nur angezeigt werden, wenn Cookies aktiviert sind",
-  "mapRequiresWebGL": "",
+  "mapRequiresWebGL": "Die Karte ist nicht verfügbar, weil WebGL nicht verfügbar ist.",
   "mile_zero": "Meile",
   "mile_one": "Meile",
   "mile_other": "Meilen",
