@@ -1,6 +1,10 @@
 import type { SectionConfig, YextComponentConfig } from "@yext/visual-editor";
-import { boxConfig } from "../shared/design/containers.tsx";
-import type { ContainerProps } from "../shared/design/containers.tsx";
+import {
+  createContainer,
+  type ContainerProps,
+} from "../shared/design/containers.tsx";
+
+const boxConfig = createContainer("Box", {});
 
 // Disable this guidance to restore the planner's prior replacement behavior.
 const suggestBoxSectionReplacement = true;

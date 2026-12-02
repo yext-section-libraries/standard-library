@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { runPilot } from "./cli.ts";
+import { generateBrandLibrary } from "./cli.ts";
 import { compareFooterGeometry, sourceFooterLayout } from "./footerGeometry.ts";
 import { applyRepair, type Draft, type RepairIssue } from "./gateway.ts";
 import { sourceThemeFonts } from "./sourceTypography.ts";
@@ -174,8 +174,10 @@ const completed = (draft: Draft | Parameters<typeof applyRepair>[1]) => ({
 });
 const disconnect = Symbol("disconnect");
 
-test("layout pilot", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "layout-pilot-test-"));
+test("brand library generation", async (t) => {
+  const directory = await mkdtemp(
+    join(tmpdir(), "brand-library-generation-test-")
+  );
   const previousPath = process.env.PATH;
   const requests: Record<string, any>[] = [];
   const requestHeaders: import("node:http").IncomingHttpHeaders[] = [];
@@ -340,7 +342,7 @@ if (!args[3].endsWith("/missing-guide")) {
   const logPath = (name: string) =>
     join(directory, "logs", `${name.replaceAll("/", "-")}.log.txt`);
   const run = (name: string, path = "/coffee", extraArgs: string[] = []) =>
-    runPilot(
+    generateBrandLibrary(
       [
         origin + path,
         "--brand",

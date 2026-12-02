@@ -12,16 +12,14 @@ import {
   withGenerationCatalog,
   createPuckGenerationCatalog,
 } from "@yext/visual-editor/section-library-support";
-import * as VisualEditor from "@yext/visual-editor";
+import { MainContent } from "@yext/visual-editor";
 import { DesignPreviewEditor } from "./DesignPreviewEditor.tsx";
 import { sharedComponentConfigs } from "../library/shared/componentRegistry.ts";
 import { assignCompositionIds } from "../library/shared/design/compositionData.ts";
-import { constantText } from "../library/shared/design/content.tsx";
+import { constantText } from "../library/shared/design/textFields.ts";
 import { recipeNode as node } from "../library/shared/design/recipes.ts";
 import { translationLoaders } from "virtual:section-library-i18n";
 import "../library/shared/design/design.css";
-
-const { MainContent } = VisualEditor;
 
 const modules = import.meta.glob<{
   config: { id: string; category?: string };

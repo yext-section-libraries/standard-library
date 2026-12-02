@@ -1,8 +1,14 @@
 import type { SectionConfig, YextComponentConfig } from "@yext/visual-editor";
-import { listItemConfig } from "../shared/design/containers.tsx";
-import type { ContainerProps } from "../shared/design/containers.tsx";
+import {
+  createContainer,
+  type ContainerProps,
+} from "../shared/design/containers.tsx";
 
-export const ListItem: YextComponentConfig<ContainerProps> = listItemConfig;
+export const ListItem: YextComponentConfig<ContainerProps> = createContainer(
+  "List item",
+  { as: "li" },
+  ["li"]
+);
 
 export const config: SectionConfig = {
   id: "ListItem",

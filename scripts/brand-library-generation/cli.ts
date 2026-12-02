@@ -35,8 +35,8 @@ const { get: registrableDomain } = createRequire(import.meta.url)("psl") as {
 const usage = `Usage: npm run generate-brand-layout -- <url> [--brand <slug>] [--entity-schema <file>] [--evidence-dir <directory>] [--out <directory>] [--log-file <path>]
 
 Entity schema format: {"fields":{"name":"type.string","address":"type.address"}}
-Model override: LAYOUT_PILOT_MODEL. Optional gateway bearer key: LAYOUT_PILOT_API_KEY.
-Gateway business override: LAYOUT_PILOT_BUSINESS_ID.
+Model override: BRAND_LIBRARY_GENERATION_MODEL. Optional gateway bearer key: BRAND_LIBRARY_GENERATION_API_KEY.
+Gateway business override: BRAND_LIBRARY_GENERATION_BUSINESS_ID.
 An explicit output path must name a new directory.
 With --evidence-dir, save source evidence to a new directory or replay its saved evidence.
 Each run logs to a new .log.txt file in the OS temp directory by default.
@@ -101,7 +101,9 @@ function isWithin(directory: string, path: string) {
 
 async function writeArtifacts(target: string, files: Record<string, unknown>) {
   await mkdir(dirname(target), { recursive: true });
-  const staging = await mkdtemp(join(dirname(target), ".layout-pilot-"));
+  const staging = await mkdtemp(
+    join(dirname(target), ".brand-library-generation-")
+  );
   let reserved = false;
   try {
     for (const [name, value] of Object.entries(files)) {
@@ -243,7 +245,7 @@ async function runStage<T>(
   }
 }
 
-export async function runPilot(
+export async function generateBrandLibrary(
   args: string[],
   options: {
     endpoint?: string;
@@ -262,11 +264,11 @@ export async function runPilot(
   const { url, brand } = parseSource(positionals[0], values.brand);
   const runId = randomUUID();
   const target = resolve(
-    values.out ?? join(tmpdir(), `layout-pilot-${brand}-${runId}`)
+    values.out ?? join(tmpdir(), `brand-library-generation-${brand}-${runId}`)
   );
   const logPath = resolve(
     values["log-file"] ??
-      join(tmpdir(), `layout-pilot-${brand}-${runId}.log.txt`)
+      join(tmpdir(), `brand-library-generation-${brand}-${runId}.log.txt`)
   );
   const evidenceDirectory = values["evidence-dir"]
     ? resolve(values["evidence-dir"])
@@ -303,7 +305,7 @@ export async function runPilot(
     });
     await stage("Output directory", () => checkDestination(target));
     const scratchPath = await stage("Scratch setup", () =>
-      mkdtemp(join(tmpdir(), "layout-pilot-scratch-"))
+      mkdtemp(join(tmpdir(), "brand-library-generation-scratch-"))
     );
     scratch = scratchPath;
     const { captures, guide, snapshot } = await stage("Source evidence", () =>
@@ -368,7 +370,7 @@ export async function runPilot(
         });
         try {
           const contractModule = (await server.ssrLoadModule(
-            "/scripts/layout-pilot/contracts.ts"
+            "/scripts/brand-library-generation/contracts.ts"
           )) as typeof import("./contracts.ts");
           return {
             contractModule,
@@ -415,9 +417,12 @@ export async function runPilot(
     };
     const gateway = {
       endpoint: options.endpoint ?? gatewayUrl,
-      model: options.model ?? process.env.LAYOUT_PILOT_MODEL ?? defaultModel,
+      model:
+        options.model ??
+        process.env.BRAND_LIBRARY_GENERATION_MODEL ??
+        defaultModel,
       apiKey: options.apiKey,
-      businessId: process.env.LAYOUT_PILOT_BUSINESS_ID,
+      businessId: process.env.BRAND_LIBRARY_GENERATION_BUSINESS_ID,
       diagnostic: record,
     };
     log(`Generating a layout with ${gateway.model} at high reasoning effort`);
@@ -499,8 +504,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  runPilot(process.argv.slice(2), {
-    apiKey: process.env.LAYOUT_PILOT_API_KEY,
+  generateBrandLibrary(process.argv.slice(2), {
+    apiKey: process.env.BRAND_LIBRARY_GENERATION_API_KEY,
   }).catch((error) => {
     console.error(message(error));
     process.exitCode = 1;

@@ -7,50 +7,44 @@ import {
 } from "./theme.ts";
 import type { HeadingLevel, TypographyRole } from "@yext/visual-editor";
 import type { Slot } from "@puckeditor/core";
-import {
-  boxConfig,
-  stackConfig,
-  flexConfig,
-  columnsConfig,
-  cardConfig,
-  listConfig,
-  listItemConfig,
-} from "./containers.tsx";
-import {
-  dividerConfig,
-  spacerConfig,
-  iconConfig,
-  disclosureConfig,
-} from "./otherAtoms.tsx";
-import { collectionConfig } from "./collection.tsx";
-import {
-  buttonConfig,
-  headingConfig,
-  imageConfig,
-  paragraphConfig,
-  richTextConfig,
-} from "./content.tsx";
+import { Box } from "../../sections/Box.tsx";
+import { Button } from "../../sections/Button.tsx";
+import { Card } from "../../sections/Card.tsx";
+import { Collection } from "../../sections/Collection.tsx";
+import { Columns } from "../../sections/Columns.tsx";
+import { Disclosure } from "../../sections/Disclosure.tsx";
+import { Divider } from "../../sections/Divider.tsx";
+import { Flex } from "../../sections/Flex.tsx";
+import { Heading } from "../../sections/Heading.tsx";
+import { Icon } from "../../sections/Icon.tsx";
+import { Image } from "../../sections/Image.tsx";
+import { List } from "../../sections/List.tsx";
+import { ListItem } from "../../sections/ListItem.tsx";
+import { Paragraph } from "../../sections/Paragraph.tsx";
+import { RichText } from "../../sections/RichText.tsx";
+import { Spacer } from "../../sections/Spacer.tsx";
+import { Stack } from "../../sections/Stack.tsx";
 
 type Node = Slot[number];
 type Props = Record<string, any>;
 const defaults: Record<string, Props> = {
-  Box: boxConfig.defaultProps!,
-  Stack: stackConfig.defaultProps!,
-  Flex: flexConfig.defaultProps!,
-  Columns: columnsConfig.defaultProps!,
-  Card: cardConfig.defaultProps!,
-  Heading: headingConfig.defaultProps!,
-  Paragraph: paragraphConfig.defaultProps!,
-  RichText: richTextConfig.defaultProps!,
-  Button: buttonConfig.defaultProps!,
-  Image: imageConfig.defaultProps!,
-  List: listConfig.defaultProps!,
-  ListItem: listItemConfig.defaultProps!,
-  Divider: dividerConfig.defaultProps!,
-  Spacer: spacerConfig.defaultProps!,
-  Icon: iconConfig.defaultProps!,
-  Disclosure: disclosureConfig.defaultProps!,
-  Collection: collectionConfig.defaultProps!,
+  Box: Box.defaultProps!,
+  Stack: Stack.defaultProps!,
+  Flex: Flex.defaultProps!,
+  Columns: Columns.defaultProps!,
+  Card: Card.defaultProps!,
+  Heading: Heading.defaultProps!,
+  Paragraph: Paragraph.defaultProps!,
+  RichText: RichText.defaultProps!,
+  Button: Button.defaultProps!,
+  Image: Image.defaultProps!,
+  List: List.defaultProps!,
+  ListItem: ListItem.defaultProps!,
+  Divider: Divider.defaultProps!,
+  Spacer: Spacer.defaultProps!,
+  Icon: Icon.defaultProps!,
+  Disclosure: Disclosure.defaultProps!,
+  Collection: Collection.defaultProps!,
 };
 
 export function recipeNode(
@@ -119,7 +113,7 @@ export function editableNodes(
           typographyRole:
             typographyRole ?? (isHeading ? headingRole(tag) : "eyebrow"),
           typography: {
-            ...headingConfig.defaultProps?.typography,
+            ...Heading.defaultProps?.typography,
             textAlign:
               props.styles?.align === "right"
                 ? "end"
@@ -134,7 +128,7 @@ export function editableNodes(
           data: props.data,
           typographyRole,
           typography: {
-            ...paragraphConfig.defaultProps?.typography,
+            ...Paragraph.defaultProps?.typography,
             ...(props.styles?.fontStyle === "bold"
               ? { fontWeight: "700" }
               : {}),
@@ -154,7 +148,7 @@ export function editableNodes(
           data: props.data,
           loading: node.type === "HeroImageSlot" ? "eager" : "lazy",
           layout: {
-            ...imageConfig.defaultProps?.layout,
+            ...Image.defaultProps?.layout,
             ...(props.styles?.aspectRatio
               ? { aspectRatio: `${props.styles.aspectRatio}` }
               : {}),
@@ -278,7 +272,7 @@ export function sectionRecipe(name: string, props: Props): Slot {
             ],
             {
               layout: {
-                ...stackConfig.defaultProps?.layout,
+                ...Stack.defaultProps?.layout,
                 justifyContent: "center",
               },
             }
@@ -460,7 +454,7 @@ export function sectionContent(name: string, props: Props): Slot {
       "Stack",
       {
         layout: {
-          ...stackConfig.defaultProps?.layout,
+          ...Stack.defaultProps?.layout,
           maxWidth: "var(--ve-page-content-max-width)",
           width: "100%",
           gap: "var(--space-8, 2rem)",

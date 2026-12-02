@@ -1,8 +1,21 @@
 import type { SectionConfig, YextComponentConfig } from "@yext/visual-editor";
-import { flexConfig } from "../shared/design/containers.tsx";
-import type { ContainerProps } from "../shared/design/containers.tsx";
+import {
+  createContainer,
+  type ContainerProps,
+} from "../shared/design/containers.tsx";
 
-export const Flex: YextComponentConfig<ContainerProps> = flexConfig;
+export const Flex: YextComponentConfig<ContainerProps> = createContainer(
+  "Flex",
+  {
+    layout: {
+      display: "flex",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: "var(--space-4, 1rem)",
+    },
+  }
+);
 
 export const config: SectionConfig = {
   id: "Flex",

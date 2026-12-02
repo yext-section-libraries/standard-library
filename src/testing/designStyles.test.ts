@@ -1,7 +1,7 @@
 import { designVariable } from "../library/shared/design/styleVariables.ts";
 import { describe, expect, it } from "vitest";
 import { designStyle, safeCssValue } from "../library/shared/design/styles.ts";
-import { safeLink } from "../library/shared/design/content.tsx";
+import { safeLink } from "../library/shared/design/safeLink.ts";
 
 describe("authored style values", () => {
   it("keeps token fallbacks and CSS expressions", () => {

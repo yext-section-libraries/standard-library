@@ -16,7 +16,7 @@
     "prettier": "prettier --write --cache .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run ./src/testing/*.test.ts ./src/testing/*.test.tsx",
-    "test:generate-brand": "node --import tsx --test scripts/layout-pilot/pilot.test.ts",
+    "test:generate-brand": "node --import tsx --test scripts/brand-library-generation/brand-library-generation.test.ts",
     "test:generation": "SECTION_LIBRARY_REVISION_ID=local vitest run ./src/testing/layoutGeneration",
     "test:components": "SECTION_LIBRARY_REVISION_ID=local vitest run ./src/testing/*.test.ts ./src/testing/*.test.tsx ./src/testing/layoutGeneration",
     "test:design-css": "SECTION_LIBRARY_REVISION_ID=local vitest run src/testing/Composition.test.tsx src/testing/designStyles.test.ts",
@@ -26,8 +26,8 @@
     "convert-template": "yextve convert-template --apply --delete-source",
     "add-directory-locator": "yextve add-directory-locator",
     "regenerate-design-css": "node --import tsx scripts/generate-design-css.ts",
-    "export-layout-contract": "node --import tsx scripts/layout-pilot/export-contract.ts",
-    "generate-brand-layout": "node --import tsx scripts/layout-pilot/cli.ts"
+    "export-layout-contract": "node --import tsx scripts/brand-library-generation/export-contract.ts",
+    "generate-brand-layout": "node --import tsx scripts/brand-library-generation/cli.ts"
   },
   "engines": {
     "node": "^22.18.0"

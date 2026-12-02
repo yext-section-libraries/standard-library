@@ -1,14 +1,7 @@
 import * as React from "react";
-import { Puck, type Overrides } from "@puckeditor/core";
-import * as SectionLibrarySupport from "@yext/visual-editor/section-library-support";
+import { Puck } from "@puckeditor/core";
+import { translatedPuckFieldOverrides } from "@yext/visual-editor/section-library-support";
 import { localEditorPlugins } from "./editorPlugins.ts";
-
-// Source-linked editors share the full editor's translations. Keep older installed
-// packages usable when the source checkout is absent.
-const { translatedPuckFieldOverrides = {} } =
-  SectionLibrarySupport as typeof SectionLibrarySupport & {
-    translatedPuckFieldOverrides?: Overrides["fieldTypes"];
-  };
 
 // Puck resynchronizes its viewport when iframe options change identity. During the
 // first edit's history debounce, that would replace the original undo snapshot.

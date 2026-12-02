@@ -22,7 +22,7 @@ const server = await createServer({
 });
 try {
   const { exportContract, exportParityFixtures } = (await server.ssrLoadModule(
-    "/scripts/layout-pilot/contracts.ts"
+    "/scripts/brand-library-generation/contracts.ts"
   )) as typeof import("./contracts.ts");
   const bundle = await exportContract();
   const out = resolve(values.out);

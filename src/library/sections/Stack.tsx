@@ -1,8 +1,19 @@
 import type { SectionConfig, YextComponentConfig } from "@yext/visual-editor";
-import { stackConfig } from "../shared/design/containers.tsx";
-import type { ContainerProps } from "../shared/design/containers.tsx";
+import {
+  createContainer,
+  type ContainerProps,
+} from "../shared/design/containers.tsx";
 
-export const Stack: YextComponentConfig<ContainerProps> = stackConfig;
+export const Stack: YextComponentConfig<ContainerProps> = createContainer(
+  "Stack",
+  {
+    layout: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "var(--space-6, 1.5rem)",
+    },
+  }
+);
 
 export const config: SectionConfig = {
   id: "Stack",
