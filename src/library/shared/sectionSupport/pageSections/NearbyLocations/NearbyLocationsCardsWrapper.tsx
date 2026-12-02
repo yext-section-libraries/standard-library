@@ -138,9 +138,13 @@ const nearbyLocationCardsWrapperFields: YextFields<NearbyLocationCardsWrapperPro
       label: msg("fields.data", "Data"),
       objectFields: {
         title: {
-          generation: { required: false },
+          generation: {
+            required: false,
+            instructions:
+              "This is the title of each individual result card. Keep the name binding so each card shows its own location name. Use a separate Heading in the containing section for a group label.",
+          },
           type: "entityField",
-          label: msg("fields.name", "Name"),
+          label: msg("fields.cardName", "Card Name"),
           filter: { types: ["type.string"] },
         },
         radius: {

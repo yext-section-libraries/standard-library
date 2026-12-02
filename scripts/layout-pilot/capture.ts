@@ -4,9 +4,15 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { chromium, type Frame, type Locator, type Page } from "playwright";
-import { captureFooter, captureHeader } from "./sourceRegions.ts";
+import {
+  captureButtonStates,
+  captureFooter,
+  captureHeader,
+} from "./sourceRegions.ts";
+import { captureAboutMaps, captureBodyDisclosures } from "./bodyEvidence.ts";
 
 const exec = promisify(execFile);
+const pageScreenshotHeight = 3_000;
 const footerLandmarks =
   "footer, [role=contentinfo], #footer, #global-footer, .site-footer, .global-footer, .cmp-footer, [class~='footer' i], [data-testid='footer' i], nav[aria-label*='footer' i]";
 const footerSelector = `:is(${footerLandmarks}):not(article *, :is(${footerLandmarks}) *)`;
@@ -55,6 +61,8 @@ async function captureRegions(
       routeChanged,
       (async () => {
         const header = await captureHeader(page, hover, sampleInteractions);
+        const buttonStates =
+          hover && sampleInteractions ? await captureButtonStates(page) : [];
         const footerCapture = await captureFooter(
           page,
           footer,
@@ -62,7 +70,7 @@ async function captureRegions(
           sampleInteractions
         );
         if (page.url() !== sourceUrl) throw routeError();
-        return { header, footerCapture };
+        return { header, footerCapture, buttonStates };
       })(),
     ]);
   } finally {
@@ -158,6 +166,11 @@ export async function capturePage(url: URL, scratch: string) {
           ])
         );
         const sourceUrl = page.url();
+        const aboutMaps = await captureAboutMaps(page);
+        if (page.url() !== sourceUrl)
+          throw new SourceRouteChangedError(
+            "The source route changed during About capture"
+          );
         const inventory = await page.evaluate((footerSelector) => {
           const linkSamples = new Map<
             string,
@@ -262,6 +275,79 @@ export async function capturePage(url: URL, scratch: string) {
             const background = style.backgroundImage.includes("data:")
               ? undefined
               : style.backgroundImage;
+            const actionIcon =
+              (tag === "a" || tag === "button") &&
+              (/\b(?:directions?|phone|call)\b/i.test(text) ||
+                href?.startsWith("tel:") ||
+                /\/maps(?:[/?]|$)/i.test(href ?? ""))
+                ? (() => {
+                    const iconSelector =
+                      "svg, img, [class*=icon i], [data-icon]";
+                    const previous = element.previousElementSibling;
+                    const iconContainer =
+                      element.querySelector(iconSelector) ??
+                      (previous?.matches(iconSelector) ? previous : null);
+                    const icon =
+                      iconContainer?.querySelector("svg, img") ?? iconContainer;
+                    if (!icon?.checkVisibility()) return undefined;
+                    const iconBounds = icon.getBoundingClientRect();
+                    if (
+                      !iconBounds.width ||
+                      !iconBounds.height ||
+                      iconBounds.width > 64 ||
+                      iconBounds.height > 64
+                    )
+                      return undefined;
+                    const iconStyle = getComputedStyle(icon);
+                    const badge = [icon, icon.parentElement].flatMap(
+                      (candidate) => {
+                        if (!candidate || candidate === element) return [];
+                        const bounds = candidate.getBoundingClientRect();
+                        if (bounds.width > 64 || bounds.height > 64) return [];
+                        const { backgroundColor, borderRadius } =
+                          getComputedStyle(candidate);
+                        return backgroundColor !== "rgba(0, 0, 0, 0)" &&
+                          borderRadius !== "0px"
+                          ? [{ backgroundColor, borderRadius }]
+                          : [];
+                      }
+                    )[0];
+                    const reference =
+                      icon.querySelector("use")?.getAttribute("href") ||
+                      icon.querySelector("use")?.getAttribute("xlink:href") ||
+                      icon.getAttribute("data-icon") ||
+                      icon.getAttribute("src");
+                    return {
+                      label:
+                        icon.getAttribute("aria-label") ||
+                        icon.getAttribute("alt") ||
+                        icon.querySelector("title")?.textContent,
+                      reference: reference?.startsWith("data:")
+                        ? undefined
+                        : reference?.slice(0, 240),
+                      className: icon.getAttribute("class")?.slice(0, 180),
+                      paint: [
+                        iconStyle.color,
+                        iconStyle.fill,
+                        iconStyle.stroke,
+                      ],
+                      badge,
+                      size: [
+                        Math.round(iconBounds.width),
+                        Math.round(iconBounds.height),
+                      ],
+                      path: icon
+                        .querySelector("path")
+                        ?.getAttribute("d")
+                        ?.slice(0, 200),
+                      placement: !element.contains(icon)
+                        ? "leading sibling"
+                        : iconBounds.x < rect.x + rect.width / 2
+                          ? "leading"
+                          : "trailing",
+                    };
+                  })()
+                : undefined;
             if (
               !structural &&
               !text &&
@@ -277,6 +363,7 @@ export async function capturePage(url: URL, scratch: string) {
               href,
               src: src?.startsWith("data:") ? undefined : src,
               alt: element.getAttribute("alt") ?? undefined,
+              actionIcon,
               bounds: [
                 rect.x,
                 rect.y + window.scrollY,
@@ -326,16 +413,58 @@ export async function capturePage(url: URL, scratch: string) {
           quality: 80,
           animations: "disabled",
           fullPage: true,
-          clip: { x: 0, y: 0, width, height: Math.min(documentHeight, 3_000) },
+          clip: {
+            x: 0,
+            y: 0,
+            width,
+            height: Math.min(documentHeight, pageScreenshotHeight),
+          },
           path: join(scratch, `${name}.jpg`),
         });
-        const { header, footerCapture } = await captureRegions(
+        const footerBounds = (await footer.count())
+          ? await footer.boundingBox({ timeout: 1_000 }).catch(() => null)
+          : null;
+        const bodyEnd = Math.min(
+          documentHeight,
+          footerBounds?.y ?? documentHeight
+        );
+        const continuationBounds = {
+          x: 0,
+          y: pageScreenshotHeight,
+          width,
+          height: Math.min(
+            pageScreenshotHeight,
+            Math.floor(bodyEnd) - pageScreenshotHeight
+          ),
+        };
+        const bodyContinuation =
+          continuationBounds.height > 0
+            ? await page
+                .screenshot({
+                  type: "jpeg",
+                  quality: 75,
+                  animations: "disabled",
+                  fullPage: true,
+                  clip: continuationBounds,
+                  path: join(scratch, `${name}-body.jpg`),
+                  timeout: 4_000,
+                })
+                .catch(() => undefined)
+            : undefined;
+        const { header, footerCapture, buttonStates } = await captureRegions(
           page,
           footer,
           sourceUrl,
           name === "desktop",
           sampleInteractions
         );
+        const bodyDisclosures = sampleInteractions
+          ? await captureBodyDisclosures(page)
+          : [];
+        if (page.url() !== sourceUrl)
+          throw new SourceRouteChangedError(
+            "The source route changed during body disclosure capture"
+          );
         if (!sampleInteractions) {
           header.data.notes.push(
             "The source route changed during capture. Retried without probing controls."
@@ -352,7 +481,13 @@ export async function capturePage(url: URL, scratch: string) {
           height,
           finalUrl: sourceUrl,
           ...inventory,
+          ...(bodyContinuation
+            ? { bodyContinuationBounds: continuationBounds }
+            : {}),
           header: header.data,
+          bodyDisclosures,
+          buttonStates,
+          aboutMaps,
           footer: footerTree,
           footerEvidence,
         };
@@ -360,6 +495,7 @@ export async function capturePage(url: URL, scratch: string) {
         captures.push({
           data,
           screenshot,
+          bodyContinuation,
           headerScreenshot: header.screenshot,
           expandedHeaderScreenshot: header.expandedScreenshot,
           footerScreenshot,

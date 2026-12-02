@@ -201,16 +201,18 @@ async function readLinks(
   region: Locator,
   {
     hidden = false,
+    visual = false,
     previouslyVisible,
     remember = false,
   }: {
     hidden?: boolean;
+    visual?: boolean;
     previouslyVisible?: JSHandle<WeakSet<HTMLAnchorElement>>;
     remember?: boolean;
   } = {}
 ) {
   return region.evaluateAll(
-    (roots, { hidden, previouslyVisible, remember }) =>
+    (roots, { hidden, visual, previouslyVisible, remember }) =>
       Array.from(
         roots[0]?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? []
       ).flatMap((link) => {
@@ -222,6 +224,7 @@ async function readLinks(
         )
           return [];
         const bounds = link.getBoundingClientRect();
+        const hiddenAncestor = link.closest('[aria-hidden="true"]');
         let visible =
           link.getClientRects().length > 0 &&
           bounds.right > 0 &&
@@ -230,7 +233,8 @@ async function readLinks(
             opacityProperty: true,
             visibilityProperty: true,
           }) &&
-          !link.closest('[aria-hidden="true"], [inert]');
+          !link.closest("[inert]") &&
+          (!hiddenAncestor || (visual && hiddenAncestor.contains(roots[0])));
         // Keep links below the fold in normal page flow. A fixed drawer
         // outside the viewport can't be reached by scrolling the document.
         if (visible && (bounds.bottom <= 0 || bounds.top >= innerHeight)) {
@@ -273,7 +277,7 @@ async function readLinks(
           },
         ];
       }),
-    { hidden, previouslyVisible, remember }
+    { hidden, visual, previouslyVisible, remember }
   );
 }
 
@@ -283,29 +287,36 @@ async function headerRoots(page: Page) {
     .filter({ visible: true })
     .all();
   const roots = [];
+  let hasSemanticRoot = false;
   for (const landmark of landmarks) {
-    const global = await landmark.evaluate((element) => {
+    const kind = await landmark.evaluate((element) => {
+      const kind = element.matches('header, [role="banner"]')
+        ? "semantic"
+        : "custom";
       const main = element.closest("main, [role=main]");
-      if (!main) return true;
+      if (!main) return kind;
       // Some sites wrap the whole page, including its global header, in main.
       const heading = main.querySelector("h1");
+      if (!heading || element.contains(heading)) return;
       const { top, width, height } = element.getBoundingClientRect();
-      return Boolean(
-        heading &&
+      const precedesHeading =
         element.compareDocumentPosition(heading) &
-          Node.DOCUMENT_POSITION_FOLLOWING &&
-        !element.contains(heading) &&
+        Node.DOCUMENT_POSITION_FOLLOWING;
+      if (
+        precedesHeading &&
         top < 160 &&
         width >= innerWidth * 0.8 &&
         height <= 260 &&
         element.querySelectorAll("a[href], button, [role=button]").length > 1
-      );
+      )
+        return kind;
     });
-    if (global) roots.push(landmark);
+    if (kind) roots.push(landmark);
+    if (kind === "semantic") hasSemanticRoot = true;
     if (roots.length === 4) break;
   }
-  if (roots.length) return roots;
-  // Search navigation and its wrappers for custom headers that render inside main.
+  if (hasSemanticRoot) return roots;
+  // Custom headers can split utility and primary navigation into separate rows.
   const navigation = page
     .locator(
       `${navigationSelector}, [id*="header" i], [class*="header" i], [data-testid*="header" i]`
@@ -315,14 +326,18 @@ async function headerRoots(page: Page) {
     .locator(
       "xpath=ancestor-or-self::*[self::div or self::section or self::nav]"
     );
-  for (const candidate of (await navigation.all()).slice(0, 40)) {
-    const top = await candidate.evaluate((element) => {
-      const content =
-        document.querySelector("h1") ??
-        document.querySelector("main, [role=main]");
+  const indices = await navigation.evaluateAll((candidates) => {
+    const content =
+      document.querySelector(
+        'nav[aria-label*="breadcrumb" i], [role="navigation"][aria-label*="breadcrumb" i], h1'
+      ) ?? document.querySelector("main, [role=main]");
+    const selected: Element[] = [];
+    const indices: number[] = [];
+    for (const [index, element] of candidates.entries()) {
       const { top, bottom, width, height } = element.getBoundingClientRect();
       if (
         element.closest("footer, [role=contentinfo]") ||
+        selected.some((root) => root.contains(element)) ||
         top < -1 ||
         top >= 160 ||
         bottom > 260 ||
@@ -335,27 +350,32 @@ async function headerRoots(page: Page) {
               Node.DOCUMENT_POSITION_FOLLOWING
             )))
       )
-        return false;
-      return (
-        [...element.querySelectorAll("a[href], button, [role=button]")].filter(
-          (control) => {
-            const rect = control.getBoundingClientRect();
-            return (
-              rect.width > 0 &&
-              rect.height > 0 &&
-              rect.bottom > 0 &&
-              control.checkVisibility({
-                opacityProperty: true,
-                visibilityProperty: true,
-              })
-            );
-          }
-        ).length > 1
+        continue;
+      const controls = element.querySelectorAll(
+        "a[href], button, [role=button]"
       );
-    });
-    if (top) return [candidate];
-  }
-  return [];
+      const visibleControls = [...controls].filter((control) => {
+        const rect = control.getBoundingClientRect();
+        return (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.bottom > 0 &&
+          rect.right > 0 &&
+          rect.left < innerWidth &&
+          control.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        );
+      });
+      if (visibleControls.length < 2) continue;
+      selected.push(element);
+      indices.push(index);
+      if (indices.length === 4) break;
+    }
+    return indices;
+  });
+  return indices.length ? indices.map((index) => navigation.nth(index)) : roots;
 }
 
 async function chromeScreenshot(page: Page, roots: Locator[]) {
@@ -381,13 +401,64 @@ async function chromeScreenshot(page: Page, roots: Locator[]) {
   });
 }
 
-async function linkStyle(link: Locator) {
-  return link.evaluate((element) => {
+async function controlStyle(control: Locator) {
+  return control.evaluate((element) => {
     const style = getComputedStyle(element);
+    const paint = {
+      read(style: CSSStyleDeclaration) {
+        return {
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          backgroundImage:
+            style.backgroundImage === "none"
+              ? undefined
+              : style.backgroundImage.slice(0, 180),
+          fontWeight: style.fontWeight,
+          textDecoration: style.textDecorationLine,
+          ...(style.textDecorationLine !== "none" && {
+            decorationStyle: style.textDecorationStyle,
+            decorationColor: style.textDecorationColor,
+            decorationThickness: style.textDecorationThickness,
+            underlineOffset: style.textUnderlineOffset,
+          }),
+          borders: [
+            style.borderTop,
+            style.borderRight,
+            style.borderBottom,
+            style.borderLeft,
+          ],
+          boxShadow: style.boxShadow === "none" ? undefined : style.boxShadow,
+          opacity: style.opacity,
+          visibility: style.visibility,
+        };
+      },
+      pseudo(node: Element) {
+        return ["::before", "::after"].flatMap((selector) => {
+          const computed = getComputedStyle(node, selector);
+          return computed.content === "none" || computed.content === "normal"
+            ? []
+            : [
+                {
+                  selector,
+                  ...paint.read(computed),
+                  width: computed.width,
+                  height: computed.height,
+                  transform: computed.transform,
+                },
+              ];
+        });
+      },
+    };
     return {
-      color: style.color,
-      backgroundColor: style.backgroundColor,
-      textDecoration: style.textDecorationLine,
+      ...paint.read(style),
+      pseudoElements: paint.pseudo(element),
+      children: Array.from(element.querySelectorAll("span, strong, em, i"))
+        .slice(0, 4)
+        .map((node) => ({
+          tag: node.tagName.toLowerCase(),
+          ...paint.read(getComputedStyle(node)),
+          pseudoElements: paint.pseudo(node),
+        })),
       outline: style.outlineStyle === "none" ? "none" : style.outline,
       outlineOffset: style.outlineOffset,
       focusVisible: element.matches(":focus-visible"),
@@ -395,11 +466,11 @@ async function linkStyle(link: Locator) {
   });
 }
 
-async function waitForLinkStyles(link: Locator) {
-  await link.evaluate(
+async function waitForControlStyles(control: Locator) {
+  await control.evaluate(
     async (element) => {
       const transitions = element
-        .getAnimations()
+        .getAnimations({ subtree: true })
         .filter((animation) => animation instanceof CSSTransition);
       if (transitions.length)
         await Promise.race([
@@ -416,12 +487,41 @@ async function sampleLinks(
   page: Page,
   roots: Locator[],
   hover: boolean,
-  limit: number
+  limit: number,
+  perRow = false
 ) {
   const samples = [];
   for (const root of roots) {
     const links = root.locator("a[href]").filter({ visible: true });
-    for (const link of (await links.all()).slice(0, 12)) {
+    const candidates = await links.all();
+    const rows = await links.evaluateAll((elements) => {
+      const centers: number[] = [];
+      return elements.flatMap((element, index) => {
+        const link = element as HTMLAnchorElement;
+        if (!link.innerText.trim() || !/^https?:/.test(link.href)) return [];
+        const rect = element.getBoundingClientRect();
+        if (
+          rect.bottom <= 0 ||
+          rect.top >= innerHeight ||
+          rect.right <= 0 ||
+          rect.left >= innerWidth
+        )
+          return [];
+        const center = rect.y + rect.height / 2;
+        let row = centers.findIndex((value) => Math.abs(value - center) <= 12);
+        if (row < 0) row = centers.push(center) - 1;
+        return [{ index, row, rowY: Math.round(centers[row]) }];
+      });
+    });
+    const counts = new Map<number, number>();
+    const selected = perRow
+      ? rows.flatMap(({ index, row, rowY }) => {
+          const count = counts.get(row) ?? 0;
+          counts.set(row, count + 1);
+          return count < 2 ? [{ link: candidates[index], rowY }] : [];
+        })
+      : candidates.slice(0, 12).map((link) => ({ link, rowY: undefined }));
+    for (const { link, rowY } of selected) {
       const identity = await link.evaluate((element: HTMLAnchorElement) => ({
         href: element.href,
         label: (
@@ -434,16 +534,22 @@ async function sampleLinks(
       const sample: {
         label: string;
         href: string;
-        rest: Awaited<ReturnType<typeof linkStyle>>;
-        hover?: Awaited<ReturnType<typeof linkStyle>>;
-        focus?: Awaited<ReturnType<typeof linkStyle>>;
+        rowY?: number;
+        rest: Awaited<ReturnType<typeof controlStyle>>;
+        hover?: Awaited<ReturnType<typeof controlStyle>>;
+        focus?: Awaited<ReturnType<typeof controlStyle>>;
         unavailable: string[];
-      } = { ...identity, rest: await linkStyle(link), unavailable: [] };
+      } = {
+        ...identity,
+        rowY,
+        rest: await controlStyle(link),
+        unavailable: [],
+      };
       try {
         if (hover) {
           await link.hover({ timeout: 750 });
-          await waitForLinkStyles(link);
-          sample.hover = await linkStyle(link);
+          await waitForControlStyles(link);
+          sample.hover = await controlStyle(link);
         } else {
           await link.hover({ trial: true, timeout: 750 });
         }
@@ -457,8 +563,8 @@ async function sampleLinks(
         // Keyboard input establishes the focus-visible modality without activating a link.
         await page.keyboard.press("Tab");
         await link.focus({ timeout: 750 }).catch(() => {});
-        await waitForLinkStyles(link).catch(() => {});
-        const focus = await linkStyle(link);
+        await waitForControlStyles(link).catch(() => {});
+        const focus = await controlStyle(link);
         if (focus.focusVisible) sample.focus = focus;
         else sample.unavailable.push("keyboard focus could not be observed");
         await link.evaluate((element: HTMLElement) => element.blur());
@@ -470,6 +576,85 @@ async function sampleLinks(
       samples.push(sample);
       if (samples.length >= limit) return samples;
     }
+  }
+  return samples;
+}
+
+export async function captureButtonStates(page: Page) {
+  const buttons = page
+    .locator(
+      ':is(button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"])):not(a, a *, :disabled, [aria-disabled="true"], [inert] *)'
+    )
+    .filter({ visible: true });
+  const candidates = await buttons.evaluateAll(
+    (elements, headerLandmarks) =>
+      elements.flatMap((element, index) => {
+        const bounds = element.getBoundingClientRect();
+        if (
+          bounds.right <= 0 ||
+          bounds.left >= innerWidth ||
+          bounds.bottom <= 0 ||
+          bounds.top >= innerHeight * 2
+        )
+          return [];
+        const label = (
+          element.getAttribute("aria-label") ||
+          (element instanceof HTMLInputElement
+            ? element.value
+            : (element as HTMLElement).innerText) ||
+          element.getAttribute("title") ||
+          ""
+        )
+          .trim()
+          .replace(/\s+/g, " ")
+          .slice(0, 100);
+        if (!label) return [];
+        const region = element.closest(headerLandmarks)
+          ? "header"
+          : element.closest('footer, [role="contentinfo"]')
+            ? "footer"
+            : "body";
+        return [
+          {
+            index,
+            label,
+            region,
+            bounds: [
+              bounds.x + scrollX,
+              bounds.y + scrollY,
+              bounds.width,
+              bounds.height,
+            ].map(Math.round),
+          },
+        ];
+      }),
+    headerLandmarks
+  );
+  const labelsByRegion = new Map<string, Set<string>>();
+  const samples = [];
+  for (const { index, ...identity } of candidates) {
+    const labels = labelsByRegion.get(identity.region) ?? new Set();
+    const label = identity.label.toLowerCase();
+    if (labels.has(label) || labels.size >= 6) continue;
+    labels.add(label);
+    labelsByRegion.set(identity.region, labels);
+    const button = buttons.nth(index);
+    try {
+      await page.mouse.move(0, 0);
+      const rest = await controlStyle(button);
+      await button.hover({ timeout: 750 });
+      await waitForControlStyles(button);
+      samples.push({ ...identity, rest, hover: await controlStyle(button) });
+    } catch {
+      samples.push({
+        ...identity,
+        unavailable: "hover obstructed or button moved",
+      });
+    }
+  }
+  if (samples.length) {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   }
   return samples;
 }
@@ -510,11 +695,13 @@ async function sampleDisclosures(
     );
     const controls = (
       region === "header"
-        ? disclosures.or(
-            root.getByRole("button", {
-              name: menuLabel,
-            })
-          )
+        ? disclosures
+            .or(root.getByRole("button", { name: menuLabel }))
+            .or(
+              root
+                .locator("button, [role=button]")
+                .filter({ hasText: menuLabel })
+            )
         : disclosures
     ).filter({ visible: true });
     for (const control of (await controls.all()).slice(
@@ -726,6 +913,12 @@ async function hasVisibleModal(page: Page) {
   );
 }
 
+function isAriaHidden(root: Locator) {
+  return root.evaluate((element) =>
+    Boolean(element.closest('[aria-hidden="true"]'))
+  );
+}
+
 export async function captureHeader(
   page: Page,
   hover: boolean,
@@ -747,10 +940,14 @@ export async function captureHeader(
     );
     return { data: { notes } };
   }
-  const rows = (await Promise.all(roots.map(readRegion))).filter(Boolean);
+  const rows = (await Promise.all(roots.map(readRegion))).filter(
+    (row) => row !== undefined
+  );
   const links = (
-    await Promise.all(roots.map((root) => readLinks(root)))
+    await Promise.all(roots.map((root) => readLinks(root, { visual: true })))
   ).flat();
+  if ((await Promise.all(roots.map(isAriaHidden))).some(Boolean))
+    notes.push("Visually present header rows were marked aria-hidden.");
   const top = await headerPositions(roots);
   const screenshot = await chromeScreenshot(page, roots).catch(() => undefined);
   if (!screenshot) notes.push("Header screenshot unavailable.");
@@ -761,7 +958,7 @@ export async function captureHeader(
   const scrolled = await headerPositions(roots);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const linkStates = sampleInteractions
-    ? await sampleLinks(page, roots, hover, 4)
+    ? await sampleLinks(page, roots, hover, 12, true)
     : [];
   const { samples: disclosures, expandedScreenshot } = sampleInteractions
     ? await sampleDisclosures(page, roots, "header", hover)
@@ -807,12 +1004,14 @@ export async function captureFooter(
   }
   const tree = await readRegion(footer);
   const [links, hiddenLinks] = await Promise.all([
-    readLinks(footer),
-    readLinks(footer, { hidden: true }),
+    readLinks(footer, { visual: true }),
+    readLinks(footer, { hidden: true, visual: true }),
   ]);
   const notes: string[] = [];
   if (await hasVisibleModal(page))
     notes.push("A modal overlay was visible during footer capture.");
+  if (await isAriaHidden(footer))
+    notes.push("The visually present footer was marked aria-hidden.");
   const screenshot = await footer
     .screenshot({
       type: "jpeg",

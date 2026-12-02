@@ -8,6 +8,7 @@ import {
   SurfaceValue,
   TypographyRole,
   InteractionRole,
+  getThemeColorCssValue,
 } from "@yext/visual-editor";
 export type PhoneAtomProps = {
   phoneNumber: string;
@@ -24,6 +25,7 @@ export type PhoneAtomProps = {
   labelColor?: ThemeColor;
   iconColor?: ThemeColor;
   iconSize?: number;
+  iconTreatment?: "badge" | "inline";
   onClick?: () => void;
 };
 
@@ -42,19 +44,30 @@ export const PhoneAtom = (props: PhoneAtomProps) => {
 
   return (
     <div className={"components flex gap-2 items-center"}>
-      {props.includeIcon && (
-        <Background
-          surface="muted"
-          background={props.backgroundColor ?? props.surface}
-          color={props.iconColor}
-          className="h-10 w-10 flex justify-center rounded-full items-center"
-        >
+      {props.includeIcon &&
+        (props.iconTreatment === "inline" ? (
           <FaPhone
-            className={props.iconSize ? "shrink-0" : "w-4 h-4"}
-            size={props.iconSize}
+            aria-hidden="true"
+            focusable="false"
+            className="shrink-0"
+            size={props.iconSize ?? 16}
+            style={{
+              color: getThemeColorCssValue(props.iconColor ?? props.linkColor),
+            }}
           />
-        </Background>
-      )}
+        ) : (
+          <Background
+            surface="muted"
+            background={props.backgroundColor ?? props.surface}
+            color={props.iconColor}
+            className="h-10 w-10 flex justify-center rounded-full items-center"
+          >
+            <FaPhone
+              className={props.iconSize ? "shrink-0" : "w-4 h-4"}
+              size={props.iconSize}
+            />
+          </Background>
+        ))}
       {props.label && (
         <Body
           typographyRole={props.typographyRole}

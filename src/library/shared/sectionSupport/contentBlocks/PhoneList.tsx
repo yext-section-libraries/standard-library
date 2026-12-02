@@ -140,6 +140,7 @@ export const PhoneListComponent: PuckComponent<PhoneListProps> = (props) => {
                     labelColor={styles.labelColor}
                     iconColor={styles.iconColor}
                     iconSize={styles.iconSize}
+                    iconTreatment={styles.iconTreatment}
                     label={phone.label}
                     phoneNumber={phone.number}
                     format={styles.phoneFormat}

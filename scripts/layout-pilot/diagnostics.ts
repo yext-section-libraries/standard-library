@@ -1,8 +1,17 @@
 import { closeSync, openSync, writeSync } from "node:fs";
 
+type DiagnosticValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | DiagnosticValue[]
+  | { [key: string]: DiagnosticValue };
+
 export type Diagnostic = (
   event: string,
-  fields?: Record<string, string | number | undefined>
+  fields?: Record<string, DiagnosticValue>
 ) => void;
 
 export function openRunLog(path: string) {

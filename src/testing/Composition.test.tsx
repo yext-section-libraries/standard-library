@@ -1129,6 +1129,123 @@ describe("responsive styles and accessibility", () => {
     expect(getComputedStyle(button).color).toBe("rgb(85, 102, 119)");
   });
 
+  it("renders a navigation row with the theme hover underline and separate focus state", async () => {
+    testSetup({
+      navigationLinkDefaultTextDecoration: "none",
+      navigationLinkHoverTextDecoration: "underline solid #c63663",
+      navigationLinkActiveTextDecoration: "none",
+    });
+    const link = (label: string) =>
+      recipeNode("ListItem", {}, [
+        recipeNode("Button", {
+          interactionRole: "navigation-link",
+          cta: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: { label, link: "#", linkType: "URL" },
+          },
+          states: {
+            focusVisible: {
+              surface: { outlineStyle: "dashed", outlineWidth: "2px" },
+            },
+          },
+        }),
+      ]);
+    const node = recipeNode("Box", { as: "header" }, [
+      recipeNode("List", { layout: { flexDirection: "row" } }, [
+        link("Offers"),
+        link("Locations"),
+      ]),
+    ]);
+    const view = render(
+      provider(<Render config={config} data={data([node])} />)
+    );
+    await page.viewport(1440, 1000);
+    const offers = view.getByRole("link", { name: "Offers" });
+    const locations = view.getByRole("link", { name: "Locations" });
+    expect(offers.getBoundingClientRect().top).toBe(
+      locations.getBoundingClientRect().top
+    );
+    expect(offers.getBoundingClientRect().left).toBeLessThan(
+      locations.getBoundingClientRect().left
+    );
+    await userEvent.unhover(offers);
+    await userEvent.tab();
+    expect(offers.matches(":focus-visible")).toBe(true);
+    expect(getComputedStyle(offers).outlineStyle).toBe("dashed");
+    expect(getComputedStyle(offers).textDecorationLine).toBe("none");
+    await userEvent.hover(offers);
+    expect(getComputedStyle(offers).textDecorationLine).toBe("underline");
+    expect(getComputedStyle(offers).textDecorationColor).toBe(
+      "rgb(198, 54, 99)"
+    );
+  });
+
+  it("renders a leading directions pin and an inline phone icon", () => {
+    const view = render(
+      provider(
+        <Render
+          config={config}
+          data={data([
+            recipeNode("GetDirections", {
+              ...publicComponents.GetDirections.defaultProps,
+              variant: "primary",
+              showDirectionsMarker: true,
+              markerSize: 19,
+              markerColor: "primary",
+            }),
+            recipeNode("Phone", {
+              ...publicComponents.Phone.defaultProps,
+              styles: {
+                ...publicComponents.Phone.defaultProps.styles,
+                includeIcon: true,
+                iconTreatment: "inline",
+                iconSize: 18,
+              },
+            }),
+          ])}
+        />,
+        {
+          mainPhone: "+17035551234",
+          yextDisplayCoordinate: { latitude: 40.7, longitude: -74 },
+        }
+      )
+    );
+    const directions = view.getByRole("link", { name: "Get Directions" });
+    expect(directions.querySelector("svg")?.getAttribute("width")).toBe("19");
+    expect(directions.getAttribute("href")).toContain("40.7");
+    const phone = view.container.querySelector("a[href^='tel:']")!;
+    const handset = phone.parentElement?.querySelector("svg");
+    expect(handset?.getAttribute("width")).toBe("18");
+    expect(handset?.getAttribute("aria-hidden")).toBe("true");
+    expect(handset?.closest(".rounded-full")).toBeNull();
+  });
+
+  it("renders authored HTML in an expanded FAQ", () => {
+    const faq = recipeNode("Disclosure", { initiallyOpen: true }, [
+      recipeNode("RichText", {
+        data: {
+          text: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: {
+              defaultValue: {
+                html: '<p>Order <a href="/online">online</a>.</p>',
+              },
+            },
+          },
+        },
+      }),
+    ]);
+    const view = render(
+      provider(<Render config={config} data={data([faq])} />)
+    );
+    expect(view.getByRole("link", { name: "online" }).checkVisibility()).toBe(
+      true
+    );
+    expect(view.queryByText("Tell your story here.")).toBeNull();
+  });
+
   it("uses a solid sample of the page gradient for text, borders, and their swatches", async () => {
     const pageColor = "var(--ve-color-background)";
     testSetup({
@@ -1600,6 +1717,8 @@ describe("responsive styles and accessibility", () => {
           headerHeight
         );
         expect(below.getBoundingClientRect().top).toBeGreaterThan(belowTop);
+        fireEvent.pointerDown(below);
+        expect(details.open).toBe(true);
         return;
       }
 
@@ -1616,6 +1735,11 @@ describe("responsive styles and accessibility", () => {
         expect(rect.left).toBeCloseTo(triggerRect.left);
       }
 
+      fireEvent.pointerDown(link);
+      expect(details.open).toBe(true);
+      fireEvent.pointerDown(below);
+      expect(details.open).toBe(false);
+      fireEvent.click(summary);
       link.focus();
       expect(document.activeElement).toBe(link);
       fireEvent.keyDown(link, { key: "Escape" });

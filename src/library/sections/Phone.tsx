@@ -35,6 +35,7 @@ export interface PhoneProps {
     includePhoneHyperlink: boolean;
     /** Whether to include the phone icon, defaults to true */
     includeIcon?: boolean;
+    iconTreatment?: "badge" | "inline";
     /** The color applied to both the phone icon background and the phone link. */
     color?: ThemeColor;
     backgroundColor?: SurfaceValue;
@@ -98,6 +99,19 @@ export const PhoneStyleFields: YextFields<PhoneProps["styles"]> = {
     label: msg("fields.iconSize", "Icon Size (px)"),
     min: 1,
     generation: { required: false },
+  },
+  iconTreatment: {
+    type: "radio",
+    label: "Phone icon treatment",
+    options: [
+      { label: "Badge", value: "badge" },
+      { label: "Inline", value: "inline" },
+    ],
+    generation: {
+      required: false,
+      instructions:
+        "Use inline for a handset without a filled badge. The default badge is circular.",
+    },
   },
   phoneFormat: {
     label: msg("fields.phoneFormat", "Phone Format"),
@@ -169,6 +183,7 @@ const PhoneComponent = ({ data, styles, parentData }: PhoneProps) => {
         labelColor={styles.labelColor}
         iconColor={styles.iconColor}
         iconSize={styles.iconSize}
+        iconTreatment={styles.iconTreatment}
         eventName={`phone`}
         format={styles.phoneFormat}
         label={resolveComponentData(data.label, i18n.language, streamDocument)}

@@ -5,7 +5,105 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { runPilot } from "./cli.ts";
+import { compareFooterGeometry, sourceFooterLayout } from "./footerGeometry.ts";
 import { applyRepair, type Draft, type RepairIssue } from "./gateway.ts";
+import { sourceThemeFonts } from "./sourceTypography.ts";
+
+test("selects stable theme fonts from observed headline and body stacks", () => {
+  const entry = (tag: string, family: string, weight: string, y: number) => ({
+    tag,
+    text: "Sample",
+    bounds: [0, y, 100, 20],
+    style: { font: [family, "20px", weight] },
+  });
+  const capture = {
+    header: { rows: [{ bounds: [0, 0, 1440, 100] }] },
+    footer: { bounds: [0, 300, 1440, 50] },
+    entries: [
+      entry("p", "Lato", "400", 20),
+      entry("h1", "Unregistered Display, Arial, sans-serif", "800", 110),
+      entry("p", '"Proxima Nova Regular", Arial, sans-serif', "400", 200),
+      entry("p", "Lato", "400", 310),
+    ],
+  };
+  const fonts = ["Lato", "Nunito", "Nunito Sans", "Arimo", "Source Sans 3"];
+  assert.deepEqual(sourceThemeFonts([capture, capture], fonts), {
+    headlineFontFamily: "Nunito",
+    bodyFontFamily: "Nunito Sans",
+    bodySmallFontFamily: "Nunito Sans",
+    bodyLargeFontFamily: "Nunito Sans",
+  });
+  assert.deepEqual(
+    sourceThemeFonts(
+      [
+        {
+          ...capture,
+          entries: [
+            entry("h1", '"Unregistered Sans"', "300", 110),
+            entry("li", '"Unregistered Sans", Arial, sans-serif', "400", 200),
+          ],
+        },
+      ],
+      fonts
+    ),
+    {
+      headlineFontFamily: "Source Sans 3",
+      bodyFontFamily: "Source Sans 3",
+      bodySmallFontFamily: "Source Sans 3",
+      bodyLargeFontFamily: "Source Sans 3",
+    }
+  );
+});
+
+test("extracts relative footer row dimensions through a single wrapper", () => {
+  assert.deepEqual(
+    sourceFooterLayout({
+      tag: "footer",
+      bounds: [10, 1_000, 400, 200],
+      children: [
+        {
+          tag: "div",
+          bounds: [20, 1_010, 380, 160],
+          children: [
+            { tag: "nav", label: "Resources", bounds: [20, 1_010, 380, 100] },
+            { tag: "nav", label: "Legal", bounds: [20, 1_130, 380, 40] },
+          ],
+        },
+      ],
+    }),
+    {
+      width: 400,
+      height: 200,
+      rows: [
+        { x: 10, y: 10, width: 380, height: 100, labels: ["Resources"] },
+        { x: 10, y: 130, width: 380, height: 40, labels: ["Legal"] },
+      ],
+    }
+  );
+});
+
+test("reports footer row drift even when the total height matches", () => {
+  const reference = {
+    height: 500,
+    landmarks: [
+      { label: "support", x: 20, y: 10 },
+      { label: "our partners", x: 20, y: 300 },
+    ],
+  };
+  const candidate = {
+    height: 500,
+    landmarks: [{ label: "our partners", x: 21, y: 350 }],
+  };
+  const result = compareFooterGeometry(reference, candidate);
+  assert.equal(result.heightMatches, true);
+  assert.deepEqual(
+    result.rows.map(({ label, matches, yDelta }) => [label, matches, yDelta]),
+    [
+      ["support", false, undefined],
+      ["our partners", false, 50],
+    ]
+  );
+});
 
 const validDraft: Draft = {
   displayName: "Fixture Coffee",
@@ -94,6 +192,20 @@ test("layout pilot", async (t) => {
         request.socket.destroy();
         return;
       }
+      if (reply && typeof reply === "object" && "stream" in reply) {
+        response.writeHead(200, {
+          "Content-Type": "text/event-stream",
+          "X-Request-Id": `request-${requests.length}`,
+        });
+        response.write(
+          'event: response.created\r\ndata: {"type":"response.created"}\r\n\r\n'
+        );
+        response.write("event: response.completed\r\n");
+        response.end(
+          `data: ${JSON.stringify({ type: "response.completed", response: reply.stream })}\r\n\r\n`
+        );
+        return;
+      }
       response.writeHead(reply ? 200 : 500, {
         "Content-Type": "application/json",
         "X-Request-Id": `request-${requests.length}`,
@@ -103,7 +215,30 @@ test("layout pilot", async (t) => {
     }
     if (request.url === "/menu-fallback") fallbackNavigation = true;
     response.writeHead(200, { "Content-Type": "text/html" });
-    const loaded = `<section><h1>Fixture Coffee</h1><p>Open daily. <a href="/details">Details</a></p><p class="mobile">Mobile only</p>${"<p>More copy</p>".repeat(360)}</section>`;
+    const locationEvidence =
+      request.url === "/loading"
+        ? `
+      <a href="/directions"><svg width="18" height="18" aria-label="Pin"><path d="M1 1 L9 9" /></svg>Get Directions</a>
+      <div role="button" tabindex="0" class="order-action">Order Here</div>
+      <section><h2>Frequently Asked Questions</h2>
+        <details><summary>How do I order?</summary>
+          <p style="display:none">Order in the <a href="/app">app</a>.</p>
+          <p style="visibility:hidden">Order by <a href="/phone">phone</a>.</p>
+          <div style="display:contents">
+            <div>
+              <p>Order <a href="/online">online<span style="opacity:0"> now</span></a>.</p>
+              <p style="opacity:0">Order by <a href="/hidden-phone">hidden phone</a>.</p>
+            </div>
+          </div>
+        </details>
+        <button aria-expanded="false" aria-controls="hours-answer"
+          onclick="const panel = document.getElementById('hours-answer'); this.setAttribute('aria-expanded', String(panel.hidden)); panel.hidden = !panel.hidden;">When do you open?</button>
+        <p hidden id="hours-answer">At seven.</p>
+      </section>
+      <div style="height:1100px"></div>
+      <section><h2>About Fixture Coffee</h2><div id="store-map" style="width:260px;height:160px"></div></section>`
+        : "";
+    const loaded = `<section><h1>Fixture Coffee</h1><p>Open daily. <a href="/details">Details</a></p><p class="mobile">Mobile only</p>${locationEvidence}${"<p>More copy</p>".repeat(360)}</section>`;
     const footer = `<footer><nav aria-label="Company"><h2>Company</h2><ul><li><a href="/jobs">Careers</a></li></ul></nav>
       <details><summary>Policies</summary><a href="/privacy">Privacy</a></details>
       <a href="/social" aria-label="Follow us"></a><p>All rights reserved.</p>
@@ -115,6 +250,11 @@ test("layout pilot", async (t) => {
         ? `<p role="status">Loading…</p><script>
           setTimeout(() => {
             document.getElementById("fixture-content").innerHTML = ${JSON.stringify(loaded + '<div id="footer-sentinel" style="height:1px"></div>')};
+            new IntersectionObserver(([entry], observer) => {
+              if (!entry.isIntersecting) return;
+              entry.target.innerHTML = '<img alt="Store map" src="/missing-map.png" style="width:100%;height:100%">';
+              observer.disconnect();
+            }).observe(document.getElementById("store-map"));
             const sentinel = document.getElementById("footer-sentinel");
             const observer = new IntersectionObserver(([entry]) => {
               if (!entry.isIntersecting) return;
@@ -131,25 +271,35 @@ test("layout pilot", async (t) => {
           onclick="event.preventDefault(); const existing = document.getElementById('desktop-menu'); this.setAttribute('aria-expanded', String(!existing)); if (existing) { existing.remove(); return; } const panel = document.createElement('nav'); panel.id = 'desktop-menu'; panel.style.minHeight = '30px'; this.after(panel); setTimeout(() => panel.innerHTML = '<a href=/tea>Tea</a>', 350); setTimeout(() => panel.insertAdjacentHTML('beforeend', '<a href=/mugs>Mugs</a>'), 425)">Products</a>
         <button class="desktop" aria-expanded="false" onclick="location.href='/menu-fallback'">More products</button>
         <button class="mobile" aria-expanded="false" onclick="const panel = document.getElementById('mobile-menu'); this.setAttribute('aria-expanded', String(panel.classList.toggle('open')))">Toggle Header Menu</button>
-        <button class="mobile" aria-expanded="false" onclick="const panel = document.getElementById('bottom-menu'); this.setAttribute('aria-expanded', String(panel.classList.toggle('open')))">Quick links</button>`
+        <button class="mobile" aria-controls="bottom-menu" aria-expanded="false" onclick="const panel = document.getElementById('bottom-menu'); this.setAttribute('aria-expanded', String(panel.classList.toggle('open')))">Quick links</button>`
         : request.url === "/client-route"
           ? `<button aria-expanded="false" onclick="history.pushState({}, '', '/other-location'); document.querySelector('footer').innerHTML = '<a href=&quot;/other-careers&quot;>Other careers</a>'">Menu</button>`
           : "";
-    const header = `<header><a href="/menu">Menu</a>${menu}</header>`;
+    const header = `<header><a href="/menu">Menu</a>${menu}${request.url === "/loading" ? '<div class="desktop"><a class="nav-decoration" href="/offers"><span>Offers</span></a> <a href="/locations">Locations</a> <button class="order-action" onclick="location.href=\'/menu-fallback\'">Order Pickup</button></div>' : ""}</header>`;
     const body =
       request.url === "/loading"
         ? `<main>${header}<nav id="mobile-menu"><a href="/coffee-beans">Coffee beans</a><a href="/details">Details</a></nav><nav id="bottom-menu"><a href="/hours">Hours</a></nav><div id="fixture-content">${main}</div></main>`
         : request.url === "/late-header"
-          ? `<main><div id="header-shell" style="height:80px"></div>${main}
+          ? `<main><div id="header-shell" style="height:40px"></div>
+            <div id="primary-header"></div>${main.replace("<footer>", '<footer aria-hidden="true"><span aria-hidden="true"><a href="/drawer">Drawer item</a></span>')}
             <script>setTimeout(() => {
               document.getElementById("header-shell").innerHTML =
                 '<nav aria-label="Global"><a href="/menu">Menu</a> <a href="/locations">Locations</a></nav>';
+              document.getElementById("primary-header").innerHTML =
+                '<nav aria-label="Primary" style="height:35px"><a href="/offers">Offers</a> <a href="/about">About</a></nav>';
+              document.getElementById("primary-header").insertAdjacentHTML("afterend",
+                '<nav aria-label="Breadcrumbs" style="height:30px"><a href="/directory">Directory</a> <a href="/region">Region</a></nav>');
             }, 2800)</script></main>`
           : `${header}<main>${main}</main>`;
     response.end(`<!doctype html><html><head><title>Fixture Coffee</title>
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <style>body {background: white} .mobile {display:none}
         header a {font: 700 22px Arial} main section a {font: 400 14px Georgia}
+        .nav-decoration {display:inline-flex}
+        .nav-decoration span::after {content:"";display:block;border-bottom:2px solid transparent}
+        .nav-decoration:hover span::after {border-bottom-color:#c63663}
+        .order-action {background:#c63663;border:3px solid #c63663}
+        .order-action:hover {background:#972c4c;border-color:#972c4c}
         #mobile-menu, #bottom-menu { display: none; }
         @media(max-width:600px) {
           #mobile-menu { display:block; position:absolute; left:0; width:100%; height:200px; background:yellow; transform:translateX(-100%); transition:transform 160ms; }
@@ -186,6 +336,7 @@ if (!args[3].endsWith("/missing-guide")) {
   assert(address && typeof address !== "string");
   const origin = `http://127.0.0.1:${address.port}`;
   const logs: string[] = [];
+  const evidenceArgs = ["--evidence-dir", join(directory, "evidence")];
   const logPath = (name: string) =>
     join(directory, "logs", `${name.replaceAll("/", "-")}.log.txt`);
   const run = (name: string, path = "/coffee", extraArgs: string[] = []) =>
@@ -219,12 +370,13 @@ if (!args[3].endsWith("/missing-guide")) {
         slot: null,
         propsJson: "{}",
       });
-      replies = [completed(draft)];
-      const target = await run("nested/success", "/loading");
+      replies = [{ stream: completed(draft) }];
+      const target = await run("nested/success", "/loading", evidenceArgs);
       assert(target);
       const request = requests.at(-1)!;
       assert.equal(request.model, "gpt-6.2-sol");
       assert.deepEqual(request.reasoning, { effort: "high" });
+      assert.equal(request.stream, true);
       assert.equal(request.text.format.type, "json_schema");
       assert.equal(request.text.format.strict, true);
       const headers = requestHeaders.at(-1)!;
@@ -235,7 +387,18 @@ if (!args[3].endsWith("/missing-guide")) {
       const images = attachments.filter(
         (item: { type: string }) => item.type === "input_image"
       );
-      assert.equal(images.length, 8);
+      assert.equal(images.length, 10);
+      assert.deepEqual(
+        attachments
+          .map((item: { text?: string }) => item.text)
+          .filter((label: string | undefined) =>
+            label?.endsWith("page continuation")
+          ),
+        [
+          "Source screenshot: desktop page continuation",
+          "Source screenshot: mobile page continuation",
+        ]
+      );
       assert(
         attachments.some(
           (item: { text?: string }) =>
@@ -260,6 +423,50 @@ if (!args[3].endsWith("/missing-guide")) {
       assert(JSON.stringify(evidence.captures[0]).includes("Open daily"));
       assert(!JSON.stringify(evidence.captures).includes("Loading…"));
       const [desktop, mobile] = evidence.captures;
+      for (const [label, region] of [
+        ["Order Pickup", "header"],
+        ["Order Here", "body"],
+      ]) {
+        const sample = desktop.buttonStates.find(
+          (item: { label: string }) => item.label === label
+        );
+        assert.equal(sample.region, region);
+        assert.equal(sample.rest.backgroundColor, "rgb(198, 54, 99)");
+        assert.equal(sample.hover.backgroundColor, "rgb(151, 44, 76)");
+        assert.equal(sample.hover.borders[2], "3px solid rgb(151, 44, 76)");
+      }
+      assert.deepEqual(mobile.buttonStates, []);
+      assert.deepEqual(desktop.bodyDisclosures, [
+        {
+          question: "How do I order?",
+          text: "Order online.",
+          links: [{ text: "online", href: origin + "/online" }],
+        },
+        { question: "When do you open?", text: "At seven.", links: [] },
+      ]);
+      assert.equal(desktop.aboutMaps[0].heading, "About Fixture Coffee");
+      assert(
+        desktop.aboutMaps[0].candidates.some(
+          ({ label, status }: { label: string; status: string }) =>
+            label === "store-map" && status === "image unavailable"
+        )
+      );
+      assert.deepEqual(
+        desktop.entries.find(
+          ({ text }: { text?: string }) => text === "Get Directions"
+        ).actionIcon.size,
+        [18, 18]
+      );
+      const offers = desktop.header.linkStates.find(
+        ({ label }: { label: string }) => label === "Offers"
+      );
+      assert(offers.rowY > desktop.header.linkStates[0].rowY);
+      assert.equal(
+        offers.hover.children[0].pseudoElements[0].borders[2],
+        "2px solid rgb(198, 54, 99)"
+      );
+      assert.equal(desktop.bodyContinuationBounds.y, 3_000);
+      assert.equal(mobile.bodyContinuationBounds.width, 390);
       assert(!JSON.stringify(desktop.entries).includes("Careers"));
       assert.match(
         JSON.stringify(desktop.footer),
@@ -385,6 +592,15 @@ if (!args[3].endsWith("/missing-guide")) {
       );
       assert.equal(theme.colorPrimary, "#123456");
       assert.equal(theme.linkFontFamily, "'Lato', 'Lato Fallback', sans-serif");
+      const font = evidence.selectedThemeFonts.headlineFontFamily;
+      assert.equal(typeof font, "string");
+      assert(theme.headlineFontFamily.startsWith(`'${font}',`));
+      assert.deepEqual(
+        evidence.footerLayout.map(
+          ({ viewport }: { viewport: string }) => viewport
+        ),
+        ["desktop", "mobile"]
+      );
       assert.deepEqual(
         Object.keys(theme),
         Object.keys(evidence.contracts.theme)
@@ -394,6 +610,189 @@ if (!args[3].endsWith("/missing-guide")) {
         logs.some((line) =>
           line.includes("Theme substitution: Used a fallback font")
         )
+      );
+    }
+  );
+
+  await t.test(
+    "replays the same source evidence for a repeated generation",
+    async () => {
+      const first = requests.at(-1)!;
+      replies = [completed(validDraft)];
+      await run("replay", "/loading", evidenceArgs);
+      assert.deepEqual(requests.at(-1), first);
+      const extractSnapshot = async (name: string) =>
+        (await readFile(logPath(name), "utf8")).match(
+          /evidence.snapshot.*"sha256":"([a-f0-9]{64})"/
+        )?.[1];
+      const firstHash = await extractSnapshot("nested/success");
+      assert(firstHash);
+      assert.equal(await extractSnapshot("replay"), firstHash);
+      const replayLog = await readFile(logPath("replay"), "utf8");
+      assert.match(replayLog, /evidence.snapshot.*"replayed":true/);
+      assert.doesNotMatch(replayLog, /"stage":"Source capture"/);
+      const before = requests.length;
+      await assert.rejects(
+        run("wrong-source", "/other-location", evidenceArgs),
+        /Evidence snapshot does not match this URL and brand/
+      );
+      assert.equal(requests.length, before);
+    }
+  );
+
+  await t.test(
+    "replays content, layout, and theme fixes from captured evidence",
+    async () => {
+      const draft = structuredClone(validDraft);
+      const add = (
+        key: string,
+        type: string,
+        parentKey: string | null,
+        props = {}
+      ) =>
+        draft.nodes.push({
+          key,
+          type,
+          parentKey,
+          slot: parentKey ? "content" : null,
+          propsJson: JSON.stringify(props),
+        });
+      add("answer", "RichText", "box", {
+        data: {
+          text: {
+            constantValue: {
+              html: '<p>Order <a href="/online">online</a>.</p>',
+            },
+          },
+        },
+      });
+      add("heading-only", "RichText", "box");
+      add("json-only", "RichText", "box", {
+        data: {
+          text: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: {
+              defaultValue: { json: '{"root":{"children":[]}}' },
+            },
+          },
+        },
+      });
+      add("header", "Box", null, { as: "header" });
+      add("nav-list", "List", "header", {
+        layout: { flexDirection: "column" },
+      });
+      for (const [path, label] of [
+        ["offers", "Offers"],
+        ["locations", "Locations"],
+      ]) {
+        add(path + "-item", "ListItem", "nav-list");
+        add(path, "Button", path + "-item", {
+          interactionRole: "navigation-link",
+          cta: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: {
+              label,
+              link: origin + "/" + path,
+              linkType: "URL",
+            },
+          },
+        });
+      }
+      add("about", "AboutSection", null);
+      add("map", "MapboxStaticMap", "about", {
+        coordinate: {
+          field: "yextDisplayCoordinate",
+          constantValueEnabled: false,
+        },
+        layout: { aspectRatio: "2 / 1" },
+      });
+      add("nearby", "NearbyLocationsSection", null);
+      add("nearby-heading", "Heading", "nearby", {
+        data: {
+          text: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: "Nearby Locations",
+          },
+        },
+      });
+      add("cards", "NearbyLocationCardsWrapper", "nearby", {
+        data: {
+          title: {
+            field: "",
+            constantValueEnabled: true,
+            constantValue: "Nearby Locations",
+          },
+        },
+      });
+      draft.themeOverrides.push({
+        key: "navigationLinkHoverTextDecoration",
+        value: "underline solid #c63663",
+      });
+      replies = [
+        completed(draft),
+        completed({
+          edits: [
+            {
+              kind: "prop",
+              key: "heading-only",
+              path: ["data"],
+              valueJson: JSON.stringify({
+                text: { field: "description", constantValueEnabled: false },
+              }),
+            },
+            {
+              kind: "prop",
+              key: "json-only",
+              path: ["data", "text"],
+              valueJson: JSON.stringify({
+                field: "",
+                constantValueEnabled: true,
+                constantValue: { defaultValue: { html: "<p>At seven.</p>" } },
+              }),
+            },
+            {
+              kind: "prop",
+              key: "nav-list",
+              path: ["layout", "flexDirection"],
+              valueJson: '"row"',
+            },
+            {
+              kind: "prop",
+              key: "cards",
+              path: ["data", "title"],
+              valueJson: null,
+            },
+          ],
+        }),
+      ];
+      const target = (await run("replay-fixes", "/loading", evidenceArgs))!;
+      const { content } = JSON.parse(
+        await readFile(join(target, "defaultLayout.json"), "utf8")
+      );
+      const [box, , header, about, nearby] = content;
+      assert.deepEqual(box.props.content[2].props.data.text.constantValue, {
+        defaultValue: { html: '<p>Order <a href="/online">online</a>.</p>' },
+      });
+      assert.equal(box.props.content[3].props.data.text.field, "description");
+      assert.deepEqual(box.props.content[4].props.data.text.constantValue, {
+        defaultValue: { html: "<p>At seven.</p>" },
+      });
+      assert.equal(header.props.content[0].props.layout.flexDirection, "row");
+      assert.equal(
+        about.props.content[0].props.coordinate.field,
+        "yextDisplayCoordinate"
+      );
+      assert.equal(nearby.props.content[0].type, "Heading");
+      assert.equal(nearby.props.content[1].props.data.title.field, "name");
+      const theme = JSON.parse(
+        await readFile(join(target, "fixture-theme.json"), "utf8")
+      );
+      assert.equal(
+        theme.navigationLinkHoverTextDecoration,
+        "underline solid #c63663"
       );
     }
   );
@@ -427,7 +826,7 @@ if (!args[3].endsWith("/missing-guide")) {
   );
 
   await t.test(
-    "captures a hydrated custom header and saves linked and manual product cards",
+    "captures both rows of a hydrated custom header and saves linked and manual product cards",
     async () => {
       const draft = structuredClone(validDraft);
       draft.nodes.push(
@@ -470,11 +869,15 @@ if (!args[3].endsWith("/missing-guide")) {
       const { captures } = JSON.parse(
         requests.at(-1)!.input[0].content[0].text
       );
-      for (const { header } of captures)
+      for (const { header, footerEvidence } of captures) {
         assert.deepEqual(
           header.links.map(({ label }: { label: string }) => label),
-          ["Menu", "Locations"]
+          ["Menu", "Locations", "Offers", "About"]
         );
+        assert.equal(footerEvidence.links[0].label, "Careers");
+        assert.equal(footerEvidence.hiddenLinks[0].label, "Drawer item");
+        assert.match(footerEvidence.notes.join(" "), /aria-hidden/);
+      }
       const { content } = JSON.parse(
         await readFile(join(target, "defaultLayout.json"), "utf8")
       );
@@ -495,7 +898,10 @@ if (!args[3].endsWith("/missing-guide")) {
       const cardIds = cards.map(({ props }) => props.id);
       assert.equal(cards.length, 3);
       assert.equal(new Set(cardIds).size, 3);
-      assert.deepEqual(cards.map(({ props }) => props.index), [0, 1, 2]);
+      assert.deepEqual(
+        cards.map(({ props }) => props.index),
+        [0, 1, 2]
+      );
       assert.deepEqual(
         manual.data.constantValue,
         cardIds.map((id) => ({ id }))

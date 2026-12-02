@@ -126,6 +126,7 @@ export type DisclosureProps = DesignProps & {
   content: Slot;
   contentPlacement?: "inline" | "floating-start" | "floating-end";
   initiallyOpen: boolean;
+  closeOnOutsideClick?: boolean;
   trigger?: "summary" | "hamburger";
   hideMarker?: boolean;
   indicator?: "none" | "plus-minus" | "chevron";
@@ -225,6 +226,19 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
         { label: "Yes", value: true },
       ],
     },
+    closeOnOutsideClick: {
+      type: "radio",
+      label: "Close on outside click",
+      generation: {
+        required: false,
+        instructions:
+          "Omit to use the default: floating and hamburger menus close on outside click, and inline disclosures stay open.",
+      },
+      options: [
+        { label: "Yes", value: true },
+        { label: "No", value: false },
+      ],
+    },
     revealWhenHiddenInEditor: {
       type: "radio",
       label: "Show in editor when hidden by display settings",
@@ -261,6 +275,7 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
     content: Content,
     contentPlacement,
     initiallyOpen,
+    closeOnOutsideClick,
     trigger,
     hideMarker,
     indicator,
@@ -303,12 +318,28 @@ export const disclosureConfig: YextComponentConfig<DisclosureProps> = {
     const [editorOpen, setEditorOpen] = React.useState<boolean>();
     const revealInEditor = puck.isEditing && revealWhenHiddenInEditor;
     const open = (puck.isEditing ? editorOpen : undefined) ?? initiallyOpen;
+    const dismissOnOutsideClick =
+      closeOnOutsideClick ?? (hamburger || floating);
 
     React.useEffect(() => {
       if (puck.isEditing) {
         return registerOverlayPortal(summaryRef.current, { disableDrag: true });
       }
     }, [puck.isEditing]);
+
+    React.useEffect(() => {
+      const details = summaryRef.current?.closest("details");
+      if (!dismissOnOutsideClick || !details) return;
+      const ownerDocument = details.ownerDocument;
+      const dismiss = (event: PointerEvent) => {
+        if (!details.open || event.composedPath().includes(details)) return;
+        if (puck.isEditing) setEditorOpen(false);
+        else details.open = false;
+      };
+      ownerDocument.addEventListener("pointerdown", dismiss, true);
+      return () =>
+        ownerDocument.removeEventListener("pointerdown", dismiss, true);
+    }, [dismissOnOutsideClick, puck.isEditing]);
 
     return (
       <DesignElement

@@ -1,6 +1,6 @@
 {
   "id": "dunkindonuts",
-  "displayName": "Dunkin’ | Entity Location Page",
+  "displayName": "Dunkin’ | Location Detail",
   "pageSetType": "ENTITY",
   "purpose": [
     "LOCATION"

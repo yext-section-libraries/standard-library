@@ -23,6 +23,10 @@ import {
   type Draft,
   type RepairIssue,
 } from "./gateway.ts";
+import {
+  matchesHorizontalHeaderRow,
+  type HeaderLink,
+} from "./headerGeometry.ts";
 
 type Field = {
   type: string;
@@ -1018,7 +1022,13 @@ function indexDraftNodes(
   return { children, detached: nodes.filter((node) => invalid.has(node.key)) };
 }
 
-export function materialize(input: Draft, brand: string, contracts: Contracts) {
+export function materialize(
+  input: Draft,
+  brand: string,
+  contracts: Contracts,
+  selectedThemeFonts: Record<string, string> = {},
+  headerLinkRows: { viewport: string; rows: HeaderLink[][] }[] = []
+) {
   const { draft, keys } = normalizeDraftKeys(input);
   const issues: RepairIssue[] = [];
   if (!draft.displayName.trim())
@@ -1074,12 +1084,20 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
       });
     }
   }
+  for (const [key, family] of Object.entries(selectedThemeFonts)) {
+    if (contracts.theme[key]?.type !== "fontFamily") continue;
+    const stack = linkFonts.get(family.toLowerCase());
+    if (!stack) continue;
+    theme[key] = stack;
+    overrides.add(key);
+  }
   for (const [key, value] of Object.entries(theme)) {
     if (!validThemeValue(contracts.theme[key], value))
       throw new Error(`Invalid registry default for theme field ${key}`);
   }
 
   const { children, detached } = indexDraftNodes(draft.nodes, keys, issues);
+  const nodesByKey = new Map(draft.nodes.map((node) => [node.key, node]));
   let nextId = 0;
   function compile(
     type: string,
@@ -1254,6 +1272,131 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
         example,
       });
     };
+    if (type === "RichText" && isRecord(props.data)) {
+      const text = props.data.text;
+      if (
+        isRecord(text) &&
+        text.constantValueEnabled === true &&
+        !props.binding
+      ) {
+        const authoredText = isRecord(authored.data)
+          ? authored.data.text
+          : undefined;
+        const constant = isRecord(authoredText)
+          ? authoredText.constantValue
+          : undefined;
+        if (isRecord(constant)) {
+          // Localized rich-text values are complete documents. Deep merging
+          // them can pair authored HTML with the starter Lexical document.
+          const { html, json, ...localized } = constant;
+          text.constantValue =
+            !Object.hasOwn(localized, "defaultValue") &&
+            (typeof html === "string" || typeof json === "string")
+              ? {
+                  ...localized,
+                  defaultValue: {
+                    ...(typeof html === "string" ? { html } : {}),
+                    ...(typeof json === "string" ? { json } : {}),
+                  },
+                }
+              : constant;
+          if (isRecord(authoredText))
+            authoredText.constantValue = text.constantValue;
+        }
+        const value = isRecord(text.constantValue)
+          ? text.constantValue.defaultValue
+          : undefined;
+        const starter =
+          isRecord(defaults.data) && isRecord(defaults.data.text)
+            ? defaults.data.text.constantValue
+            : undefined;
+        const placeholder = isRecord(starter)
+          ? starter.defaultValue
+          : undefined;
+        if (
+          owner?.type === "RichText" &&
+          (!isRecord(value) ||
+            typeof value.html !== "string" ||
+            !value.html.trim() ||
+            (isRecord(placeholder) &&
+              (value.html === placeholder.html ||
+                value.json === placeholder.json)))
+        ) {
+          reportProp(
+            ["data", "text", "constantValue", "defaultValue"],
+            'RichText needs source-backed content in constantValue.defaultValue. Supply {html: "<p>…</p>"} or bind to a compatible entity field.'
+          );
+        }
+      }
+    }
+    if (type === "List" && owner && headerLinkRows.length) {
+      const ancestors: RecordValue[] = [];
+      const visited = new Set([owner.key]);
+      let parentKey = owner.parentKey;
+      while (parentKey !== null && !visited.has(parentKey)) {
+        visited.add(parentKey);
+        const parent = nodesByKey.get(parentKey);
+        if (!parent || parent.type === "Disclosure") break;
+        let value: unknown;
+        try {
+          value = JSON.parse(parent.propsJson);
+        } catch {
+          break;
+        }
+        if (!isRecord(value)) break;
+        ancestors.push(value);
+        if (value.as === "header") break;
+        parentKey = parent.parentKey;
+      }
+      if (ancestors.at(-1)?.as === "header") {
+        const hrefs = (
+          Array.isArray(props.content) ? props.content : []
+        ).flatMap((item) => {
+          const contents = item?.props?.content;
+          if (!Array.isArray(contents)) return [];
+          return contents.flatMap((child) => {
+            const cta = child?.props?.cta;
+            const href =
+              cta?.constantValue?.link ??
+              cta?.constantValue?.defaultValue?.link;
+            return child?.type === "Button" && typeof href === "string"
+              ? [href]
+              : [];
+          });
+        });
+        const layoutAt = (value: RecordValue, viewport: string) => {
+          const responsive = isRecord(value.responsive)
+            ? value.responsive[viewport]
+            : undefined;
+          return mergeProps(
+            isRecord(value.layout) ? value.layout : {},
+            isRecord(responsive) && isRecord(responsive.layout)
+              ? responsive.layout
+              : {}
+          );
+        };
+        for (const { viewport, rows } of headerLinkRows) {
+          const layout = layoutAt(props, viewport);
+          if (
+            layout.display !== "flex" ||
+            !/^column/.test(String(layout.flexDirection)) ||
+            ancestors.some(
+              (ancestor) => layoutAt(ancestor, viewport).display === "none"
+            ) ||
+            !matchesHorizontalHeaderRow(hrefs, rows)
+          )
+            continue;
+          reportProp(
+            [
+              ...(viewport === "mobile" ? ["responsive", "mobile"] : []),
+              "layout",
+              "flexDirection",
+            ],
+            `The observed ${viewport} header links sit side by side. Set this List's flexDirection to row at that breakpoint.`
+          );
+        }
+      }
+    }
     validateProps(
       component.generation!.props,
       defaults,
@@ -1289,6 +1432,31 @@ export function materialize(input: Draft, brand: string, contracts: Contracts) {
         ["data", "directoryRoot"],
         "directoryRoot is the displayed root breadcrumb label. Use its observed text instead of a URL."
       );
+    }
+    if (type === "NearbyLocationCardsWrapper" && isRecord(props.data)) {
+      const title = props.data.title;
+      if (isRecord(title) && title.constantValueEnabled === true) {
+        const constant = title.constantValue;
+        const labels = isRecord(constant)
+          ? Object.entries(constant)
+              .filter(([key]) => key !== "hasLocalizedValue")
+              .map(([, value]) => value)
+          : [constant];
+        if (
+          labels.some(
+            (label) =>
+              typeof label === "string" &&
+              /^(?:nearby|other|more|similar|closest)\b.*\b(?:locations|stores|restaurants|branches|atms)\b/i.test(
+                label.trim()
+              )
+          )
+        ) {
+          reportProp(
+            ["data", "title"],
+            "Use a Heading in the section for the group label, and bind the card title to each result's name."
+          );
+        }
+      }
     }
     return { type, props: { ...props, id } };
   }

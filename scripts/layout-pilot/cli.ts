@@ -1,9 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import {
   lstat,
   mkdir,
   mkdtemp,
+  readFile,
   rename,
   rm,
   rmdir,
@@ -17,6 +18,9 @@ import { parseArgs } from "node:util";
 import { createServer } from "vite";
 import { capturePage, extractGuide } from "./capture.ts";
 import { openRunLog, type Diagnostic } from "./diagnostics.ts";
+import { sourceFooterLayout } from "./footerGeometry.ts";
+import { sourceHeaderLinkRows } from "./headerGeometry.ts";
+import { sourceThemeFonts } from "./sourceTypography.ts";
 import {
   applyRepair,
   defaultModel,
@@ -28,12 +32,13 @@ const repository = fileURLToPath(new URL("../../", import.meta.url));
 const { get: registrableDomain } = createRequire(import.meta.url)("psl") as {
   get(hostname: string): string | null;
 };
-const usage = `Usage: npm run generate-brand -- <url> [--brand <slug>] [--entity-schema <file>] [--out <directory>] [--log-file <path>]
+const usage = `Usage: npm run generate-brand-layout -- <url> [--brand <slug>] [--entity-schema <file>] [--evidence-dir <directory>] [--out <directory>] [--log-file <path>]
 
 Entity schema format: {"fields":{"name":"type.string","address":"type.address"}}
 Model override: LAYOUT_PILOT_MODEL. Optional gateway bearer key: LAYOUT_PILOT_API_KEY.
 Gateway business override: LAYOUT_PILOT_BUSINESS_ID.
 An explicit output path must name a new directory.
+With --evidence-dir, save source evidence to a new directory or replay its saved evidence.
 Each run logs to a new .log.txt file in the OS temp directory by default.
 Choose a new --log-file path outside the output directory to keep the log elsewhere.
 Use installed Google Chrome, or install browsers with npx playwright install chromium
@@ -46,6 +51,7 @@ function parseOptions(args: string[]) {
     options: {
       brand: { type: "string" },
       "entity-schema": { type: "string" },
+      "evidence-dir": { type: "string" },
       out: { type: "string" },
       "log-file": { type: "string" },
       help: { type: "boolean", short: "h" },
@@ -88,6 +94,11 @@ async function checkDestination(target: string) {
   }
 }
 
+function isWithin(directory: string, path: string) {
+  const fromDirectory = relative(directory, path);
+  return !isAbsolute(fromDirectory) && fromDirectory.split(sep)[0] !== "..";
+}
+
 async function writeArtifacts(target: string, files: Record<string, unknown>) {
   await mkdir(dirname(target), { recursive: true });
   const staging = await mkdtemp(join(dirname(target), ".layout-pilot-"));
@@ -107,6 +118,98 @@ async function writeArtifacts(target: string, files: Record<string, unknown>) {
     if (reserved) await rmdir(target);
     await rm(staging, { recursive: true, force: true });
   }
+}
+
+type Capture = Awaited<ReturnType<typeof capturePage>>[number];
+const imageKeys = [
+  "screenshot",
+  "bodyContinuation",
+  "headerScreenshot",
+  "expandedHeaderScreenshot",
+  "footerScreenshot",
+] as const;
+type EvidenceSnapshot = {
+  version: 1;
+  url: string;
+  brand: string;
+  guide: string;
+  captures: (Omit<Capture, (typeof imageKeys)[number]> &
+    Partial<Record<(typeof imageKeys)[number], string>> & {
+      screenshot: string;
+    })[];
+};
+const evidenceFile = "evidence.json";
+
+async function sourceEvidence(
+  url: URL,
+  brand: string,
+  directory: string | undefined,
+  capture: () => Promise<{ captures: Capture[]; guide: string }>
+) {
+  if (!directory) return { ...(await capture()), snapshot: undefined };
+  const file = join(directory, evidenceFile);
+  const readSnapshot = () => readFile(file, "utf8");
+  let json = await readSnapshot().catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  const replayed = json !== undefined;
+  if (!json) {
+    await checkDestination(directory);
+    const { captures, guide } = await capture();
+    await writeArtifacts(directory, {
+      [evidenceFile]: {
+        version: 1,
+        url: url.href,
+        brand,
+        guide,
+        captures: captures.map((item) => ({
+          ...item,
+          ...Object.fromEntries(
+            imageKeys.map((key) => [key, item[key]?.toString("base64")])
+          ),
+        })),
+      },
+    });
+    json = await readSnapshot();
+  }
+  const snapshot = JSON.parse(json) as EvidenceSnapshot;
+  if (
+    !snapshot ||
+    snapshot.version !== 1 ||
+    snapshot.url !== url.href ||
+    snapshot.brand !== brand ||
+    typeof snapshot.guide !== "string" ||
+    !Array.isArray(snapshot.captures) ||
+    snapshot.captures.length !== 2 ||
+    snapshot.captures.some(
+      (item) => !item || typeof item.screenshot !== "string"
+    )
+  ) {
+    throw new Error("Evidence snapshot does not match this URL and brand");
+  }
+  const captures = snapshot.captures.map((item): Capture => {
+    const decode = (key: (typeof imageKeys)[number]) =>
+      typeof item[key] === "string"
+        ? Buffer.from(item[key], "base64")
+        : undefined;
+    return {
+      data: item.data,
+      elapsedMs: item.elapsedMs,
+      screenshot: Buffer.from(item.screenshot, "base64"),
+      bodyContinuation: decode("bodyContinuation"),
+      headerScreenshot: decode("headerScreenshot"),
+      expandedHeaderScreenshot: decode("expandedHeaderScreenshot"),
+      footerScreenshot: decode("footerScreenshot"),
+    };
+  });
+  return {
+    captures,
+    guide: snapshot.guide,
+    snapshot: {
+      replayed,
+      sha256: createHash("sha256").update(json).digest("hex"),
+    },
+  };
 }
 
 function message(error: unknown) {
@@ -165,11 +268,18 @@ export async function runPilot(
     values["log-file"] ??
       join(tmpdir(), `layout-pilot-${brand}-${runId}.log.txt`)
   );
-  const fromTarget = relative(target, logPath);
-  if (
-    !fromTarget ||
-    (!isAbsolute(fromTarget) && fromTarget.split(sep)[0] !== "..")
-  ) {
+  const evidenceDirectory = values["evidence-dir"]
+    ? resolve(values["evidence-dir"])
+    : undefined;
+  if (evidenceDirectory && isWithin(target, evidenceDirectory)) {
+    throw new Error(
+      "Choose an evidence directory outside the artifact directory"
+    );
+  }
+  if (evidenceDirectory && isWithin(evidenceDirectory, logPath)) {
+    throw new Error("Choose a log file outside the evidence directory");
+  }
+  if (isWithin(target, logPath)) {
     throw new Error("Choose a log file outside the artifact directory");
   }
   await mkdir(dirname(logPath), { recursive: true });
@@ -196,13 +306,24 @@ export async function runPilot(
       mkdtemp(join(tmpdir(), "layout-pilot-scratch-"))
     );
     scratch = scratchPath;
-    const captures = await stage("Source capture", () => {
-      log("Capturing the source page at desktop and mobile widths");
-      return capturePage(url, scratchPath);
-    });
+    const { captures, guide, snapshot } = await stage("Source evidence", () =>
+      sourceEvidence(url, brand, evidenceDirectory, async () => {
+        const captures = await stage("Source capture", () => {
+          log("Capturing the source page at desktop and mobile widths");
+          return capturePage(url, scratchPath);
+        });
+        const guide = await stage("Brand extraction", () => {
+          log("Extracting the Designlang brand guide");
+          return extractGuide(url, brand, scratchPath);
+        });
+        return { captures, guide };
+      })
+    );
+    if (snapshot) record("evidence.snapshot", snapshot);
     for (const {
       data,
       screenshot,
+      bodyContinuation,
       headerScreenshot,
       expandedHeaderScreenshot,
       footerScreenshot,
@@ -215,6 +336,7 @@ export async function runPilot(
         inventoryEntries: data.count,
         includedEntries: data.entries.length,
         screenshotBytes: screenshot.length,
+        bodyContinuationBytes: bodyContinuation?.length,
         headerScreenshotBytes: headerScreenshot?.length,
         expandedHeaderScreenshotBytes: expandedHeaderScreenshot?.length,
         footerScreenshotBytes: footerScreenshot?.length,
@@ -231,10 +353,6 @@ export async function runPilot(
         elapsedMs,
       });
     }
-    log("Extracting the Designlang brand guide");
-    const guide = await stage("Brand extraction", () =>
-      extractGuide(url, brand, scratchPath)
-    );
     // Vite loads the source registry's JSX, CSS imports, and section glob.
     const { contractModule, contracts } = await stage(
       "Layout contracts",
@@ -263,11 +381,36 @@ export async function runPilot(
         }
       }
     );
+    const selectedThemeFonts = sourceThemeFonts(
+      captures.map(({ data }) => data),
+      contracts.prompt.linkFontFamilies
+    );
+    record("theme.source-fonts", selectedThemeFonts);
+    const headerLinkRows = captures.map(({ data }) => ({
+      viewport: data.name,
+      rows: sourceHeaderLinkRows(data.header.rows),
+    }));
+    const materialize = (
+      draft: Parameters<typeof contractModule.materialize>[0]
+    ) =>
+      contractModule.materialize(
+        draft,
+        brand,
+        contracts,
+        selectedThemeFonts,
+        headerLinkRows
+      );
     const evidence = {
       url: url.href,
       brand,
       captures,
       guide,
+      selectedThemeFonts,
+      headerLinkRows,
+      footerLayout: captures.map(({ data }) => ({
+        viewport: data.name,
+        ...sourceFooterLayout(data.footer),
+      })),
       contracts: contracts.prompt,
     };
     const gateway = {
@@ -285,7 +428,7 @@ export async function runPilot(
     try {
       candidate = await stage(
         "Static validation",
-        () => contractModule.materialize(draft, brand, contracts),
+        () => materialize(draft),
         true
       );
     } catch (error) {
@@ -304,7 +447,7 @@ export async function runPilot(
       );
       candidate = await stage(
         "Static validation after repair",
-        () => contractModule.materialize(draft, brand, contracts),
+        () => materialize(draft),
         true
       );
     }

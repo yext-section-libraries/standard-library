@@ -1,6 +1,6 @@
 {
   "id": "truist",
-  "displayName": "Truist ATM Location",
+  "displayName": "Truist — ATM Location",
   "pageSetType": "ENTITY",
   "purpose": [
     "LOCATION"
