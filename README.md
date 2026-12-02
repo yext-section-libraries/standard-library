@@ -51,7 +51,7 @@ and registered in `src/library/shared/componentRegistry.ts`.
 - `npm run deploy`: Uploads the latest commit to the platform.
 - `npm run add-directory-locator`: Adds the necessary files for a directory and locator to the repo.
 - `npm run convert-template`: Converts a legacy template to section library format.
-- `npm run generate-brand-layout -- <url>` generates a starter layout, theme, and metadata from a source page.
+- `npm run generate-brand-layout -- <url>` generates a starter layout, theme, and metadata in `src/library/layouts/{brand}`. Use `--out <directory>` to choose another destination. The destination must be a new directory.
 - `npm run test:generate-brand` runs the brand layout generator tests.
 - `npm run export-layout-contract -- --out <file>` exports the layout generation contract as JSON.
 

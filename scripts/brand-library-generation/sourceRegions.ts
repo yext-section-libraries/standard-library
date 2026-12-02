@@ -583,7 +583,7 @@ async function sampleLinks(
 export async function captureButtonStates(page: Page) {
   const buttons = page
     .locator(
-      ':is(button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"])):not(a, a *, :disabled, [aria-disabled="true"], [inert] *)'
+      ':is(a[href], button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"])):not(a *, :disabled, [aria-disabled="true"], [inert] *)'
     )
     .filter({ visible: true });
   const candidates = await buttons.evaluateAll(
@@ -597,6 +597,27 @@ export async function captureButtonStates(page: Page) {
           bounds.top >= innerHeight * 2
         )
           return [];
+        const tag = element.tagName.toLowerCase();
+        if (tag === "a" && element.getAttribute("role") !== "button") {
+          const className = (element.getAttribute("class") ?? "").replace(
+            /([a-z0-9])([A-Z])/g,
+            "$1-$2"
+          );
+          const namedButton =
+            /(?:^|[\s_-])(?:button|btn|cta)(?:$|[\s_-])/i.test(className);
+          const style = getComputedStyle(element);
+          const hasPadding =
+            parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) >
+              0 &&
+            parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) > 0;
+          const hasSurface =
+            style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+            style.backgroundImage !== "none" ||
+            [style.borderTopWidth, style.borderBottomWidth].every(
+              (width) => parseFloat(width) > 0
+            );
+          if (!namedButton && !(hasPadding && hasSurface)) return [];
+        }
         const label = (
           element.getAttribute("aria-label") ||
           (element instanceof HTMLInputElement
@@ -619,6 +640,7 @@ export async function captureButtonStates(page: Page) {
             index,
             label,
             region,
+            tag,
             bounds: [
               bounds.x + scrollX,
               bounds.y + scrollY,
@@ -630,14 +652,15 @@ export async function captureButtonStates(page: Page) {
       }),
     headerLandmarks
   );
-  const labelsByRegion = new Map<string, Set<string>>();
+  const labelsByRegionAndKind = new Map<string, Set<string>>();
   const samples = [];
   for (const { index, ...identity } of candidates) {
-    const labels = labelsByRegion.get(identity.region) ?? new Set();
+    const group = `${identity.region}:${identity.tag === "a" ? "link" : "control"}`;
+    const labels = labelsByRegionAndKind.get(group) ?? new Set();
     const label = identity.label.toLowerCase();
     if (labels.has(label) || labels.size >= 6) continue;
     labels.add(label);
-    labelsByRegion.set(identity.region, labels);
+    labelsByRegionAndKind.set(group, labels);
     const button = buttons.nth(index);
     try {
       await page.mouse.move(0, 0);

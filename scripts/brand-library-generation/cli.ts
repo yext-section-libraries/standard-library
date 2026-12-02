@@ -37,7 +37,8 @@ const usage = `Usage: npm run generate-brand-layout -- <url> [--brand <slug>] [-
 Entity schema format: {"fields":{"name":"type.string","address":"type.address"}}
 Model override: BRAND_LIBRARY_GENERATION_MODEL. Optional gateway bearer key: BRAND_LIBRARY_GENERATION_API_KEY.
 Gateway business override: BRAND_LIBRARY_GENERATION_BUSINESS_ID.
-An explicit output path must name a new directory.
+The output defaults to src/library/layouts/{brand}. Use --out to choose another new directory.
+The output directory must not already exist.
 With --evidence-dir, save source evidence to a new directory or replay its saved evidence.
 Each run logs to a new .log.txt file in the OS temp directory by default.
 Choose a new --log-file path outside the output directory to keep the log elsewhere.
@@ -264,7 +265,7 @@ export async function generateBrandLibrary(
   const { url, brand } = parseSource(positionals[0], values.brand);
   const runId = randomUUID();
   const target = resolve(
-    values.out ?? join(tmpdir(), `brand-library-generation-${brand}-${runId}`)
+    values.out ?? join(repository, "src/library/layouts", brand)
   );
   const logPath = resolve(
     values["log-file"] ??

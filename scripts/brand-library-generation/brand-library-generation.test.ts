@@ -222,6 +222,8 @@ test("brand library generation", async (t) => {
         ? `
       <a href="/directions"><svg width="18" height="18" aria-label="Pin"><path d="M1 1 L9 9" /></svg>Get Directions</a>
       <div role="button" tabindex="0" class="order-action">Order Here</div>
+      <a href="/order" class="ButtonPrimary">Start Your Order</a>
+      <a href="/app" class="download">Download</a>
       <section><h2>Frequently Asked Questions</h2>
         <details><summary>How do I order?</summary>
           <p style="display:none">Order in the <a href="/app">app</a>.</p>
@@ -300,8 +302,9 @@ test("brand library generation", async (t) => {
         .nav-decoration {display:inline-flex}
         .nav-decoration span::after {content:"";display:block;border-bottom:2px solid transparent}
         .nav-decoration:hover span::after {border-bottom-color:#c63663}
-        .order-action {background:#c63663;border:3px solid #c63663}
-        .order-action:hover {background:#972c4c;border-color:#972c4c}
+        .download {display:inline-block;padding:4px 8px}
+        .order-action, .ButtonPrimary, .download {background:#c63663;border:3px solid #c63663}
+        .order-action:hover, .ButtonPrimary:hover, .download:hover {background:#972c4c;border-color:#972c4c}
         #mobile-menu, #bottom-menu { display: none; }
         @media(max-width:600px) {
           #mobile-menu { display:block; position:absolute; left:0; width:100%; height:200px; background:yellow; transform:translateX(-100%); transition:transform 160ms; }
@@ -425,18 +428,26 @@ if (!args[3].endsWith("/missing-guide")) {
       assert(JSON.stringify(evidence.captures[0]).includes("Open daily"));
       assert(!JSON.stringify(evidence.captures).includes("Loading…"));
       const [desktop, mobile] = evidence.captures;
-      for (const [label, region] of [
-        ["Order Pickup", "header"],
-        ["Order Here", "body"],
+      for (const [label, region, tag] of [
+        ["Order Pickup", "header", "button"],
+        ["Order Here", "body", "div"],
+        ["Start Your Order", "body", "a"],
+        ["Download", "body", "a"],
       ]) {
         const sample = desktop.buttonStates.find(
           (item: { label: string }) => item.label === label
         );
         assert.equal(sample.region, region);
+        assert.equal(sample.tag, tag);
         assert.equal(sample.rest.backgroundColor, "rgb(198, 54, 99)");
         assert.equal(sample.hover.backgroundColor, "rgb(151, 44, 76)");
         assert.equal(sample.hover.borders[2], "3px solid rgb(151, 44, 76)");
       }
+      assert(
+        !desktop.buttonStates.some(
+          ({ label }: { label: string }) => label === "Details"
+        )
+      );
       assert.deepEqual(mobile.buttonStates, []);
       assert.deepEqual(desktop.bodyDisclosures, [
         {
