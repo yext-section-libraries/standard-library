@@ -426,6 +426,7 @@ export async function exportContract() {
                       properties: { constantValueEnabled: { const: true } },
                       required: ["constantValueEnabled"],
                     },
+                    // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses a non-callable then keyword.
                     then: { required: ["constantValue"] },
                   };
                   if (
