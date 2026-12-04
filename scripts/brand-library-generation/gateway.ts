@@ -305,7 +305,7 @@ a child, a border, or a pseudo-element. Preserve the observed color and stroke t
 navigationLinkHoverTextDecoration for a shared underline or local states.hover for a row-specific effect.
 Avoid base typography overrides that mask a theme change on hover. An obstructed sample is unknown.
 Hover, focus and active (pressed) are different states. Apply a style only to the state where it was observed.
-Use buttonStates for rest-to-hover differences on non-anchor buttons. For a supported CTA, apply
+Use buttonStates for rest-to-hover differences on button-styled links and non-anchor buttons. For a supported CTA, apply
 captured background, border, and text changes through the corresponding button theme role if they
 are shared, or through local states.hover. A hover sample is styling evidence only and does not
 establish a reusable destination or action.
