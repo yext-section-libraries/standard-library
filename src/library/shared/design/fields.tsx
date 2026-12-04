@@ -176,13 +176,13 @@ export const renderDesignFields = function DesignFields({
   const type = usePuck((state): string => state.selectedItem?.type ?? "");
   const restricted = useRestrictedGeneratedSectionStyles();
   const allowedGroups = Object.keys(
-    generatedSectionStyleAllowlist[type] ?? {},
+    generatedSectionStyleAllowlist[type] ?? {}
   ).filter((group): boolean => !!fields[group]);
   const content = Object.entries(fields).filter(
     ([key]): boolean =>
       !designKeys.has(key) &&
       !appearanceKeys.has(key) &&
-      !accessibilityKeys.has(key),
+      !accessibilityKeys.has(key)
   );
   return (
     <>

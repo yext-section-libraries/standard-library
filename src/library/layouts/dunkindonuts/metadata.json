@@ -2,7 +2,5 @@
   "id": "dunkindonuts",
   "displayName": "Dunkin’ | Location Detail",
   "pageSetType": "ENTITY",
-  "purpose": [
-    "LOCATION"
-  ]
+  "purpose": ["LOCATION"]
 }

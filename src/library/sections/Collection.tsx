@@ -21,7 +21,10 @@ import {
 import { createYextFieldTransforms } from "@yext/visual-editor/section-library-support";
 import { useTranslation } from "react-i18next";
 import { CollectionScope } from "../shared/design/CollectionScope.tsx";
-import { designFields, renderDesignFields as DesignFields } from "../shared/design/fields.tsx";
+import {
+  designFields,
+  renderDesignFields as DesignFields,
+} from "../shared/design/fields.tsx";
 import { structuralComponents } from "../shared/design/containers.tsx";
 import type { DesignProps } from "../shared/design/styleSchema.ts";
 import { designAttributes, designStyle } from "../shared/design/styles.ts";

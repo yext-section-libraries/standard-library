@@ -1399,7 +1399,7 @@ export function materialize(
           const layout = layoutAt(props, viewport);
           if (
             layout.display !== "flex" ||
-            !/^column/.test(String(layout.flexDirection)) ||
+            !String(layout.flexDirection).startsWith("column") ||
             ancestors.some(
               (ancestor) => layoutAt(ancestor, viewport).display === "none"
             ) ||

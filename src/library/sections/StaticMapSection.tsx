@@ -89,30 +89,31 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
   );
 };
 
-export const StaticMapSectionBody: YextComponentConfig<StaticMapSectionProps> = {
-  label: msg("components.staticMap", "Static Map"),
-  fields: staticMapSectionFields,
-  defaultProps: {
-    liveVisibility: true,
-    styles: {
-      backgroundColor: "page",
-      mapStyle: "streets-v12",
+export const StaticMapSectionBody: YextComponentConfig<StaticMapSectionProps> =
+  {
+    label: msg("components.staticMap", "Static Map"),
+    fields: staticMapSectionFields,
+    defaultProps: {
+      liveVisibility: true,
+      styles: {
+        backgroundColor: "page",
+        mapStyle: "streets-v12",
+      },
     },
-  },
-  render: (props) => (
-    <ComponentErrorBoundary
-      isEditing={props.puck.isEditing}
-      resetKeys={[props]}
-    >
-      <VisibilityWrapper
-        liveVisibility={props.liveVisibility}
+    render: (props) => (
+      <ComponentErrorBoundary
         isEditing={props.puck.isEditing}
+        resetKeys={[props]}
       >
-        <StaticMapSectionWrapper {...props} />
-      </VisibilityWrapper>
-    </ComponentErrorBoundary>
-  ),
-};
+        <VisibilityWrapper
+          liveVisibility={props.liveVisibility}
+          isEditing={props.puck.isEditing}
+        >
+          <StaticMapSectionWrapper {...props} />
+        </VisibilityWrapper>
+      </ComponentErrorBoundary>
+    ),
+  };
 
 export const config: SectionConfig = {
   id: "StaticMapSection",

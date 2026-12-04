@@ -35,9 +35,7 @@ export const CompactHero: PuckComponent<HeroVariantProps> = (props) => {
   const { styles, slots, puck, id } = props;
 
   return (
-    <Background
-      background={styles.backgroundColor}
-    >
+    <Background background={styles.backgroundColor}>
       <div
         className={themeManagerCn(
           "w-full max-w-[1440px] flex flex-col sm:flex-row justify-between",

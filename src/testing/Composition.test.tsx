@@ -2841,8 +2841,8 @@ describe("responsive styles and accessibility", () => {
     );
     const { header, desktopNav, mobileMenu } = await waitFor(() => {
       const header = view.container.querySelector("header.sl-atom")!;
-      const desktopNav = header?.querySelector("#desktop-navigation")!;
-      const mobileMenu = header?.querySelector("details")!;
+      const desktopNav = header?.querySelector("#desktop-navigation");
+      const mobileMenu = header?.querySelector("details");
       expect(desktopNav).toBeTruthy();
       expect(mobileMenu).toBeTruthy();
       return { header, desktopNav, mobileMenu };

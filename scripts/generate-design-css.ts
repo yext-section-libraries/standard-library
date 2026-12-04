@@ -142,7 +142,9 @@ const backgroundProperties = styledProperties.filter((property) =>
   property.startsWith("background-")
 );
 css += `.sl-atom {\n${styleDeclarations(
-  styledProperties.filter((property) => !backgroundProperties.includes(property))
+  styledProperties.filter(
+    (property) => !backgroundProperties.includes(property)
+  )
 )}\n}\n`;
 // Puck applies its hover fill to the slot element itself. Preserve the atom's own background.
 css += `.sl-atom, [data-puck-entry] .sl-atom[data-puck-dropzone] {\n${styleDeclarations(
