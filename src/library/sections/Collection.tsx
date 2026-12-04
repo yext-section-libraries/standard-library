@@ -21,7 +21,7 @@ import {
 import { createYextFieldTransforms } from "@yext/visual-editor/section-library-support";
 import { useTranslation } from "react-i18next";
 import { CollectionScope } from "../shared/design/CollectionScope.tsx";
-import { designFields, renderDesignFields } from "../shared/design/fields.tsx";
+import { designFields, renderDesignFields as DesignFields } from "../shared/design/fields.tsx";
 import { structuralComponents } from "../shared/design/containers.tsx";
 import type { DesignProps } from "../shared/design/styleSchema.ts";
 import { designAttributes, designStyle } from "../shared/design/styles.ts";
@@ -198,9 +198,9 @@ export const Collection: YextComponentConfig<CollectionProps> = {
     },
     ...designFields,
   },
-  renderFields: ({ fields }) =>
-    renderDesignFields({
-      fields: {
+  renderFields: ({ fields }): React.ReactElement => (
+    <DesignFields
+      fields={{
         templateInstructions: (
           <p style={{ fontSize: 13, lineHeight: 1.5 }}>
             Choose a list in Items, then map its fields below. Use Collection
@@ -209,8 +209,9 @@ export const Collection: YextComponentConfig<CollectionProps> = {
           </p>
         ),
         ...fields,
-      },
-    }),
+      }}
+    />
+  ),
   defaultProps: {
     items: collectionSource.defaultValue,
     as: "div",
