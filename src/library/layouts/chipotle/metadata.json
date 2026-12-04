@@ -2,7 +2,5 @@
   "id": "chipotle",
   "displayName": "Chipotle — Restaurant Location",
   "pageSetType": "ENTITY",
-  "purpose": [
-    "LOCATION"
-  ]
+  "purpose": ["LOCATION"]
 }

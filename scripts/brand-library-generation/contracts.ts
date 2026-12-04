@@ -93,10 +93,10 @@ const components = Object.fromEntries(
     return id ? [[id, (section as Record<string, unknown>)[id]]] : [];
   })
 ) as typeof sharedComponentConfigs;
-const catalog = createPuckGenerationCatalog(
-  { ...components, ...sharedComponentConfigs },
-  { rootAllowedComponentIds: pageRootComponentIds }
-);
+const libraryComponents = { ...components, ...sharedComponentConfigs };
+const catalog = createPuckGenerationCatalog(libraryComponents, {
+  rootAllowedComponentIds: pageRootComponentIds,
+});
 const excluded = new Set(["CustomCodeSection", "Directory", "Locator"]);
 const registered = Object.fromEntries(
   Object.entries(catalog.data.components).filter(
@@ -426,6 +426,7 @@ export async function exportContract() {
                       properties: { constantValueEnabled: { const: true } },
                       required: ["constantValueEnabled"],
                     },
+                    // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses a non-callable then keyword.
                     then: { required: ["constantValue"] },
                   };
                   if (
@@ -1141,7 +1142,27 @@ export function materialize(
       }
       props.data.mappings = mappings;
     }
-    const id = `${brand}-${type.toLowerCase()}-${++nextId}`;
+    let displayName: string | undefined;
+    if (
+      owner &&
+      pageAreaComponentIds.includes(type) &&
+      !component.nestedOnly &&
+      (owner.parentKey === null
+        ? !["header", "nav", "main", "footer"].includes(String(props.as))
+        : owner.slot === "content" &&
+          nodesByKey.get(owner.parentKey)?.type === "MainContent")
+    ) {
+      const label = libraryComponents[type]?.label;
+      const defaultLabel = label?.startsWith("{")
+        ? JSON.parse(label).defaultValue
+        : label;
+      displayName = owner.displayName?.trim() || defaultLabel || type;
+    }
+    const sectionSlug = displayName
+      ?.toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-|-$/g, "");
+    const id = `${brand}-${sectionSlug || type.toLowerCase()}-${++nextId}`;
     const cardSource = component.generation?.slottedItemSource;
 
     for (const slot of authoredChildren?.keys() ?? []) {
@@ -1379,7 +1400,7 @@ export function materialize(
           const layout = layoutAt(props, viewport);
           if (
             layout.display !== "flex" ||
-            !/^column/.test(String(layout.flexDirection)) ||
+            !String(layout.flexDirection).startsWith("column") ||
             ancestors.some(
               (ancestor) => layoutAt(ancestor, viewport).display === "none"
             ) ||
@@ -1458,7 +1479,14 @@ export function materialize(
         }
       }
     }
-    return { type, props: { ...props, id } };
+    return {
+      type,
+      props: {
+        ...props,
+        id,
+        ...(displayName ? { generatedSectionName: displayName } : {}),
+      },
+    };
   }
 
   const compiled = new Set<string>();

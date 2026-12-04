@@ -12,10 +12,12 @@ import {
   focalPoints,
 } from "./controlContent.ts";
 import {
+  generatedSectionStyleAllowlist,
   styleCapabilities,
   supportsStyleProperty,
 } from "./styleCapabilities.ts";
-import * as React from "react";
+import React from "react";
+import { useRestrictedGeneratedSectionStyles } from "@yext/visual-editor/section-library-support";
 import { FieldGroup, createUsePuck, useGetPuck } from "@puckeditor/core";
 import {
   styleSchema,
@@ -546,6 +548,8 @@ export function StyleGroupEditor({
   const selected = usePuck((state) => state.selectedItem);
   const getPuck = useGetPuck();
   const selectedType = selected?.type ?? "";
+  const restricted = useRestrictedGeneratedSectionStyles();
+  const allowed = generatedSectionStyleAllowlist[selectedType]?.[group];
   const scope =
     fieldId ??
     `${selected?.props.id ?? "root"}:${group}:${override ? "override" : "base"}`;
@@ -612,7 +616,8 @@ export function StyleGroupEditor({
       !parentDisplay.includes("flex") &&
       !parentDisplay.includes("grid"),
   };
-  const supported = (property: string) =>
+  const supported = (property: string): boolean =>
+    (!restricted || (!override && !!allowed?.includes(property))) &&
     supportsStyleProperty(group, property, context);
   const primary = new Set<string>();
   const field = (
@@ -696,7 +701,9 @@ export function StyleGroupEditor({
     );
   };
   const fields: React.ReactNode[] = [];
-  if (group === "layout") {
+  if (restricted) {
+    fields.push(...(allowed ?? []).map((property) => field(property)));
+  } else if (group === "layout") {
     if (container) {
       const mode =
         effective.display === "grid"

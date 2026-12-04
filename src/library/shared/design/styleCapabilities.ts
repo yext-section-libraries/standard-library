@@ -1,5 +1,13 @@
 import type { StyleGroup } from "./styleSchema.ts";
 
+export const generatedSectionStyleAllowlist: Record<
+  string,
+  Partial<Record<StyleGroup, readonly string[]>>
+> = {
+  Box: { surface: ["backgroundColor"] },
+  Button: { surface: ["backgroundColor", "borderColor", "outlineColor"] },
+};
+
 export function styleCapabilities(type: string) {
   const container = [
     "Box",

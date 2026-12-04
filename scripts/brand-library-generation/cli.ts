@@ -459,7 +459,12 @@ export async function generateBrandLibrary(
     }
     await stage("Writing artifacts", () =>
       writeArtifacts(target, {
-        "defaultLayout.json": candidate.layout,
+        "defaultLayout.json": {
+          ...candidate.layout,
+          root: {
+            props: { ...candidate.layout.root.props, brandLayoutRunId: runId },
+          },
+        },
         "metadata.json": candidate.metadata,
         [`${brand}-theme.json`]: candidate.theme,
       })

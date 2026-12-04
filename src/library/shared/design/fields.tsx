@@ -1,5 +1,6 @@
-import * as React from "react";
-import { FieldGroup, FieldTab } from "@puckeditor/core";
+import React from "react";
+import { createUsePuck, FieldGroup, FieldTab } from "@puckeditor/core";
+import { useRestrictedGeneratedSectionStyles } from "@yext/visual-editor/section-library-support";
 import type { YextFieldDefinition, YextFields } from "@yext/visual-editor";
 import {
   styleSchema,
@@ -14,6 +15,9 @@ import {
   StyleGroupEditor,
 } from "./StyleControls.tsx";
 import { z } from "zod";
+import { generatedSectionStyleAllowlist } from "./styleCapabilities.ts";
+
+const usePuck = createUsePuck();
 
 const surfaceGenerationDescriptions: Record<string, string> = {
   backgroundColor:
@@ -164,45 +168,73 @@ const designKeys = new Set([
 ]);
 
 /** Puck renders the actual field nodes, so mapping, validation, and read-only state survive. */
-export const renderDesignFields = ({
+export const renderDesignFields = function DesignFields({
   fields,
 }: {
   fields: Record<string, React.ReactNode>;
-}) => (
-  <>
-    <FieldTab label="Content">
-      <FieldGroup label="Content" collapsible={false}>
-        <ContentStyleHint />
-        {Object.entries(fields)
-          .filter(
-            ([key]) =>
-              !designKeys.has(key) &&
-              !appearanceKeys.has(key) &&
-              !accessibilityKeys.has(key)
-          )
-          .map(([key, field]) => (
-            <React.Fragment key={key}>{field}</React.Fragment>
-          ))}
-      </FieldGroup>
-    </FieldTab>
-    <FieldTab label="Design">
-      <DesignNotice />
-      <DesignPanel fields={fields} />
-    </FieldTab>
-    <FieldTab label="Responsive">
-      <p style={{ fontSize: 13, lineHeight: 1.5 }}>
-        Design is the default for every screen. Set exceptions here for tablet
-        or mobile only. Clear an exception to use Design again.
-      </p>
-      {fields.responsive}
-      {fields.revealWhenHiddenInEditor}
-    </FieldTab>
-    <FieldTab label="Accessibility">
-      {fields.as}
-      {fields.decorative}
-      {fields.altText}
-      {fields.loading}
-      {fields.attributes}
-    </FieldTab>
-  </>
-);
+}): React.ReactElement {
+  const type = usePuck((state): string => state.selectedItem?.type ?? "");
+  const restricted = useRestrictedGeneratedSectionStyles();
+  const allowedGroups = Object.keys(
+    generatedSectionStyleAllowlist[type] ?? {}
+  ).filter((group): boolean => !!fields[group]);
+  const content = Object.entries(fields).filter(
+    ([key]): boolean =>
+      !designKeys.has(key) &&
+      !appearanceKeys.has(key) &&
+      !accessibilityKeys.has(key)
+  );
+  return (
+    <>
+      {(!restricted || content.length > 0) && (
+        <FieldTab label="Content">
+          <FieldGroup label="Content" collapsible={false}>
+            <ContentStyleHint />
+            {content.map(([key, field]): React.ReactElement => (
+              <React.Fragment key={key}>{field}</React.Fragment>
+            ))}
+          </FieldGroup>
+        </FieldTab>
+      )}
+      {(!restricted || allowedGroups.length > 0) && (
+        <FieldTab label="Design">
+          {restricted ? (
+            allowedGroups.map((group): React.ReactElement => (
+              <React.Fragment key={group}>{fields[group]}</React.Fragment>
+            ))
+          ) : (
+            <>
+              <DesignNotice />
+              <DesignPanel fields={fields} />
+            </>
+          )}
+        </FieldTab>
+      )}
+      {!restricted &&
+        (fields.responsive || fields.revealWhenHiddenInEditor) && (
+          <FieldTab label="Responsive">
+            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+              Design is the default for every screen. Set exceptions here for
+              tablet or mobile only. Clear an exception to use Design again.
+            </p>
+            {fields.responsive}
+            {fields.revealWhenHiddenInEditor}
+          </FieldTab>
+        )}
+      {(!restricted ||
+        fields.as ||
+        fields.decorative ||
+        fields.altText ||
+        fields.loading ||
+        fields.attributes) && (
+        <FieldTab label="Accessibility">
+          {fields.as}
+          {fields.decorative}
+          {fields.altText}
+          {fields.loading}
+          {fields.attributes}
+        </FieldTab>
+      )}
+    </>
+  );
+};

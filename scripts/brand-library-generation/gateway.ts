@@ -19,6 +19,7 @@ const nodeSchema = z.strictObject({
   type: z.string(),
   parentKey: z.string().nullable(),
   slot: z.string().nullable(),
+  displayName: z.string().nullable(),
   propsJson: z.string(),
 });
 
@@ -156,7 +157,10 @@ const responseDiagnostics = z.object({
 
 const nodeInstructions = `Give every node a unique, stable key. Set parentKey and slot to null for root nodes.
 For nested nodes use the parent's key and its exact slot path, for example content or slots.PrimaryHeaderSlot.
-Parents can appear anywhere in the array. Array order determines root and sibling order.`;
+Parents can appear anywhere in the array. Array order determines root and sibling order.
+Give each body section at the page root or directly in MainContent.content a short displayName
+that describes its content, such as "Store hours" or "Frequently asked questions". Use null
+for the header, footer, MainContent container, and descendants of a body section.`;
 const legacyNodeInstructions = `Return nodes in parent-before-child order. parentIndex is the zero-based index of the parent in nodes.
 For a root node use null for both parentIndex and slot. For nested nodes use the exact slot path from
 their parent's contract, for example content or slots.PrimaryHeaderSlot. Siblings retain their listed order.`;
@@ -670,6 +674,7 @@ export function applyRepair(
         const node = nodes.get(edit.node.key)!;
         node.type = edit.node.type;
         node.propsJson = edit.node.propsJson;
+        node.displayName = edit.node.displayName ?? node.displayName;
         break;
       }
       case "insert":

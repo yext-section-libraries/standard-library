@@ -7621,9 +7621,7 @@
           "scope": "expandedFooter"
         },
         "id": "ExpandedFooter-2c5d3c6c-615b-4d94-9b0b-16220bd840a0",
-        "ignoreLocaleWarning": [
-          "slots.ExpandedLinksWrapperSlot"
-        ],
+        "ignoreLocaleWarning": ["slots.ExpandedLinksWrapperSlot"],
         "styles": {
           "primaryFooter": {
             "linksPosition": "right",

@@ -113,6 +113,7 @@ const validDraft: Draft = {
       type: "Box",
       parentKey: null,
       slot: null,
+      displayName: " Store details ",
       propsJson: JSON.stringify({
         as: "section",
         surface: { backgroundColor: "rgb(18, 52, 86)", borderColor: "#abc" },
@@ -124,6 +125,7 @@ const validDraft: Draft = {
       type: "Heading",
       parentKey: "box",
       slot: "content",
+      displayName: null,
       propsJson: JSON.stringify({
         as: "h1",
         typographyRole: "headline",
@@ -135,6 +137,7 @@ const validDraft: Draft = {
       type: "Paragraph",
       parentKey: "box",
       slot: "content",
+      displayName: null,
       propsJson:
         '{"data":{"text":{"field":"address.city","constantValueEnabled":false}}}',
     },
@@ -143,6 +146,7 @@ const validDraft: Draft = {
       type: "FAQSection",
       parentKey: null,
       slot: null,
+      displayName: null,
       propsJson: "{}",
     },
   ],
@@ -373,6 +377,7 @@ if (!args[3].endsWith("/missing-guide")) {
         type: "VideoSection",
         parentKey: null,
         slot: null,
+        displayName: null,
         propsJson: "{}",
       });
       replies = [{ stream: completed(draft) }];
@@ -570,7 +575,12 @@ if (!args[3].endsWith("/missing-guide")) {
           layout.root.props.sectionLibraryMigrationVersion > 0
       );
       assert.equal(layout.root.props.title.field, "name");
+      assert.match(layout.root.props.brandLayoutRunId, /^[\da-f-]{36}$/);
       const box = layout.content[0];
+      assert.equal(box.props.generatedSectionName, "Store details");
+      assert.match(box.props.id, /^fixture-store-details-\d+$/);
+      assert.equal(box.props.content[0].props.generatedSectionName, undefined);
+      assert.equal(layout.content[1].props.generatedSectionName, "FAQs");
       assert.equal(
         box.props.surface.backgroundColor,
         "var(--ve-color-primary)"
@@ -668,6 +678,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type,
           parentKey,
           slot: parentKey ? "content" : null,
+          displayName: null,
           propsJson: JSON.stringify(props),
         });
       add("answer", "RichText", "box", {
@@ -848,6 +859,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "ProductSection",
           parentKey: null,
           slot: null,
+          displayName: null,
           propsJson: "{}",
         },
         {
@@ -855,6 +867,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "ProductCardsWrapper",
           parentKey: "products",
           slot: "content",
+          displayName: null,
           propsJson: JSON.stringify({
             data: {
               field: "c_featuredProducts",
@@ -873,11 +886,26 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "ProductCardsWrapper",
           parentKey: "products",
           slot: "content",
+          displayName: null,
           propsJson: "{}",
         }
       );
+      const schema = join(directory, "product-entity-schema.json");
+      await writeFile(
+        schema,
+        JSON.stringify({
+          fields: {
+            name: "type.string",
+            address: "type.address",
+            c_featuredProducts: "type.products_section",
+          },
+        })
+      );
       replies = [completed(draft)];
-      const target = await run("late-header", "/late-header");
+      const target = await run("late-header", "/late-header", [
+        "--entity-schema",
+        schema,
+      ]);
       assert(target);
       const { captures } = JSON.parse(
         requests.at(-1)!.input[0].content[0].text
@@ -933,6 +961,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "Box",
           parentKey: null,
           slot: null,
+          displayName: null,
           propsJson: '{"as":"footer"}',
         },
         {
@@ -940,6 +969,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "Box",
           parentKey: "footer",
           slot: "content",
+          displayName: null,
           propsJson:
             '{"as":"nav","layout":{"display":"grid","gridTemplateColumns":"max-content max-content"}}',
         },
@@ -948,6 +978,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "FooterLinksSlot",
           parentKey: "footer-nav",
           slot: "content",
+          displayName: null,
           propsJson: "{}",
         },
         {
@@ -955,6 +986,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "BreadcrumbsSection",
           parentKey: null,
           slot: null,
+          displayName: null,
           propsJson: "{}",
         },
         {
@@ -962,6 +994,7 @@ if (!args[3].endsWith("/missing-guide")) {
           type: "Breadcrumbs",
           parentKey: "breadcrumbs-section",
           slot: "content",
+          displayName: null,
           propsJson:
             '{"data":{"directoryRoot":"https://example.com/locations"}}',
         }
@@ -1023,6 +1056,7 @@ if (!args[3].endsWith("/missing-guide")) {
         type: "Disclosure",
         parentKey: "box",
         slot: "content",
+        displayName: null,
         propsJson: '{"summary":{"text":"Order & Purchases"}}',
       },
     ];
@@ -1237,6 +1271,7 @@ if (!args[3].endsWith("/missing-guide")) {
         type: "Box",
         parentKey: "box",
         slot: "content",
+        displayName: null,
         propsJson: "{}",
       });
       replies = [
