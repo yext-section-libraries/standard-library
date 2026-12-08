@@ -159,8 +159,9 @@ const nodeInstructions = `Give every node a unique, stable key. Set parentKey an
 For nested nodes use the parent's key and its exact slot path, for example content or slots.PrimaryHeaderSlot.
 Parents can appear anywhere in the array. Array order determines root and sibling order.
 Give each body section at the page root or directly in MainContent.content a short displayName
-that describes its content, such as "Store hours" or "Frequently asked questions". Use null
-for the header, footer, MainContent container, and descendants of a body section.`;
+that describes its content, such as "Store hours" or "Frequently asked questions". Use "Header"
+for the root header and "Footer" for the root footer, including semantic root containers.
+Use null for the MainContent container and for descendants of sections.`;
 const legacyNodeInstructions = `Return nodes in parent-before-child order. parentIndex is the zero-based index of the parent in nodes.
 For a root node use null for both parentIndex and slot. For nested nodes use the exact slot path from
 their parent's contract, for example content or slots.PrimaryHeaderSlot. Siblings retain their listed order.`;
