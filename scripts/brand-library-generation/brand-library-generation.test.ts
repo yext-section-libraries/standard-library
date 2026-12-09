@@ -1397,4 +1397,56 @@ if (!args[3].endsWith("/missing-guide")) {
       await assert.rejects(readdir(join(directory, name)), { code: "ENOENT" });
     }
   });
+  await t.test(
+    "assigns fixed names and unique Ids to generated page landmarks",
+    async (): Promise<void> => {
+      for (const [headerType, footerType] of [
+        ["ExpandedHeader", "ExpandedFooter"],
+        ["Box", "Box"],
+      ]) {
+        const draft = structuredClone(validDraft);
+        draft.nodes.unshift({
+          key: "header",
+          type: headerType,
+          parentKey: null,
+          slot: null,
+          displayName: "Model header name",
+          propsJson: headerType === "Box" ? '{"as":"header"}' : "{}",
+        });
+        draft.nodes.push({
+          key: "footer",
+          type: footerType,
+          parentKey: null,
+          slot: null,
+          displayName: null,
+          propsJson: footerType === "Box" ? '{"as":"footer"}' : "{}",
+        });
+        replies = [completed(draft)];
+        const brand =
+          headerType === "Box" ? "semantic-landmarks" : "expanded-landmarks";
+        const target = await run(brand, "/loading", evidenceArgs);
+        assert(target);
+        const { content } = JSON.parse(
+          await readFile(join(target, "defaultLayout.json"), "utf8")
+        );
+        assert.equal(content[0].props.generatedSectionName, "Header");
+        assert.match(content[0].props.id, /-header-\d+$/);
+        assert.equal(content.at(-1)?.props.generatedSectionName, "Footer");
+        assert.match(content.at(-1)?.props.id, /-footer-\d+$/);
+        assert.equal(content[1].props.generatedSectionName, "Store details");
+        assert.equal(
+          content[1].props.content[0].props.generatedSectionName,
+          undefined
+        );
+        assert.equal(
+          new Set(
+            content.map(
+              ({ props }: { props: { id: string } }): string => props.id
+            )
+          ).size,
+          content.length
+        );
+      }
+    }
+  );
 });

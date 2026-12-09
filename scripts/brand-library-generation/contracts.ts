@@ -1144,6 +1144,16 @@ export function materialize(
     }
     let displayName: string | undefined;
     if (
+      owner?.parentKey === null &&
+      (type === "ExpandedHeader" || props.as === "header" || props.as === "nav")
+    ) {
+      displayName = "Header";
+    } else if (
+      owner?.parentKey === null &&
+      (type === "ExpandedFooter" || props.as === "footer")
+    ) {
+      displayName = "Footer";
+    } else if (
       owner &&
       pageAreaComponentIds.includes(type) &&
       !component.nestedOnly &&
