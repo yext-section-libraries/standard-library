@@ -14,7 +14,7 @@ npm run build:demo
 DEMO_MODE=local npm run start:demo
 ```
 
-Open [the local demo](http://127.0.0.1:8080/). Enter `https://www.chipotle.com/` and `Chipotle`. Select **Generate layout**, then **Open Visual Editor**. The local app uses the included Chipotle layout and sample location data. It does not contact the source website.
+Open [the local demo](http://127.0.0.1:8080/). Enter `https://www.chipotle.com/` and `Chipotle`. Select **Generate layout**, then **Open in editor**. The local app uses the included Chipotle layout and sample location data. It does not contact the source website.
 
 Run the demo tests with `npm run test:demo`. Run the brand generation tests with `npm run test:generate-brand`.
 

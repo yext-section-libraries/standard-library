@@ -12,6 +12,16 @@ function hostedEditorTheme(): Plugin {
     enforce: "pre",
     transform(code, id) {
       const file = id.split("/node_modules/@yext/visual-editor/dist/")[1];
+      if (file === "visual-editor.css") {
+        // The browser rejects the editor chunk if the optional font stylesheet fails to load.
+        return {
+          code: code.replace(
+            /@import\s*"https:\/\/cdn\.puck\.run\/editor\/inter\.css";/,
+            ""
+          ),
+          map: null,
+        };
+      }
       let replacements: Array<[string, string]>;
       if (file === "visual-editor.js") {
         replacements = [
