@@ -3,7 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { chromium, type Frame, type Locator, type Page } from "playwright";
+import {
+  chromium,
+  type Browser,
+  type Frame,
+  type Locator,
+  type Page,
+  type Route,
+} from "playwright";
 import {
   captureButtonStates,
   captureFooter,
@@ -22,7 +29,18 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   };
 };
 
-async function launchBrowser() {
+async function launchBrowser(hosted: boolean): Promise<Browser> {
+  if (hosted) {
+    return chromium.launch({
+      chromiumSandbox: true,
+      env: {
+        PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin",
+        HOME: process.env.HOME ?? "/tmp",
+        LANG: process.env.LANG ?? "C.UTF-8",
+        TMPDIR: process.env.TMPDIR ?? "/tmp",
+      },
+    });
+  }
   try {
     return await chromium.launch();
   } catch (error) {
@@ -78,20 +96,47 @@ async function captureRegions(
   }
 }
 
-export async function capturePage(url: URL, scratch: string) {
-  const browser = await launchBrowser();
+/** Capture the source page at desktop and mobile widths. */
+export async function capturePage(url: URL, scratch: string, hosted = false) {
+  const browser = await launchBrowser(hosted);
   try {
     const captures = [];
     const pending = [
-      { name: "desktop", width: 1440, height: 1000, sampleInteractions: true },
-      { name: "mobile", width: 390, height: 844, sampleInteractions: true },
+      {
+        name: "desktop",
+        width: 1440,
+        height: 1000,
+        sampleInteractions: !hosted,
+      },
+      { name: "mobile", width: 390, height: 844, sampleInteractions: !hosted },
     ];
     while (pending.length) {
       const viewport = pending.shift()!;
       const { name, width, height, sampleInteractions } = viewport;
       const started = performance.now();
-      const page = await browser.newPage({ viewport: { width, height } });
+      const page = await browser.newPage({
+        viewport: { width, height },
+        serviceWorkers: hosted ? "block" : undefined,
+        acceptDownloads: !hosted,
+      });
       try {
+        if (hosted) {
+          // The job network also restricts redirects and traffic from Designlang.
+          await page.context().route("**/*", (route: Route): Promise<void> => {
+            const request = route.request();
+            const target = new URL(request.url());
+            if (
+              !["GET", "HEAD"].includes(request.method()) ||
+              !["http:", "https:"].includes(target.protocol) ||
+              target.port ||
+              target.username ||
+              target.password
+            ) {
+              return route.abort();
+            }
+            return route.continue();
+          });
+        }
         const response = await page.goto(url.href, {
           waitUntil: "domcontentloaded",
           timeout: 45_000,
@@ -465,7 +510,7 @@ export async function capturePage(url: URL, scratch: string) {
           throw new SourceRouteChangedError(
             "The source route changed during body disclosure capture"
           );
-        if (!sampleInteractions) {
+        if (!sampleInteractions && !hosted) {
           header.data.notes.push(
             "The source route changed during capture. Retried without probing controls."
           );
@@ -515,7 +560,13 @@ export async function capturePage(url: URL, scratch: string) {
   }
 }
 
-export async function extractGuide(url: URL, brand: string, scratch: string) {
+/** Extract supported design sections from the Designlang guide. */
+export async function extractGuide(
+  url: URL,
+  brand: string,
+  scratch: string,
+  hosted = false
+): Promise<string> {
   const scratchTemp = join(scratch, "tmp");
   await mkdir(scratchTemp);
   const env = Object.fromEntries(
@@ -534,10 +585,9 @@ export async function extractGuide(url: URL, brand: string, scratch: string) {
   );
   const guidePath = join(scratch, `${brand}.brand.html`);
   await exec(
-    "npx",
+    hosted ? "designlang" : "npx",
     [
-      "--yes",
-      "designlang@13.4.1",
+      ...(hosted ? [] : ["--yes", "designlang@13.4.1"]),
       "brand",
       url.href,
       "--out",

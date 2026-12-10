@@ -1,0 +1,13 @@
+.git
+.env*
+.npmrc
+.yext
+.yextrc
+node_modules
+dist
+demo/dist
+sites-rendered-output
+localData
+src/library/.generated
+stream.config.ts
+**/*.log
