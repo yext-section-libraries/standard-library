@@ -5,7 +5,6 @@ import type { Diagnostic } from "./diagnostics.ts";
 
 export const gatewayUrl =
   "http://modelgateway.service.us3dev.consul:8008/openai/responses";
-const openAiUrl = "https://api.openai.com/v1/responses";
 export const defaultModel = "gpt-6.2-sol";
 // Use the same development business as the Visual Editor local generation proxy.
 const developmentBusinessId = "1000152098";
@@ -351,7 +350,6 @@ type Evidence = {
 type GatewayOptions = {
   model: string;
   endpoint: string;
-  provider?: "openai";
   apiKey?: string;
   businessId?: string;
   diagnostic?: Diagnostic;
@@ -531,24 +529,16 @@ export async function requestDraft(
       { cause: error }
     );
   }
-  const direct = options.provider === "openai";
-  if (direct && !options.apiKey) {
-    throw new Error("The generation job needs an OpenAI API key");
-  }
-  const response = await fetch(direct ? openAiUrl : options.endpoint, {
+  const response = await fetch(options.endpoint, {
     method: "POST",
     redirect: "error",
     dispatcher: gatewayDispatcher,
     signal: AbortSignal.timeout(timeoutMs),
     headers: {
       "Content-Type": "application/json",
-      ...(direct
-        ? {}
-        : {
-            "Yext-Source": "vle-layout-json-pilot",
-            "Yext-Business-Id": options.businessId ?? developmentBusinessId,
-            "Correlation-Id": correlationId,
-          }),
+      "Yext-Source": "vle-layout-json-pilot",
+      "Yext-Business-Id": options.businessId ?? developmentBusinessId,
+      "Correlation-Id": correlationId,
       ...(options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}),
     },
     body,

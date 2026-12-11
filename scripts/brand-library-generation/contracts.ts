@@ -9,6 +9,7 @@ import {
 } from "@yext/visual-editor";
 import { createPuckGenerationCatalog } from "@yext/visual-editor/section-library-support";
 import { z } from "zod";
+import streamConfig from "../../stream.config.ts";
 import library from "../../src/library/library.json";
 import { migrationRegistry } from "../../src/library/migrations/registry.ts";
 import { sharedComponentConfigs } from "../../src/library/shared/componentRegistry.ts";
@@ -188,32 +189,19 @@ const entitySchemaFile = z
   })
   .strict();
 
-/** Load the local stream fields only when the caller does not supply a schema. */
-async function loadLocalEntityFields(): Promise<Record<string, string>> {
-  const path = "../../stream.config.ts";
-  const {
-    default: streamConfig,
-  }: {
-    default: { pageSetTypes: { ENTITY: { stream: { fields: string[] } } } };
-  } = await import(/* @vite-ignore */ path);
-  return Object.fromEntries(
-    streamConfig.pageSetTypes.ENTITY.stream.fields.map((field) => {
-      const type =
-        defaultFieldTypes[field] ??
-        (directoryParentField.test(field) ? "type.string" : undefined);
-      if (!type) {
-        throw new Error(`Missing type for stream field ${field}`);
-      }
-      return [field, type];
-    })
-  );
-}
-
 export async function loadContracts(entitySchemaPath?: string) {
   const fields = entitySchemaPath
     ? entitySchemaFile.parse(JSON.parse(readFileSync(entitySchemaPath, "utf8")))
         .fields
-    : await loadLocalEntityFields();
+    : Object.fromEntries(
+        streamConfig.pageSetTypes.ENTITY.stream.fields.map((field) => {
+          const type =
+            defaultFieldTypes[field] ??
+            (directoryParentField.test(field) ? "type.string" : undefined);
+          if (!type) throw new Error(`Missing type for stream field ${field}`);
+          return [field, type];
+        })
+      );
   const entityFields = {
     ...Object.fromEntries(
       Object.entries(fields).flatMap(([path, type]) =>
@@ -480,7 +468,6 @@ export async function exportParityFixtures() {
         type: "Box",
         parentKey: null,
         slot: null,
-        displayName: null,
         propsJson:
           '{"as":"footer","surface":{"backgroundColor":"rgb(18, 52, 86)"}}',
       },
@@ -489,7 +476,6 @@ export async function exportParityFixtures() {
         type: "Heading",
         parentKey: "footer",
         slot: "content",
-        displayName: null,
         propsJson:
           '{"as":"h2","data":{"text":{"field":"address.city","constantValueEnabled":false}}}',
       },
@@ -498,7 +484,6 @@ export async function exportParityFixtures() {
         type: "FAQSection",
         parentKey: null,
         slot: null,
-        displayName: null,
         propsJson: "{}",
       },
     ],
