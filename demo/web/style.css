@@ -1,0 +1,135 @@
+body {
+  margin: 0;
+}
+
+.demo-app {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(2rem, 10vh, 7rem) 1rem;
+  background: #f4f6fb;
+  color: #14213a;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+.demo-card {
+  width: min(100%, 34rem);
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #dde3ed;
+  border-radius: 0.875rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(25 45 79 / 6%);
+}
+
+.demo-card h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.demo-description {
+  margin: 0.75rem 0 0;
+  color: #475672;
+}
+
+.demo-source {
+  overflow-wrap: anywhere;
+}
+
+.demo-form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.demo-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.demo-field label {
+  font-weight: 600;
+}
+
+.demo-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #8290a8;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.demo-button {
+  justify-self: start;
+  display: inline-block;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: #1648b9;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.demo-button:hover:not(:disabled) {
+  background: #103892;
+}
+
+.demo-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.demo-app :focus-visible,
+.demo-editor-nav :focus-visible {
+  outline: 3px solid #275bcf;
+  outline-offset: 3px;
+}
+
+.demo-back,
+.demo-editor-nav a {
+  color: #17459a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.demo-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.demo-status {
+  margin: 1.5rem 0;
+}
+
+.demo-error {
+  color: #9d2129;
+}
+
+.demo-editor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid #dde3ed;
+  background: #fff;
+  color: #14213a;
+  font:
+    0.875rem/1.5 system-ui,
+    sans-serif;
+}

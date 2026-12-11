@@ -1,0 +1,13 @@
+{
+  "fields": {
+    "id": "type.string",
+    "name": "type.string",
+    "slug": "type.string",
+    "address": "type.address",
+    "description": "type.string",
+    "hours": "type.hours",
+    "mainPhone": "type.phone",
+    "services": "type.string[]",
+    "yextDisplayCoordinate": "type.coordinate"
+  }
+}

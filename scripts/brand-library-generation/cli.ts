@@ -143,6 +143,25 @@ type EvidenceSnapshot = {
 };
 const evidenceFile = "evidence.json";
 
+/** Save evidence from the isolated capture job for a generation job. */
+export async function captureBrandEvidence(
+  source: string,
+  brandSlug: string,
+  directory: string
+): Promise<string> {
+  const { url, brand } = parseSource(source, brandSlug);
+  const scratch = await mkdtemp(join(tmpdir(), "brand-source-capture-"));
+  try {
+    await sourceEvidence(url, brand, directory, async () => ({
+      captures: await capturePage(url, scratch, true),
+      guide: await extractGuide(url, brand, scratch, true),
+    }));
+    return join(directory, evidenceFile);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
 async function sourceEvidence(
   url: URL,
   brand: string,
@@ -246,15 +265,19 @@ async function runStage<T>(
   }
 }
 
+/** Generate and validate the layout, metadata, and theme from source evidence. */
 export async function generateBrandLibrary(
   args: string[],
   options: {
     endpoint?: string;
     model?: string;
     apiKey?: string;
+    provider?: "openai";
+    requireEvidence?: boolean;
+    displayName?: string;
     log?: (line: string) => void;
   } = {}
-) {
+): Promise<string | undefined> {
   const log = options.log ?? console.log;
   const { values, positionals } = parseOptions(args);
   if (values.help) {
@@ -274,6 +297,9 @@ export async function generateBrandLibrary(
   const evidenceDirectory = values["evidence-dir"]
     ? resolve(values["evidence-dir"])
     : undefined;
+  if (options.requireEvidence && !evidenceDirectory) {
+    throw new Error("Provide a directory with captured source evidence");
+  }
   if (evidenceDirectory && isWithin(target, evidenceDirectory)) {
     throw new Error(
       "Choose an evidence directory outside the artifact directory"
@@ -311,6 +337,9 @@ export async function generateBrandLibrary(
     scratch = scratchPath;
     const { captures, guide, snapshot } = await stage("Source evidence", () =>
       sourceEvidence(url, brand, evidenceDirectory, async () => {
+        if (options.requireEvidence) {
+          throw new Error("The captured source evidence is missing");
+        }
         const captures = await stage("Source capture", () => {
           log("Capturing the source page at desktop and mobile widths");
           return capturePage(url, scratchPath);
@@ -418,6 +447,7 @@ export async function generateBrandLibrary(
     };
     const gateway = {
       endpoint: options.endpoint ?? gatewayUrl,
+      provider: options.provider,
       model:
         options.model ??
         process.env.BRAND_LIBRARY_GENERATION_MODEL ??
@@ -426,10 +456,10 @@ export async function generateBrandLibrary(
       businessId: process.env.BRAND_LIBRARY_GENERATION_BUSINESS_ID,
       diagnostic: record,
     };
+    const modelStage =
+      options.provider === "openai" ? "OpenAI" : "Model gateway";
     log(`Generating a layout with ${gateway.model} at high reasoning effort`);
-    let draft = await stage("Model gateway", () =>
-      requestDraft(evidence, gateway)
-    );
+    let draft = await stage(modelStage, () => requestDraft(evidence, gateway));
     let candidate: ReturnType<typeof contractModule.materialize>;
     try {
       candidate = await stage(
@@ -445,7 +475,7 @@ export async function generateBrandLibrary(
       log(
         `Static validation failed: ${failure.message}. Requesting one repair.`
       );
-      const repair = await stage("Model gateway repair", () =>
+      const repair = await stage(`${modelStage} repair`, () =>
         requestDraft(evidence, gateway, { draft, issues: failure.issues })
       );
       draft = await stage("Applying repair edits", () =>
@@ -465,7 +495,10 @@ export async function generateBrandLibrary(
             props: { ...candidate.layout.root.props, brandLayoutRunId: runId },
           },
         },
-        "metadata.json": candidate.metadata,
+        "metadata.json": {
+          ...candidate.metadata,
+          displayName: options.displayName ?? candidate.metadata.displayName,
+        },
         [`${brand}-theme.json`]: candidate.theme,
       })
     );

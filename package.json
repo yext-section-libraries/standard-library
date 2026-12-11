@@ -27,7 +27,11 @@
     "add-directory-locator": "yextve add-directory-locator",
     "regenerate-design-css": "node --import tsx scripts/generate-design-css.ts",
     "export-layout-contract": "node --import tsx scripts/brand-library-generation/export-contract.ts",
-    "generate-brand-layout": "node --import tsx scripts/brand-library-generation/cli.ts"
+    "generate-brand-layout": "node --import tsx scripts/brand-library-generation/cli.ts",
+    "build:demo": "SECTION_LIBRARY_REVISION_ID=local vite build --config demo/vite.config.ts",
+    "start:demo": "node --import tsx demo/server.ts",
+    "test:demo": "node --import tsx --test demo/*.test.ts",
+    "typecheck:demo": "tsc -p demo/tsconfig.json"
   },
   "engines": {
     "node": "^22.18.0"
