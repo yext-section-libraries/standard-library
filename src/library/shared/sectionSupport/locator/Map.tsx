@@ -6,7 +6,7 @@ import {
   PinComponentProps,
 } from "@yext/search-ui-react";
 import { Result } from "@yext/search-headless-react";
-import mapboxgl from "mapbox-gl";
+import type mapboxgl from "mapbox-gl";
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
@@ -290,11 +290,28 @@ export const LocatorMap: React.FC<MapProps> = ({
     boolean | undefined
   >(undefined);
   React.useEffect(() => {
-    if (!isVisualEditorTestEnv()) {
-      setMapboxSupported(
-        (mapboxgl as unknown as { supported: () => boolean }).supported()
-      );
+    if (isVisualEditorTestEnv()) {
+      return;
     }
+    let active = true;
+    void import("mapbox-gl").then(
+      ({ default: mapbox }) => {
+        if (active) {
+          setMapboxSupported(
+            (mapbox as unknown as { supported: () => boolean }).supported()
+          );
+        }
+      },
+      (error) => {
+        if (active) {
+          console.error("Unable to load Mapbox GL.", error);
+          setMapboxSupported(false);
+        }
+      }
+    );
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (isVisualEditorTestEnv()) {
