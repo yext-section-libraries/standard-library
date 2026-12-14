@@ -49,9 +49,9 @@ vi.mock("@yext/search-headless-react", async () => {
 });
 
 vi.mock("@yext/search-ui-react/core", async () => {
-  const actual = await vi.importActual<typeof import("@yext/search-ui-react/core")>(
-    "@yext/search-ui-react/core"
-  );
+  const actual = await vi.importActual<
+    typeof import("@yext/search-ui-react/core")
+  >("@yext/search-ui-react/core");
 
   return {
     ...actual,

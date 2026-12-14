@@ -1076,7 +1076,9 @@ const LocatorInternal = ({
     : false;
   // If no opt-in is required, the map is already enabled.
   const [mapEnabled, setMapEnabled] = React.useState(!requireMapOptIn);
-  const [mapElement, setMapElement] = React.useState<HTMLDivElement | null>(null);
+  const [mapElement, setMapElement] = React.useState<HTMLDivElement | null>(
+    null
+  );
   // Cancel pending searches when the prop or map is disabled, and on unmount.
   React.useEffect(
     () => cancelMapSearch,

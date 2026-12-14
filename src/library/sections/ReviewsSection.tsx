@@ -31,7 +31,10 @@ import {
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
 import { HeadingTextProps } from "./HeadingText.tsx";
 import { StarOff } from "lucide-react";
-import { AnalyticsScopeProvider, useAnalytics } from "@yext/pages-components/core";
+import {
+  AnalyticsScopeProvider,
+  useAnalytics,
+} from "@yext/pages-components/core";
 import {
   useTemplateMetadata,
   ComponentErrorBoundary,
