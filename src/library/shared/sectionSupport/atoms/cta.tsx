@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, LinkType } from "@yext/pages-components";
+import { Link, LinkType } from "@yext/pages-components/core";
 import { Button, ButtonProps } from "./button.js";
 import {
   ThemeColor,
@@ -13,7 +13,7 @@ import {
   getThemeColorHexValue,
 } from "@yext/visual-editor";
 import { FaAngleRight, FaExternalLinkAlt } from "react-icons/fa";
-import { getDirections } from "@yext/pages-components";
+import { getDirections } from "@yext/pages-components/core";
 import {
   PresetImageType,
   FOOD_DELIVERY_SERVICES,

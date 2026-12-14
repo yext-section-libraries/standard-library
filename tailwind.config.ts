@@ -6,7 +6,7 @@ import {
   VisualEditorComponentsContentPath,
   VisualEditorThemeClassSafelist,
 } from "@yext/visual-editor";
-import { ComponentsContentPath as SearchUIComponentsContentPath } from "@yext/search-ui-react";
+import { ComponentsContentPath as SearchUIComponentsContentPath } from "@yext/search-ui-react/core";
 
 export default {
   content: [

@@ -22,7 +22,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../atoms/accordion.tsx";
-import { useAnalytics } from "@yext/pages-components";
+import { useAnalytics } from "@yext/pages-components/core";
 import { useTranslation } from "react-i18next";
 import {
   useCardContext,

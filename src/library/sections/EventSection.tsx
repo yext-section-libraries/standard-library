@@ -10,7 +10,7 @@ import {
   SectionConfig,
 } from "@yext/visual-editor";
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
-import { AnalyticsScopeProvider } from "@yext/pages-components";
+import { AnalyticsScopeProvider } from "@yext/pages-components/core";
 import { defaultEventCardSlotData } from "../shared/sectionSupport/pageSections/EventSection/EventCard.tsx";
 import { ComponentErrorBoundary } from "@yext/visual-editor/section-library-support";
 import { forwardCardHeadingLevel } from "../shared/sectionSupport/pageSections/cardHeadingLevel.ts";

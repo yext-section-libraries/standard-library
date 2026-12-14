@@ -1,6 +1,6 @@
 import { gridAtomPermissions } from "../shared/gridAtomPermissions.ts";
 import { useTranslation } from "react-i18next";
-import { Coordinate } from "@yext/pages-components";
+import { Coordinate } from "@yext/pages-components/core";
 import {
   EntityField,
   resolveComponentData,

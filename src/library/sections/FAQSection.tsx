@@ -16,7 +16,7 @@ import {
   createSlottedItemSource,
 } from "@yext/visual-editor";
 import { HeadingTextProps } from "./HeadingText.tsx";
-import { AnalyticsScopeProvider } from "@yext/pages-components";
+import { AnalyticsScopeProvider } from "@yext/pages-components/core";
 import {
   defaultFAQCardData,
   FAQCardProps,

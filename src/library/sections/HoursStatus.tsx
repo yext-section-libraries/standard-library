@@ -1,7 +1,7 @@
 import { gridAtomPermissions } from "../shared/gridAtomPermissions.ts";
 import { useTranslation } from "react-i18next";
 import { PuckComponent } from "@puckeditor/core";
-import { HoursType } from "@yext/pages-components";
+import { HoursType } from "@yext/pages-components/core";
 import {
   useDocument,
   resolveComponentData,

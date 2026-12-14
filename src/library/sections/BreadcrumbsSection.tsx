@@ -18,7 +18,7 @@ import { MaybeLink } from "../shared/sectionSupport/atoms/maybeLink.tsx";
 import { PageSection } from "../shared/sectionSupport/atoms/pageSection.tsx";
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
 import { setDeep } from "@puckeditor/core";
-import { AnalyticsScopeProvider } from "@yext/pages-components";
+import { AnalyticsScopeProvider } from "@yext/pages-components/core";
 import { SectionConfig } from "@yext/visual-editor";
 
 export interface BreadcrumbsData {

@@ -25,7 +25,7 @@ import {
   getAggregateRating,
 } from "../shared/sectionSupport/atoms/reviewStars.tsx";
 import { PageSection } from "../shared/sectionSupport/atoms/pageSection.tsx";
-import { AnalyticsScopeProvider } from "@yext/pages-components";
+import { AnalyticsScopeProvider } from "@yext/pages-components/core";
 import {
   ComponentErrorBoundary,
   getRandomPlaceholderImageObject,

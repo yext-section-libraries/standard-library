@@ -11,7 +11,7 @@ import {
   Facets,
   NumericalFacet,
   StandardFacet,
-} from "@yext/search-ui-react";
+} from "@yext/search-ui-react/core";
 import * as Dialog from "@radix-ui/react-dialog";
 import React from "react";
 import {

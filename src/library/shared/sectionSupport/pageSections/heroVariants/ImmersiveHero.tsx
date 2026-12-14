@@ -9,7 +9,7 @@ import { PageSection } from "../../atoms/pageSection.tsx";
 import { HeroVariantProps } from "../../../../sections/HeroSection.tsx";
 import { HeroContent, heroContentParentCn } from "./HeroContent.tsx";
 import { useTranslation } from "react-i18next";
-import { getImageUrl } from "@yext/pages-components";
+import { getImageUrl } from "@yext/pages-components/core";
 import { PuckComponent } from "@puckeditor/core";
 
 export const ImmersiveHero: PuckComponent<HeroVariantProps> = (props) => {
