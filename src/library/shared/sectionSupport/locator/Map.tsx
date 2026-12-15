@@ -1,12 +1,12 @@
 import {
   Coordinate,
-  MapboxMap,
   MapMarkerOptions,
   OnDragHandler,
   PinComponentProps,
-} from "@yext/search-ui-react";
+} from "@yext/search-ui-react/core";
+import { MapboxMapWithRuntime } from "@yext/search-ui-react/mapbox";
 import { Result } from "@yext/search-headless-react";
-import mapboxgl from "mapbox-gl";
+import type mapboxgl from "mapbox-gl";
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
@@ -15,7 +15,9 @@ import {
   ThemeColor,
   StreamDocument,
   msg,
+  pt,
   useDocument,
+  useMapboxRuntime,
   ImageField,
   isVisualEditorTestEnv,
 } from "@yext/visual-editor/section-library-support";
@@ -112,15 +114,24 @@ export const LoadingMapPlaceholder = () => {
   );
 };
 
-const UnsupportedMapPlaceholder = () => {
+const UnavailableMapPlaceholder = ({
+  requiresWebGL,
+}: {
+  requiresWebGL: boolean;
+}) => {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center justify-center w-full h-full bg-gray-100">
+    <div
+      role="status"
+      className="flex items-center justify-center w-full h-full bg-gray-100"
+    >
       <Body className="text-gray-700 font-bold text-center p-6" variant="lg">
-        {t(
-          "mapRequiresWebGL",
-          "The map is unavailable because WebGL is unavailable."
-        )}
+        {requiresWebGL
+          ? t(
+              "mapRequiresWebGL",
+              "The map is unavailable because WebGL is unavailable."
+            )
+          : pt("componentErrorBoundary.error", "Error")}
       </Body>
     </div>
   );
@@ -150,6 +161,7 @@ const LocatorTestMap = () => {
 };
 
 interface MapProps {
+  mapElement: HTMLDivElement | null;
   mapStyle?: string;
   mapStartingZoom?: number;
   preserveStartingView?: boolean;
@@ -162,6 +174,7 @@ interface MapProps {
 }
 
 export const LocatorMap: React.FC<MapProps> = ({
+  mapElement,
   mapStyle,
   mapStartingZoom,
   preserveStartingView = true,
@@ -173,21 +186,15 @@ export const LocatorMap: React.FC<MapProps> = ({
   locationStyleConfig,
 }) => {
   const entityDocument: StreamDocument = useDocument();
-
-  const documentIsUndefined = typeof document === "undefined";
-  const iframe = documentIsUndefined
-    ? undefined
-    : (document.getElementById("preview-frame") as HTMLIFrameElement);
-
-  const locatorMapDiv = documentIsUndefined
-    ? null
-    : ((iframe?.contentDocument || document)?.getElementById(
-        "locatorMapDiv"
-      ) as HTMLDivElement | null);
-
+  const ownerDocument = mapElement?.ownerDocument;
+  const ownerWindow = ownerDocument?.defaultView;
+  const iframeWindow =
+    ownerWindow && ownerWindow !== globalThis.window ? ownerWindow : undefined;
+  const isTest = isVisualEditorTestEnv();
+  const mapbox = useMapboxRuntime(isTest ? undefined : ownerDocument);
   const mapPadding = React.useMemo(
-    () => getMapboxMapPadding(locatorMapDiv),
-    [locatorMapDiv]
+    () => getMapboxMapPadding(mapElement),
+    [mapElement]
   );
   const mapboxOptions = React.useMemo(
     () => ({
@@ -286,34 +293,24 @@ export const LocatorMap: React.FC<MapProps> = ({
     []
   );
 
-  const [mapboxSupported, setMapboxSupported] = React.useState<
-    boolean | undefined
-  >(undefined);
-  React.useEffect(() => {
-    if (!isVisualEditorTestEnv()) {
-      setMapboxSupported(
-        (mapboxgl as unknown as { supported: () => boolean }).supported()
-      );
-    }
-  }, []);
-
-  if (isVisualEditorTestEnv()) {
+  if (isTest) {
     return <LocatorTestMap />;
   }
 
-  if (mapboxSupported === undefined) return <LoadingMapPlaceholder />;
-  if (!mapboxSupported) return <UnsupportedMapPlaceholder />;
-
-  // During page generation we don't exist in a browser context
-  //@ts-expect-error MapboxGL is not loaded in iframe content window
-  if (iframe?.contentDocument && !iframe.contentWindow?.mapboxgl) {
-    // We are in an iframe, and mapboxgl is not loaded in yet
+  if (mapbox.status === "loading") {
     return <LoadingMapPlaceholder />;
+  }
+  if (mapbox.status !== "ready") {
+    return (
+      <UnavailableMapPlaceholder
+        requiresWebGL={mapbox.status === "unsupported"}
+      />
+    );
   }
 
   let mapboxApiKey = entityDocument._env?.YEXT_MAPBOX_API_KEY;
   if (
-    iframe?.contentDocument &&
+    iframeWindow &&
     entityDocument._env?.YEXT_EDIT_LAYOUT_MODE_MAPBOX_API_KEY
   ) {
     // If we are in the layout editor, use the non-URL-restricted Mapbox API key
@@ -321,13 +318,14 @@ export const LocatorMap: React.FC<MapProps> = ({
   }
 
   return (
-    <MapboxMap
+    <MapboxMapWithRuntime
+      mapboxInstance={mapbox.runtime}
       mapboxAccessToken={mapboxApiKey || ""}
       mapboxOptions={mapboxOptions}
       onDrag={onDragHandler}
       renderPin={renderPin}
-      iframeWindow={iframe?.contentWindow ?? undefined}
-      allowUpdates={!!iframe?.contentDocument}
+      iframeWindow={iframeWindow}
+      allowUpdates={!!iframeWindow}
       onPinClick={scrollToResult}
       markerOptionsOverride={markerOptionsOverride}
       excludeMapFromTabOrder={true}

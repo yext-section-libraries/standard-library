@@ -27,7 +27,7 @@ import {
   SearchI18nextProvider,
   useAnalytics as useSearchAnalytics,
   VerticalResults,
-} from "@yext/search-ui-react";
+} from "@yext/search-ui-react/core";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FaSlidersH } from "react-icons/fa";
@@ -1076,6 +1076,9 @@ const LocatorInternal = ({
     : false;
   // If no opt-in is required, the map is already enabled.
   const [mapEnabled, setMapEnabled] = React.useState(!requireMapOptIn);
+  const [mapElement, setMapElement] = React.useState<HTMLDivElement | null>(
+    null
+  );
   // Cancel pending searches when the prop or map is disabled, and on unmount.
   React.useEffect(
     () => cancelMapSearch,
@@ -1261,9 +1264,13 @@ const LocatorInternal = ({
       </Dialog.Root>
 
       {/* Right Section: Map. Hidden for small screens */}
-      <div id="locatorMapDiv" className="md:flex-1 md:flex hidden relative">
+      <div
+        id="locatorMapDiv"
+        ref={setMapElement}
+        className="md:flex-1 md:flex hidden relative"
+      >
         {mapEnabled && isInitialMapLocationResolved && (
-          <LocatorMap {...mapProps} />
+          <LocatorMap {...mapProps} mapElement={mapElement} />
         )}
         {mapEnabled && !isInitialMapLocationResolved && (
           <LoadingMapPlaceholder />
