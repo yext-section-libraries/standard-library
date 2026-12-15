@@ -3,7 +3,7 @@ import {
   AnalyticsScopeProvider,
   ComplexImageType,
   ImageType,
-} from "@yext/pages-components/core";
+} from "@yext/pages-components";
 import {
   backgroundColors,
   ThemeColor,

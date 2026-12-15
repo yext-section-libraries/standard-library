@@ -10,7 +10,7 @@ import {
   AddressType,
   getDirections,
   Address as RenderAddress,
-} from "@yext/pages-components/core";
+} from "@yext/pages-components";
 import {
   useDocument,
   EntityField,

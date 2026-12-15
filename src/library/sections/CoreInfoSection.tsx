@@ -1,9 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PuckComponent, Slot } from "@puckeditor/core";
-import {
-  AddressType,
-  AnalyticsScopeProvider,
-} from "@yext/pages-components/core";
+import { AddressType, AnalyticsScopeProvider } from "@yext/pages-components";
 import {
   YextEntityField,
   ThemeColor,

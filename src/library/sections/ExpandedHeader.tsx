@@ -1,4 +1,4 @@
-import { AnalyticsScopeProvider } from "@yext/pages-components/core";
+import { AnalyticsScopeProvider } from "@yext/pages-components";
 import { PuckComponent, setDeep, Slot } from "@puckeditor/core";
 import {
   msg,

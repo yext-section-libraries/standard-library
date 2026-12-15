@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PageSection } from "../../atoms/pageSection.tsx";
 import { Background } from "../../atoms/background.tsx";
-import { getImageUrl } from "@yext/pages-components/core";
+import { getImageUrl } from "@yext/pages-components";
 import { PromoContent, promoContentParentCn } from "./PromoContent.tsx";
 import { PuckComponent } from "@puckeditor/core";
 import { PromoVariantProps } from "../../../../sections/PromoSection.tsx";

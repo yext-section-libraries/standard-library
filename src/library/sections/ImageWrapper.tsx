@@ -1,6 +1,6 @@
 import { gridAtomPermissions } from "../shared/gridAtomPermissions.ts";
 import { PuckComponent, setDeep } from "@puckeditor/core";
-import { ComplexImageType, ImageType } from "@yext/pages-components/core";
+import { ComplexImageType, ImageType } from "@yext/pages-components";
 import {
   AssetImageType,
   isLocalizedAssetImage,

@@ -18,7 +18,7 @@ import {
   layoutProps,
   layoutVariants,
 } from "../shared/sectionSupport/Layout.tsx";
-import { AnalyticsScopeProvider } from "@yext/pages-components/core";
+import { AnalyticsScopeProvider } from "@yext/pages-components";
 
 export const gridAllowedComponents = [
   "Address",

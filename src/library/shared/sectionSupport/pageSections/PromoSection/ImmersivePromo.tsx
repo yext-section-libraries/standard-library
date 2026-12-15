@@ -9,7 +9,7 @@ import {
 import { PromoVariantProps } from "../../../../sections/PromoSection.tsx";
 import { PromoContent, promoContentParentCn } from "./PromoContent.tsx";
 import { useTranslation } from "react-i18next";
-import { getImageUrl } from "@yext/pages-components/core";
+import { getImageUrl } from "@yext/pages-components";
 import { PuckComponent } from "@puckeditor/core";
 
 export const ImmersivePromo: PuckComponent<PromoVariantProps> = (props) => {

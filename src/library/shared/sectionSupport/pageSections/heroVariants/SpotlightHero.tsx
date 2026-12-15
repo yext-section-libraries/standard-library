@@ -7,7 +7,7 @@ import {
   resolveLocalizedAssetImage,
 } from "@yext/visual-editor";
 import { Background } from "../../atoms/background.tsx";
-import { getImageUrl } from "@yext/pages-components/core";
+import { getImageUrl } from "@yext/pages-components";
 import { HeroVariantProps } from "../../../../sections/HeroSection.tsx";
 import { HeroContent, heroContentParentCn } from "./HeroContent.tsx";
 import { PuckComponent } from "@puckeditor/core";

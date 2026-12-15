@@ -11,7 +11,7 @@ import {
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
 import { HeadingTextProps } from "./HeadingText.tsx";
 import { Slot, setDeep } from "@puckeditor/core";
-import { AnalyticsScopeProvider } from "@yext/pages-components/core";
+import { AnalyticsScopeProvider } from "@yext/pages-components";
 import { defaultProductCardSlotData } from "../shared/sectionSupport/pageSections/ProductSection/ProductCard.tsx";
 import {
   ProductCardsWrapperProps,

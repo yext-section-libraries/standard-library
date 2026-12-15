@@ -2,7 +2,7 @@ import {
   ComplexImageType,
   ImageType,
   type LinkType,
-} from "@yext/pages-components/core";
+} from "@yext/pages-components";
 import {
   AssetImageType,
   resolveLocalizedAssetImage,

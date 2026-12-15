@@ -3,7 +3,7 @@ import { MaybeLink } from "../atoms/maybeLink.tsx";
 import { getImageAltText, Image } from "../atoms/image.tsx";
 import { useTranslation } from "react-i18next";
 import { ImageStylingFields } from "../contentBlocks/image/styling.ts";
-import { ComplexImageType, ImageType } from "@yext/pages-components/core";
+import { ComplexImageType, ImageType } from "@yext/pages-components";
 import { getImageUrl } from "../../../sections/ImageWrapper.tsx";
 import {
   YextComponentConfig,

@@ -33,7 +33,7 @@ import {
   AnalyticsScopeProvider,
   ComplexImageType,
   ImageType,
-} from "@yext/pages-components/core";
+} from "@yext/pages-components";
 import { updateFields } from "../shared/utils/updateFields.ts";
 import { ClassicPromo } from "../shared/sectionSupport/pageSections/PromoSection/ClassicPromo.tsx";
 import { SpotlightPromo } from "../shared/sectionSupport/pageSections/PromoSection/SpotlightPromo.tsx";

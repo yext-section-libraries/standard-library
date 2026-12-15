@@ -1,4 +1,4 @@
-import { AnalyticsScopeProvider } from "@yext/pages-components/core";
+import { AnalyticsScopeProvider } from "@yext/pages-components";
 import { Slot, PuckComponent, setDeep } from "@puckeditor/core";
 import { cva } from "class-variance-authority";
 import {

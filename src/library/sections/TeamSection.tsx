@@ -11,7 +11,7 @@ import {
 } from "@yext/visual-editor";
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
 import { HeadingTextProps } from "./HeadingText.tsx";
-import { AnalyticsScopeProvider } from "@yext/pages-components/core";
+import { AnalyticsScopeProvider } from "@yext/pages-components";
 import { defaultTeamCardSlotData } from "../shared/sectionSupport/pageSections/TeamSection/TeamCard.tsx";
 import {
   TeamCardsWrapperProps,

@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { PuckContext } from "@puckeditor/core";
-import { Address } from "@yext/pages-components/core";
+import { Address } from "@yext/pages-components";
 import { Background } from "../../atoms/background.tsx";
 import { Heading } from "../../atoms/heading.tsx";
 import {
