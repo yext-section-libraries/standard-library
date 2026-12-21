@@ -220,8 +220,9 @@ const LocatorInternal = ({
     defaultSearchRadius?.value && defaultSearchRadius.value > 0
       ? toMeters(defaultSearchRadius.value, defaultSearchRadius.unit)
       : undefined;
+  // Keep the initial search radius stable when visitors toggle display units.
   const defaultRadiusMeters =
-    configuredRadiusMeters ?? toMeters(DEFAULT_RADIUS, distanceUnit);
+    configuredRadiusMeters ?? toMeters(DEFAULT_RADIUS, configuredDistanceUnit);
   const streamDocument = useDocument();
   const entityTypeSourceMap = getLocatorEntityTypeSourceMap(streamDocument);
   const entityTypes =
