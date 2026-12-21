@@ -214,6 +214,7 @@
     "linkType": "Bağlantı türü",
     "listLength": "Liste uzunluğu",
     "longitude": "Boylam",
+    "mapHeight": "Harita yüksekliği (px)",
     "mapStartingZoom": "Haritanın başlangıç yakınlaştırma düzeyi",
     "mapStyle": "Harita stili",
     "maxWidth": "Maksimum genişlik",

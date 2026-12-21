@@ -214,6 +214,7 @@
     "linkType": "Linktípus",
     "listLength": "Lista hossza",
     "longitude": "Hosszúság",
+    "mapHeight": "Térkép magassága (px)",
     "mapStartingZoom": "A térkép kezdeti nagyítási szintje",
     "mapStyle": "Térképstílus",
     "maxWidth": "Maximális szélesség",

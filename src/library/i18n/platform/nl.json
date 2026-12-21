@@ -214,6 +214,7 @@
     "linkType": "Linktype",
     "listLength": "Maak een lijst van lengte",
     "longitude": "Lengte",
+    "mapHeight": "Kaarthoogte (px)",
     "mapStartingZoom": "Initieel zoomniveau van de kaart",
     "mapStyle": "Kaartstijl",
     "maxWidth": "Maximale breedte",

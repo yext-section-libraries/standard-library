@@ -214,6 +214,7 @@
     "linkType": "Lingi tüüp",
     "listLength": "Nimekirja pikkus",
     "longitude": "Pikkuskraad",
+    "mapHeight": "Kaardi kõrgus (px)",
     "mapStartingZoom": "Kaardi algne suumitase",
     "mapStyle": "Kaardistiil",
     "maxWidth": "Maksimaalne laius",
