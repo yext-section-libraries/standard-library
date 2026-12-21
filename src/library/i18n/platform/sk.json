@@ -213,6 +213,7 @@
     "linkType": "Typ odkazu",
     "listLength": "Dĺžka zoznamu",
     "longitude": "Dĺžka",
+    "mapHeight": "Výška mapy (px)",
     "mapStartingZoom": "Počiatočné priblíženie mapy",
     "mapStyle": "Mapový štýl",
     "maxWidth": "Maximálna šírka",

@@ -213,6 +213,7 @@
     "linkType": "Link-Typ",
     "listLength": "Listenlänge",
     "longitude": "Längengrad",
+    "mapHeight": "Kartenhöhe (px)",
     "mapStartingZoom": "Anfängliche Zoomstufe der Karte",
     "mapStyle": "Kartenstil",
     "maxWidth": "Maximale Breite",

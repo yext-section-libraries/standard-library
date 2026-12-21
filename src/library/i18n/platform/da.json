@@ -213,6 +213,7 @@
     "linkType": "Linktype",
     "listLength": "Liste længde",
     "longitude": "Længde",
+    "mapHeight": "Korthøjde (px)",
     "mapStartingZoom": "Kortets startzoom",
     "mapStyle": "Kortstil",
     "maxWidth": "Maks. Bredde",

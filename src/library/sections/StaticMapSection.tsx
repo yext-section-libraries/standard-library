@@ -24,6 +24,12 @@ export interface StaticMapStyles {
    * @defaultValue Default (streets-v12)
    */
   mapStyle: string;
+
+  /** The map height in pixels. Defaults to 300. */
+  height?: number;
+
+  /** Removes section padding and the theme's content width limit. */
+  fillContainer?: boolean;
 }
 
 export interface StaticMapSectionProps {
@@ -60,6 +66,21 @@ const staticMapSectionFields: YextFields<StaticMapSectionProps> = {
         options: "BACKGROUND_COLOR",
       },
       mapStyle: mapStyleField,
+      height: {
+        generation: { required: false },
+        type: "number",
+        label: msg("fields.mapHeight", "Map Height (px)"),
+        min: 1,
+      },
+      fillContainer: {
+        generation: { required: false },
+        type: "radio",
+        label: msg("fields.options.fillContainer", "Fill Container"),
+        options: [
+          { label: msg("fields.options.yes", "Yes"), value: true },
+          { label: msg("fields.options.no", "No"), value: false },
+        ],
+      },
     },
   },
 };
@@ -69,10 +90,15 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
   puck,
   id,
 }) => {
+  const { fillContainer, height = 0 } = styles ?? {};
+
   return (
     <PageSection
       background={styles?.backgroundColor}
-      className={`flex items-center`}
+      className="flex items-center"
+      verticalPadding={fillContainer ? "none" : undefined}
+      maxWidth={fillContainer ? "fullWidth" : undefined}
+      outerClassName={fillContainer ? "px-0 md:px-0" : undefined}
     >
       <MapboxStaticMapComponent
         coordinate={{
@@ -83,6 +109,7 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
           },
         }}
         mapStyle={styles?.mapStyle}
+        height={height >= 1 ? `${height}px` : undefined}
         puck={puck}
         id={id}
       />
@@ -98,6 +125,8 @@ export const StaticMapSection: YextComponentConfig<StaticMapSectionProps> = {
     styles: {
       backgroundColor: backgroundColors.background1.value,
       mapStyle: "streets-v12",
+      height: 300,
+      fillContainer: false,
     },
   },
   render: (props) => (

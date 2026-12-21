@@ -213,6 +213,7 @@
     "linkType": "Tipo di collegamento",
     "listLength": "Lunghezza dell'elenco",
     "longitude": "Longitudine",
+    "mapHeight": "Altezza della mappa (px)",
     "mapStartingZoom": "Livello di zoom iniziale della mappa",
     "mapStyle": "Stile della mappa",
     "maxWidth": "Larghezza massima",
