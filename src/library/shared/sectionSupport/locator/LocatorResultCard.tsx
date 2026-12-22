@@ -41,6 +41,7 @@ import {
   imageZodSchema,
 } from "@yext/visual-editor/section-library-support";
 import { Body, BodyProps } from "../atoms/body.tsx";
+import { Button } from "../atoms/button.tsx";
 import { CTA, CTAVariant } from "../atoms/cta.tsx";
 import { Heading } from "../atoms/heading.tsx";
 import { MILE, type DistanceUnit } from "./distanceUnits.ts";
@@ -166,6 +167,9 @@ export interface LocatorResultCardProps {
 
     /** Whether to show the "Get Directions" link */
     showGetDirectionsLink: boolean;
+
+    /** The visual variant for Get Directions. Defaults to link. */
+    ctaVariant?: CTAVariant;
 
     /** Whether to open the Get Directions link in a new tab. Defaults to false. */
     openInNewTab?: boolean;
@@ -297,6 +301,7 @@ export const DEFAULT_LOCATOR_RESULT_CARD_PROPS: LocatorResultCardProps = {
     showRegion: true,
     showCountry: false,
     showGetDirectionsLink: true,
+    ctaVariant: "link",
     openInNewTab: false,
     liveVisibility: true,
   },
@@ -625,6 +630,11 @@ export const LocatorResultCardFields: YextObjectField<LocatorResultCardProps> =
               { label: msg("fields.options.yes", "Yes"), value: true },
               { label: msg("fields.options.no", "No"), value: false },
             ],
+          },
+          ctaVariant: {
+            label: msg("fields.ctaVariant", "CTA Variant"),
+            type: "radio",
+            options: ThemeOptions.CTA_VARIANT,
           },
           openInNewTab: {
             label: msg("fields.openInNewTab", "Open in new tab"),
@@ -991,6 +1001,46 @@ export const LocatorResultCard = React.memo(
       return listingsLink || coordinateLink;
     })();
 
+    const directionsVariant = props.address.ctaVariant ?? "link";
+    const isDirectionsTextLink = directionsVariant === "link";
+    // Keep the anchor's click handler as the sole source of directions analytics.
+    const directionsLink = getDirectionsLink &&
+      location.address &&
+      props.address.liveVisibility &&
+      props.address.showGetDirectionsLink && (
+        <a
+          href={getDirectionsLink}
+          target={props.address.openInNewTab ? "_blank" : undefined}
+          rel={props.address.openInNewTab ? "noopener noreferrer" : undefined}
+          onClick={handleGetDirectionsClick}
+          aria-label={t("getDirectionsForLocation", {
+            address: location.address.line1,
+            defaultValue: "Get Directions for {{address}}",
+          })}
+          className={
+            isDirectionsTextLink
+              ? themeManagerCn(
+                  "components h-fit items-center w-fit underline gap-2 decoration-0 hover:no-underline font-link-fontFamily text-link-fontSize tracking-link-letterSpacing flex font-bold",
+                  getTextColorClass(resolvedAccentLinkColor)
+                )
+              : undefined
+          }
+          style={
+            isDirectionsTextLink
+              ? getTextColorStyle(resolvedAccentLinkColor)
+              : {
+                  textTransform:
+                    "var(--textTransform-button-textTransform)" as React.CSSProperties["textTransform"],
+                }
+          }
+        >
+          {t("getDirections", "Get Directions")}
+          {isDirectionsTextLink && (
+            <FaAngleRight aria-hidden="true" size={"12px"} />
+          )}
+        </a>
+      );
+
     return (
       <Background
         background={backgroundColors.background1.value}
@@ -1068,35 +1118,13 @@ export const LocatorResultCard = React.memo(
                             showCountry={props.address.showCountry}
                           />
                         </div>
-                        {getDirectionsLink &&
-                          props.address.showGetDirectionsLink && (
-                            <a
-                              href={getDirectionsLink}
-                              target={
-                                props.address.openInNewTab
-                                  ? "_blank"
-                                  : undefined
-                              }
-                              rel={
-                                props.address.openInNewTab
-                                  ? "noopener noreferrer"
-                                  : undefined
-                              }
-                              onClick={handleGetDirectionsClick}
-                              aria-label={t("getDirectionsForLocation", {
-                                address: location.address.line1,
-                                defaultValue: "Get Directions for {{address}}",
-                              })}
-                              className={themeManagerCn(
-                                "components h-fit items-center w-fit underline gap-2 decoration-0 hover:no-underline font-link-fontFamily text-link-fontSize tracking-link-letterSpacing flex font-bold",
-                                getTextColorClass(resolvedAccentLinkColor)
-                              )}
-                              style={getTextColorStyle(resolvedAccentLinkColor)}
-                            >
-                              {t("getDirections", "Get Directions")}
-                              <FaAngleRight aria-hidden="true" size={"12px"} />
-                            </a>
-                          )}
+                        {isDirectionsTextLink
+                          ? directionsLink
+                          : directionsLink && (
+                              <Button asChild variant={directionsVariant}>
+                                {directionsLink}
+                              </Button>
+                            )}
                       </div>
                     </div>
                   )}
