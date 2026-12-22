@@ -214,7 +214,7 @@
     "linkType": "Link Type",
     "listLength": "List Length",
     "longitude": "Longitude",
-    "mapHeight": "Map Height (px)",
+    "mapHeight": "Maximum Map Height (px)",
     "mapStartingZoom": "Map Starting Zoom",
     "mapStyle": "Map Style",
     "maxWidth": "Max Width",

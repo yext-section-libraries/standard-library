@@ -214,7 +214,7 @@
     "linkType": "Saites tips",
     "listLength": "Saraksta garums",
     "longitude": "Garums",
-    "mapHeight": "Kartes augstums (px)",
+    "mapHeight": "Kartes maksimālais augstums (px)",
     "mapStartingZoom": "Kartes sākotnējais tālummaiņas līmenis",
     "mapStyle": "Kartes stils",
     "maxWidth": "Maksimālais platums",

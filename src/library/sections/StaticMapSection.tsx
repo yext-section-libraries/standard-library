@@ -11,6 +11,9 @@ import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrap
 import { MapboxStaticMapComponent, mapStyleField } from "./MapboxStaticMap.tsx";
 import { PuckComponent } from "@puckeditor/core";
 import { ComponentErrorBoundary } from "@yext/visual-editor/section-library-support";
+import { useEffect, useState } from "react";
+
+const DEFAULT_MAP_HEIGHT = 300;
 
 export interface StaticMapStyles {
   /**
@@ -25,10 +28,10 @@ export interface StaticMapStyles {
    */
   mapStyle: string;
 
-  /** The map height in pixels. Defaults to 300. */
+  /** Optional maximum map height in pixels. */
   height?: number;
 
-  /** Removes section padding and the theme's content width limit. */
+  /** Removes section spacing and allows automatic sizing to an iframe. */
   fillContainer?: boolean;
 }
 
@@ -68,9 +71,10 @@ const staticMapSectionFields: YextFields<StaticMapSectionProps> = {
       mapStyle: mapStyleField,
       height: {
         generation: { required: false },
-        type: "number",
-        label: msg("fields.mapHeight", "Map Height (px)"),
-        min: 1,
+        type: "optional",
+        label: msg("fields.mapHeight", "Maximum Map Height (px)"),
+        defaultCustomValue: DEFAULT_MAP_HEIGHT,
+        field: { type: "number", min: 0, step: 1 },
       },
       fillContainer: {
         generation: { required: false },
@@ -91,11 +95,26 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
   id,
 }) => {
   const { fillContainer, height = 0 } = styles ?? {};
+  const [isEmbedded, setIsEmbedded] = useState(false);
+  useEffect(() => setIsEmbedded(window.parent !== window), []);
+  const fillIframe = fillContainer && !puck.isEditing && isEmbedded;
+
+  const heightLimits = ["100cqw"];
+  if (fillIframe) {
+    heightLimits.push("100dvh");
+  }
+  if (height > 0) {
+    // Larger maps scale with the 16:9 desktop and tablet images as the section narrows.
+    heightLimits.push(`${height}px`, `max(${DEFAULT_MAP_HEIGHT}px, 56.25cqw)`);
+  } else if (!fillIframe) {
+    heightLimits.push(`${DEFAULT_MAP_HEIGHT}px`);
+  }
 
   return (
     <PageSection
       background={styles?.backgroundColor}
       className="flex items-center"
+      style={{ containerType: "inline-size" }}
       verticalPadding={fillContainer ? "none" : undefined}
       maxWidth={fillContainer ? "fullWidth" : undefined}
       outerClassName={fillContainer ? "px-0 md:px-0" : undefined}
@@ -109,7 +128,7 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
           },
         }}
         mapStyle={styles?.mapStyle}
-        height={height >= 1 ? `${height}px` : undefined}
+        height={`min(${heightLimits.join(", ")})`}
         puck={puck}
         id={id}
       />
@@ -125,7 +144,6 @@ export const StaticMapSection: YextComponentConfig<StaticMapSectionProps> = {
     styles: {
       backgroundColor: backgroundColors.background1.value,
       mapStyle: "streets-v12",
-      height: 300,
       fillContainer: false,
     },
   },

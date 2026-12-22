@@ -214,7 +214,7 @@
     "linkType": "Nuorodos tipas",
     "listLength": "Sąrašo ilgis",
     "longitude": "Ilguma",
-    "mapHeight": "Žemėlapio aukštis (px)",
+    "mapHeight": "Didžiausias žemėlapio aukštis (px)",
     "mapStartingZoom": "Pradinis žemėlapio mastelio lygis",
     "mapStyle": "Žemėlapio stilius",
     "maxWidth": "Maksimalus plotis",

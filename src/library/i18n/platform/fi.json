@@ -214,7 +214,7 @@
     "linkType": "Linkkityyppi",
     "listLength": "Listata pituus",
     "longitude": "Pituusaste",
-    "mapHeight": "Kartan korkeus (px)",
+    "mapHeight": "Kartan enimmäiskorkeus (px)",
     "mapStartingZoom": "Kartan aloituszoomaus",
     "mapStyle": "Karttatyyli",
     "maxWidth": "Enimmäisleveys",

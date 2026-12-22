@@ -214,7 +214,7 @@
     "linkType": "Koblingstype",
     "listLength": "Listelengde",
     "longitude": "Lengdegrad",
-    "mapHeight": "Karthøyde (px)",
+    "mapHeight": "Maksimal karthøyde (px)",
     "mapStartingZoom": "Kartets startzoom",
     "mapStyle": "Kartstil",
     "maxWidth": "Maks bredde",
