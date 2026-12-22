@@ -214,7 +214,7 @@
     "linkType": "Tip de legătură",
     "listLength": "Lungimea listei",
     "longitude": "Longitudine",
-    "mapHeight": "Înălțimea hărții (px)",
+    "mapHeight": "Înălțimea maximă a hărții (px)",
     "mapStartingZoom": "Nivelul inițial de zoom al hărții",
     "mapStyle": "Stilul hărții",
     "maxWidth": "Lățime maximă",

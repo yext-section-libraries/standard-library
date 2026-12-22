@@ -2,8 +2,13 @@ import * as React from "react";
 import { VisualEditorProvider } from "./TestVisualEditorProvider.tsx";
 import { describe, it, expect } from "vitest";
 import { axe, ComponentTest, transformTests } from "./componentTests.setup.ts";
-import { render as reactRender } from "@testing-library/react";
+import {
+  fireEvent,
+  render as reactRender,
+  screen,
+} from "@testing-library/react";
 import { migrate, MainContent, migrationRegistry } from "@yext/visual-editor";
+import { YextAutoField } from "@yext/visual-editor/section-library-support";
 import { Render, Config } from "@puckeditor/core";
 import { page } from "@vitest/browser/context";
 import { StaticMapSection } from "../library/sections/StaticMapSection.tsx";
@@ -133,21 +138,39 @@ describe("StaticMapSection", async () => {
       expectedHeight: 300,
     },
     {
-      name: "renders a custom height with the theme's section spacing",
+      name: "uses the custom maximum on desktop with the theme's section spacing",
       styles: { mapStyle: "streets-v12", fillContainer: false, height: 500 },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 500,
     },
     {
-      name: "fits a 704px iframe with Fill Container enabled",
-      styles: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
+      name: "fills a 704px iframe automatically at desktop width",
+      styles: { mapStyle: "streets-v12", fillContainer: true },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 704,
     },
     {
-      name: "keeps the configured height in a taller mobile viewport",
-      styles: { mapStyle: "streets-v12", fillContainer: true, height: 300 },
+      name: "limits automatic sizing in a tall mobile iframe",
+      styles: { mapStyle: "streets-v12", fillContainer: true },
       viewport: { width: 375, height: 420 },
+      expectedHeight: 375,
+    },
+    {
+      name: "shrinks below the maximum height on tablets",
+      styles: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
+      viewport: { width: 768, height: 704 },
+      expectedHeight: 432,
+    },
+    {
+      name: "shrinks below the maximum height on mobile",
+      styles: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
+      viewport: { width: 375, height: 420 },
+      expectedHeight: 300,
+    },
+    {
+      name: "uses the automatic height when the numeric input is cleared",
+      styles: { mapStyle: "streets-v12", height: 0 },
+      viewport: { width: 1440, height: 704 },
       expectedHeight: 300,
     },
   ])("$name", async ({ styles, viewport, expectedHeight }) => {
@@ -190,6 +213,35 @@ describe("StaticMapSection", async () => {
         expectedHeight
       );
     }
+  });
+
+  it("clears a saved maximum height when the editor selects Automatic", () => {
+    const stylesField = StaticMapSection.fields?.styles;
+    if (stylesField?.type !== "object") {
+      throw new Error("Expected the Static Map styles field to be an object");
+    }
+    const heightField = stylesField.objectFields.height!;
+    const HeightEditor = () => {
+      const [height, setHeight] = React.useState<number | undefined>(704);
+      return (
+        <YextAutoField
+          field={heightField}
+          value={height}
+          onChange={setHeight}
+        />
+      );
+    };
+    reactRender(
+      <VisualEditorProvider templateProps={{ document: {} }}>
+        <HeightEditor />
+      </VisualEditorProvider>
+    );
+
+    expect(screen.getByRole("spinbutton")).toHaveValue(704);
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByText("Automatic"));
+    expect(screen.getByRole("combobox")).toHaveTextContent("Automatic");
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
 
   it("migrates version 77 by removing the legacy data prop", async () => {

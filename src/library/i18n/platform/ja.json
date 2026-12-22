@@ -214,7 +214,7 @@
     "linkType": "リンクタイプ",
     "listLength": "リストの長さ",
     "longitude": "経度",
-    "mapHeight": "地図の高さ（px）",
+    "mapHeight": "地図の最大の高さ（px）",
     "mapStartingZoom": "地図の初期ズームレベル",
     "mapStyle": "マップスタイル",
     "maxWidth": "最大幅",
