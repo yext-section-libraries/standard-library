@@ -135,6 +135,9 @@ export interface LocatorResultCardProps {
   /** Whether to show icons for certain fields */
   icons: boolean;
 
+  /** The background color of the entire result card. */
+  backgroundColor?: ThemeColor;
+
   /** The accent color used for icon backgrounds and contact/action links. */
   accentColor?: ThemeColor;
 
@@ -569,6 +572,12 @@ export const LocatorResultCardFields: YextObjectField<LocatorResultCardProps> =
           { label: msg("fields.options.show", "Show"), value: true },
           { label: msg("fields.options.hide", "Hide"), value: false },
         ],
+      },
+      backgroundColor: {
+        generation: { required: false },
+        type: "themeColor",
+        label: msg("fields.backgroundColor", "Background Color"),
+        options: "BACKGROUND_COLOR",
       },
       accentColor: {
         type: "basicSelector",
@@ -1043,10 +1052,18 @@ export const LocatorResultCard = React.memo(
 
     return (
       <Background
-        background={backgroundColors.background1.value}
-        className={`container flex flex-row border-b border-gray-300 p-4 md:p-6 lg:p-8 gap-4 ${getTextColorClass(props.textColor) ?? ""}`}
+        background={props.backgroundColor ?? backgroundColors.background1.value}
+        className={themeManagerCn(
+          "container flex flex-row border-b border-gray-300 p-4 md:p-6 lg:p-8 gap-4",
+          getTextColorClass(props.textColor),
+          isSelected &&
+            props.backgroundColor &&
+            "ring-2 ring-inset ring-current"
+        )}
         style={{
-          ...(isSelected ? { backgroundColor: "#F9F9F9" } : {}),
+          ...(isSelected && !props.backgroundColor
+            ? { backgroundColor: "#F9F9F9" }
+            : {}),
           ...getTextColorStyle(props.textColor),
         }}
       >
