@@ -27,7 +27,11 @@ import {
 } from "../library/shared/sectionSupport/locator/LocatorResultCard.tsx";
 import { Render, Config, resolveAllData } from "@puckeditor/core";
 import { page } from "@vitest/browser/context";
-import { getUserLocation } from "@yext/search-ui-react";
+import { Source } from "@yext/search-headless-react";
+import {
+  getUserLocation,
+  useCardAnalyticsCallback,
+} from "@yext/search-ui-react";
 import type { LocatorProps } from "../library/shared/sectionSupport/locator/Locator.tsx";
 import { pt, YextAutoField } from "@yext/visual-editor/section-library-support";
 
@@ -2157,6 +2161,106 @@ describe("Locator", async () => {
     logSuppressedWcagViolations(results);
     expect(results).toHaveNoViolations();
   });
+
+  it.each([
+    {
+      variant: undefined,
+      expectedClass: "underline",
+    },
+    {
+      variant: "primary",
+      expectedClass: "bg-palette-primary",
+    },
+    {
+      variant: "secondary",
+      expectedClass: "border-palette-primary-dark",
+    },
+  ] as const)(
+    "preserves Get Directions navigation and analytics with variant $variant",
+    ({ variant, expectedClass }) => {
+      const trackClick = vi.fn();
+      const listingUrl = "https://maps.google.com/?cid=123";
+      const [first, second] = DEFAULT_LOCATOR_RESULTS;
+      const locations = [
+        {
+          ...first.data,
+          ref_listings: [
+            {
+              publisher: "GOOGLEMYBUSINESS" as const,
+              listingUrl,
+            },
+          ],
+        },
+        second.data,
+      ];
+      const address = {
+        ...DEFAULT_LOCATOR_RESULT_CARD_PROPS.address,
+        ctaVariant: variant,
+      };
+
+      vi.mocked(useCardAnalyticsCallback).withImplementation(
+        (result, eventType) => () => trackClick(result, eventType),
+        () => {
+          reactRender(
+            <VisualEditorProvider
+              templateProps={{ document: { locale: "en" } }}
+            >
+              {locations.map((location, index) => (
+                <LocatorResultCard
+                  key={location.id}
+                  result={{
+                    index: index + 1,
+                    rawData: location,
+                    source: Source.KnowledgeManager,
+                  }}
+                  resultCardProps={{
+                    ...DEFAULT_LOCATOR_RESULT_CARD_PROPS,
+                    address: {
+                      ...address,
+                      openInNewTab: index === 1,
+                    },
+                  }}
+                />
+              ))}
+            </VisualEditorProvider>
+          );
+
+          const firstLink = screen.getByRole("link", {
+            name: `Get Directions for ${first.data.address.line1}`,
+          });
+          const secondLink = screen.getByRole("link", {
+            name: `Get Directions for ${second.data.address.line1}`,
+          });
+          expect(firstLink).toHaveClass(expectedClass);
+          expect(firstLink).toHaveAttribute("href", listingUrl);
+          expect(firstLink).not.toHaveAttribute("target");
+          expect(secondLink).toHaveAttribute("target", "_blank");
+          expect(secondLink).toHaveAttribute("rel", "noopener noreferrer");
+          const { latitude, longitude } = second.data.yextDisplayCoordinate;
+          expect(
+            decodeURIComponent(secondLink.getAttribute("href") ?? "")
+          ).toContain(`${latitude},${longitude}`);
+
+          for (const link of [firstLink, secondLink]) {
+            link.addEventListener("click", (event) => event.preventDefault(), {
+              once: true,
+            });
+            fireEvent.click(link);
+          }
+          expect(trackClick.mock.calls).toEqual([
+            [
+              expect.objectContaining({ rawData: locations[0] }),
+              "DRIVING_DIRECTIONS",
+            ],
+            [
+              expect.objectContaining({ rawData: locations[1] }),
+              "DRIVING_DIRECTIONS",
+            ],
+          ]);
+        }
+      );
+    }
+  );
 
   it("flattens wrapped result card selector fields during migration", () => {
     const data = migrate(

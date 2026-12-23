@@ -153,6 +153,11 @@ export const ResultCardPropsField = ({
       "objectFields.secondaryCTA.objectFields.textColor.visible",
       value.secondaryCTA?.variant === "primary"
     );
+    fields = setDeep(
+      fields,
+      "objectFields.address.objectFields.ctaVariant.visible",
+      value.address?.showGetDirectionsLink === true
+    );
 
     return fields;
   }, [entityTypeSourceMap, entityTypeScopes, templateMetadata, value]);
@@ -160,7 +165,18 @@ export const ResultCardPropsField = ({
   return (
     <YextAutoField
       field={resultCardFields}
-      value={value ?? DEFAULT_LOCATOR_RESULT_CARD_PROPS}
+      value={
+        value
+          ? {
+              ...value,
+              address: {
+                ctaVariant:
+                  DEFAULT_LOCATOR_RESULT_CARD_PROPS.address.ctaVariant,
+                ...value.address,
+              },
+            }
+          : DEFAULT_LOCATOR_RESULT_CARD_PROPS
+      }
       onChange={onChange}
     />
   );
