@@ -2092,6 +2092,54 @@ describe("Locator", async () => {
     }
   );
 
+  it.each([
+    {
+      name: "default",
+      backgroundColor: undefined,
+      expectedClass: "bg-white",
+      selectedBackground: "rgb(249, 249, 249)",
+      selectionRing: false,
+    },
+    {
+      name: "brand color",
+      backgroundColor: backgroundColors.color2.value,
+      expectedClass: "bg-palette-secondary",
+      selectedBackground: "",
+      selectionRing: true,
+    },
+  ])(
+    "preserves the $name result card background behavior on selection",
+    ({ backgroundColor, expectedClass, selectedBackground, selectionRing }) => {
+      const renderCard = (isSelected: boolean) => (
+        <VisualEditorProvider templateProps={{ document: { locale: "en" } }}>
+          <LocatorResultCard
+            result={{
+              index: 1,
+              rawData: DEFAULT_LOCATOR_RESULTS[0].data,
+              source: Source.KnowledgeManager,
+            }}
+            resultCardProps={{
+              ...DEFAULT_LOCATOR_RESULT_CARD_PROPS,
+              backgroundColor,
+            }}
+            isSelected={isSelected}
+          />
+        </VisualEditorProvider>
+      );
+      const { container, rerender } = reactRender(renderCard(false));
+      const card = container.firstElementChild as HTMLElement;
+
+      expect(card).toHaveClass(expectedClass);
+      expect(card.style.backgroundColor).toBe("");
+      expect(card).not.toHaveClass("ring-2");
+
+      rerender(renderCard(true));
+      expect(card).toHaveClass(expectedClass);
+      expect(card.style.backgroundColor).toBe(selectedBackground);
+      expect(card.classList.contains("ring-2")).toBe(selectionRing);
+    }
+  );
+
   it("provides accessible result card controls and icons", async () => {
     const fixtureResult = DEFAULT_LOCATOR_RESULTS[0];
 
