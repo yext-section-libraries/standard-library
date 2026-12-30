@@ -1165,7 +1165,7 @@ const LocatorInternal = ({
               </div>
             )}
           </div>
-          <div className="relative flex-1 flex flex-col min-h-0">
+          <div className="relative flex flex-col md:flex-1 md:min-h-0">
             <div className="px-8 py-4 text-body-fontSize border-y border-gray-300 inline-block">
               <div
                 className="flex flex-row justify-between"
